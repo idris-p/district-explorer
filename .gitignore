@@ -3,3 +3,6 @@ dist/
 .npm-cache/
 public/data/source.zip
 .data-*/
+.tube-source.json
+.tube-raw.json
+.tube-relations.json

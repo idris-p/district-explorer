@@ -1,0 +1,2094 @@
+{
+  "revision": "f4b8f8db28bacac3386dcaed178a955175805a33",
+  "geometryUrl": "https://raw.githubusercontent.com/ghcpuman902/tfl-components/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/tube-geometry.json",
+  "metadataUrl": "https://raw.githubusercontent.com/ghcpuman902/tfl-components/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/osm-cache/tube-route-stops.json",
+  "method": "Both passenger directions; whole-path exact duplicate removal only; bounded 5m smoothing; no corridor matching or welding",
+  "excluded": [],
+  "audit": [
+    {
+      "lineId": "waterloo-city",
+      "featureId": "relation/102762-0",
+      "outputFeatureId": "relation/102762-0",
+      "relationId": 102762,
+      "routeName": "Waterloo & City line: Waterloo → Bank",
+      "from": "Waterloo",
+      "to": "Bank",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/102767-0",
+      "outputFeatureId": "relation/102767-0",
+      "relationId": 102767,
+      "routeName": "Northern line: Edgware → Charing Cross → Battersea Power Station",
+      "from": "Edgware",
+      "to": "Battersea Power Station",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/102768-0",
+      "outputFeatureId": "relation/102768-0",
+      "relationId": 102768,
+      "routeName": "Central line: Epping → West Ruislip",
+      "from": "Epping",
+      "to": "West Ruislip",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-0",
+      "outputFeatureId": "relation/102769-0",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-204",
+      "outputFeatureId": "relation/102769-204",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-208",
+      "outputFeatureId": "relation/102769-208",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-225",
+      "outputFeatureId": "relation/102769-225",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-424",
+      "outputFeatureId": "relation/102769-424",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-426",
+      "outputFeatureId": "relation/102769-426",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-445",
+      "outputFeatureId": "relation/102769-445",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-790",
+      "outputFeatureId": "relation/102769-790",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-814",
+      "outputFeatureId": "relation/102769-814",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-899",
+      "outputFeatureId": "relation/102769-204",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-903",
+      "outputFeatureId": "relation/102769-903",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/102769-904",
+      "outputFeatureId": "relation/102769-904",
+      "relationId": 102769,
+      "routeName": "Circle line: Hammersmith → Edgware Road",
+      "from": "Hammersmith",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-0",
+      "outputFeatureId": "relation/102770-0",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-46",
+      "outputFeatureId": "relation/102770-46",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-98",
+      "outputFeatureId": "relation/102770-98",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-100",
+      "outputFeatureId": "relation/102770-100",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-107",
+      "outputFeatureId": "relation/102770-107",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-367",
+      "outputFeatureId": "relation/102770-367",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-713",
+      "outputFeatureId": "relation/102770-713",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-729",
+      "outputFeatureId": "relation/102770-729",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/102770-956",
+      "outputFeatureId": "relation/102770-956",
+      "relationId": 102770,
+      "routeName": "District line: Ealing Broadway → Upminster",
+      "from": "Ealing Broadway",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "bakerloo",
+      "featureId": "relation/102771-0",
+      "outputFeatureId": "relation/102771-0",
+      "relationId": 102771,
+      "routeName": "Bakerloo line: Harrow & Wealdstone → Elephant & Castle",
+      "from": "Harrow & Wealdstone",
+      "to": "Elephant & Castle",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/102773-0",
+      "outputFeatureId": "relation/102773-0",
+      "relationId": 102773,
+      "routeName": "Jubilee line: Stratford → Stanmore",
+      "from": "Stratford",
+      "to": "Stanmore",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/102783-0",
+      "outputFeatureId": "relation/102783-0",
+      "relationId": 102783,
+      "routeName": "Metropolitan line: Aldgate → Amersham",
+      "from": "Aldgate",
+      "to": "Amersham",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/102783-8",
+      "outputFeatureId": "relation/102783-8",
+      "relationId": 102783,
+      "routeName": "Metropolitan line: Aldgate → Amersham",
+      "from": "Aldgate",
+      "to": "Amersham",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/102783-9",
+      "outputFeatureId": "relation/102783-9",
+      "relationId": 102783,
+      "routeName": "Metropolitan line: Aldgate → Amersham",
+      "from": "Aldgate",
+      "to": "Amersham",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/102783-212",
+      "outputFeatureId": "relation/102783-212",
+      "relationId": 102783,
+      "routeName": "Metropolitan line: Aldgate → Amersham",
+      "from": "Aldgate",
+      "to": "Amersham",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-0",
+      "outputFeatureId": "relation/102787-0",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-204",
+      "outputFeatureId": "relation/102787-204",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-208",
+      "outputFeatureId": "relation/102787-208",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-225",
+      "outputFeatureId": "relation/102787-225",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-424",
+      "outputFeatureId": "relation/102787-424",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-426",
+      "outputFeatureId": "relation/102787-426",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-446",
+      "outputFeatureId": "relation/102787-446",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/102787-673",
+      "outputFeatureId": "relation/102787-673",
+      "relationId": 102787,
+      "routeName": "Hammersmith & City line: Hammersmith → Barking",
+      "from": "Hammersmith",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/102788-0",
+      "outputFeatureId": "relation/102788-0",
+      "relationId": 102788,
+      "routeName": "Piccadilly line: Cockfosters → Heathrow Terminal 5",
+      "from": "Cockfosters",
+      "to": "Heathrow Terminal 5",
+      "via": null
+    },
+    {
+      "lineId": "victoria",
+      "featureId": "relation/6354920-0",
+      "outputFeatureId": "relation/6354920-0",
+      "relationId": 6354920,
+      "routeName": "Victoria line: Brixton → Walthamstow Central",
+      "from": "Brixton",
+      "to": "Walthamstow Central",
+      "via": null
+    },
+    {
+      "lineId": "victoria",
+      "featureId": "relation/6354921-0",
+      "outputFeatureId": "relation/6354921-0",
+      "relationId": 6354921,
+      "routeName": "Victoria line: Walthamstow Central → Brixton",
+      "from": "Walthamstow Central",
+      "to": "Brixton",
+      "via": null
+    },
+    {
+      "lineId": "bakerloo",
+      "featureId": "relation/7666697-0",
+      "outputFeatureId": "relation/7666697-0",
+      "relationId": 7666697,
+      "routeName": "Bakerloo line: Elephant & Castle → Harrow & Wealdstone",
+      "from": "Elephant & Castle",
+      "to": "Harrow & Wealdstone",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/7666924-0",
+      "outputFeatureId": "relation/7666924-0",
+      "relationId": 7666924,
+      "routeName": "Hammersmith & City line: Barking → Hammersmith",
+      "from": "Barking",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/7666924-264",
+      "outputFeatureId": "relation/7666924-264",
+      "relationId": 7666924,
+      "routeName": "Hammersmith & City line: Barking → Hammersmith",
+      "from": "Barking",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/7666924-281",
+      "outputFeatureId": "relation/7666924-281",
+      "relationId": 7666924,
+      "routeName": "Hammersmith & City line: Barking → Hammersmith",
+      "from": "Barking",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/7666924-282",
+      "outputFeatureId": "relation/7666924-282",
+      "relationId": 7666924,
+      "routeName": "Hammersmith & City line: Barking → Hammersmith",
+      "from": "Barking",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/7666924-485",
+      "outputFeatureId": "relation/7666924-485",
+      "relationId": 7666924,
+      "routeName": "Hammersmith & City line: Barking → Hammersmith",
+      "from": "Barking",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/7666924-502",
+      "outputFeatureId": "relation/7666924-502",
+      "relationId": 7666924,
+      "routeName": "Hammersmith & City line: Barking → Hammersmith",
+      "from": "Barking",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "hammersmith-city",
+      "featureId": "relation/7666924-506",
+      "outputFeatureId": "relation/7666924-506",
+      "relationId": 7666924,
+      "routeName": "Hammersmith & City line: Barking → Hammersmith",
+      "from": "Barking",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/7667064-0",
+      "outputFeatureId": "relation/7667064-0",
+      "relationId": 7667064,
+      "routeName": "Central line: White City → Hainault",
+      "from": "White City",
+      "to": "Hainault",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/7667065-0",
+      "outputFeatureId": "relation/7667065-0",
+      "relationId": 7667065,
+      "routeName": "Central line: Hainault → Ealing Broadway",
+      "from": "Hainault",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/7667066-0",
+      "outputFeatureId": "relation/7667066-0",
+      "relationId": 7667066,
+      "routeName": "Central line: Woodford → Hainault",
+      "from": "Woodford",
+      "to": "Hainault",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/7667067-0",
+      "outputFeatureId": "relation/7667067-0",
+      "relationId": 7667067,
+      "routeName": "Central line: Hainault → Woodford",
+      "from": "Hainault",
+      "to": "Woodford",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/7667068-0",
+      "outputFeatureId": "relation/7667068-0",
+      "relationId": 7667068,
+      "routeName": "Central line: Hainault → White City",
+      "from": "Hainault",
+      "to": "White City",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/7667069-0",
+      "outputFeatureId": "relation/7667069-0",
+      "relationId": 7667069,
+      "routeName": "Central line: Ealing Broadway → Hainault",
+      "from": "Ealing Broadway",
+      "to": "Hainault",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/7667070-0",
+      "outputFeatureId": "relation/7667070-0",
+      "relationId": 7667070,
+      "routeName": "Central line: West Ruislip → Epping",
+      "from": "West Ruislip",
+      "to": "Epping",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-0",
+      "outputFeatureId": "relation/7671006-0",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-5",
+      "outputFeatureId": "relation/7671006-5",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-6",
+      "outputFeatureId": "relation/7671006-6",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-10",
+      "outputFeatureId": "relation/7671006-10",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-93",
+      "outputFeatureId": "relation/7671006-93",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-109",
+      "outputFeatureId": "relation/7671006-109",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-455",
+      "outputFeatureId": "relation/7671006-455",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-476",
+      "outputFeatureId": "relation/7671006-476",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-679",
+      "outputFeatureId": "relation/7671006-679",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-696",
+      "outputFeatureId": "relation/7671006-6",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "circle",
+      "featureId": "relation/7671006-700",
+      "outputFeatureId": "relation/7671006-700",
+      "relationId": 7671006,
+      "routeName": "Circle line: Edgware Road → Hammersmith",
+      "from": "Edgware Road",
+      "to": "Hammersmith",
+      "via": null
+    },
+    {
+      "lineId": "victoria",
+      "featureId": "relation/7672072-0",
+      "outputFeatureId": "relation/7672072-0",
+      "relationId": 7672072,
+      "routeName": "Victoria line: Seven Sisters → Brixton",
+      "from": "Seven Sisters",
+      "to": "Brixton",
+      "via": null
+    },
+    {
+      "lineId": "victoria",
+      "featureId": "relation/7672073-0",
+      "outputFeatureId": "relation/7672073-0",
+      "relationId": 7672073,
+      "routeName": "Victoria line: Brixton → Seven Sisters",
+      "from": "Brixton",
+      "to": "Seven Sisters",
+      "via": null
+    },
+    {
+      "lineId": "waterloo-city",
+      "featureId": "relation/7672074-0",
+      "outputFeatureId": "relation/7672074-0",
+      "relationId": 7672074,
+      "routeName": "Waterloo & City line: Bank → Waterloo",
+      "from": "Bank",
+      "to": "Waterloo",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/7673325-0",
+      "outputFeatureId": "relation/7673325-0",
+      "relationId": 7673325,
+      "routeName": "Jubilee line: Stanmore → Stratford",
+      "from": "Stanmore",
+      "to": "Stratford",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673614-0",
+      "outputFeatureId": "relation/102783-0",
+      "relationId": 7673614,
+      "routeName": "Metropolitan line: Aldgate → Chesham",
+      "from": "Aldgate",
+      "to": "Chesham",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673614-8",
+      "outputFeatureId": "relation/102783-8",
+      "relationId": 7673614,
+      "routeName": "Metropolitan line: Aldgate → Chesham",
+      "from": "Aldgate",
+      "to": "Chesham",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673614-9",
+      "outputFeatureId": "relation/102783-9",
+      "relationId": 7673614,
+      "routeName": "Metropolitan line: Aldgate → Chesham",
+      "from": "Aldgate",
+      "to": "Chesham",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673614-212",
+      "outputFeatureId": "relation/7673614-212",
+      "relationId": 7673614,
+      "routeName": "Metropolitan line: Aldgate → Chesham",
+      "from": "Aldgate",
+      "to": "Chesham",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673615-0",
+      "outputFeatureId": "relation/7673615-0",
+      "relationId": 7673615,
+      "routeName": "Metropolitan line: Chesham → Aldgate",
+      "from": "Chesham",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673615-824",
+      "outputFeatureId": "relation/7673615-824",
+      "relationId": 7673615,
+      "routeName": "Metropolitan line: Chesham → Aldgate",
+      "from": "Chesham",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673615-1023",
+      "outputFeatureId": "relation/7673615-1023",
+      "relationId": 7673615,
+      "routeName": "Metropolitan line: Chesham → Aldgate",
+      "from": "Chesham",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673616-0",
+      "outputFeatureId": "relation/7673616-0",
+      "relationId": 7673616,
+      "routeName": "Metropolitan line: Watford → Baker Street",
+      "from": "Watford",
+      "to": "Baker Street",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673617-0",
+      "outputFeatureId": "relation/102783-0",
+      "relationId": 7673617,
+      "routeName": "Metropolitan line: Aldgate → Uxbridge",
+      "from": "Aldgate",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673617-8",
+      "outputFeatureId": "relation/102783-8",
+      "relationId": 7673617,
+      "routeName": "Metropolitan line: Aldgate → Uxbridge",
+      "from": "Aldgate",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673617-9",
+      "outputFeatureId": "relation/102783-9",
+      "relationId": 7673617,
+      "routeName": "Metropolitan line: Aldgate → Uxbridge",
+      "from": "Aldgate",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673617-212",
+      "outputFeatureId": "relation/7673617-212",
+      "relationId": 7673617,
+      "routeName": "Metropolitan line: Aldgate → Uxbridge",
+      "from": "Aldgate",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673617-590",
+      "outputFeatureId": "relation/7673617-590",
+      "relationId": 7673617,
+      "routeName": "Metropolitan line: Aldgate → Uxbridge",
+      "from": "Aldgate",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673617-770",
+      "outputFeatureId": "relation/7673617-770",
+      "relationId": 7673617,
+      "routeName": "Metropolitan line: Aldgate → Uxbridge",
+      "from": "Aldgate",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673619-0",
+      "outputFeatureId": "relation/7673619-0",
+      "relationId": 7673619,
+      "routeName": "Metropolitan line: Baker Street → Watford",
+      "from": "Baker Street",
+      "to": "Watford",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673620-0",
+      "outputFeatureId": "relation/7673620-0",
+      "relationId": 7673620,
+      "routeName": "Metropolitan line: Uxbridge → Aldgate",
+      "from": "Uxbridge",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673620-5",
+      "outputFeatureId": "relation/7673620-5",
+      "relationId": 7673620,
+      "routeName": "Metropolitan line: Uxbridge → Aldgate",
+      "from": "Uxbridge",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673620-188",
+      "outputFeatureId": "relation/7673620-188",
+      "relationId": 7673620,
+      "routeName": "Metropolitan line: Uxbridge → Aldgate",
+      "from": "Uxbridge",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673620-560",
+      "outputFeatureId": "relation/7673615-824",
+      "relationId": 7673620,
+      "routeName": "Metropolitan line: Uxbridge → Aldgate",
+      "from": "Uxbridge",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673620-759",
+      "outputFeatureId": "relation/7673615-1023",
+      "relationId": 7673620,
+      "routeName": "Metropolitan line: Uxbridge → Aldgate",
+      "from": "Uxbridge",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673622-0",
+      "outputFeatureId": "relation/7673622-0",
+      "relationId": 7673622,
+      "routeName": "Metropolitan line: Amersham → Aldgate",
+      "from": "Amersham",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673622-678",
+      "outputFeatureId": "relation/7673615-824",
+      "relationId": 7673622,
+      "routeName": "Metropolitan line: Amersham → Aldgate",
+      "from": "Amersham",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "metropolitan",
+      "featureId": "relation/7673622-877",
+      "outputFeatureId": "relation/7673615-1023",
+      "relationId": 7673622,
+      "routeName": "Metropolitan line: Amersham → Aldgate",
+      "from": "Amersham",
+      "to": "Aldgate",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677091-0",
+      "outputFeatureId": "relation/7677091-0",
+      "relationId": 7677091,
+      "routeName": "District line: Edgware Road → Wimbledon",
+      "from": "Edgware Road",
+      "to": "Wimbledon",
+      "via": null,
+      "sourceWarning": "District line uses P2 at Edgware Road and Circle line uses P3"
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677091-5",
+      "outputFeatureId": "relation/7677091-5",
+      "relationId": 7677091,
+      "routeName": "District line: Edgware Road → Wimbledon",
+      "from": "Edgware Road",
+      "to": "Wimbledon",
+      "via": null,
+      "sourceWarning": "District line uses P2 at Edgware Road and Circle line uses P3"
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677091-6",
+      "outputFeatureId": "relation/7677091-6",
+      "relationId": 7677091,
+      "routeName": "District line: Edgware Road → Wimbledon",
+      "from": "Edgware Road",
+      "to": "Wimbledon",
+      "via": null,
+      "sourceWarning": "District line uses P2 at Edgware Road and Circle line uses P3"
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677091-10",
+      "outputFeatureId": "relation/7677091-10",
+      "relationId": 7677091,
+      "routeName": "District line: Edgware Road → Wimbledon",
+      "from": "Edgware Road",
+      "to": "Wimbledon",
+      "via": null,
+      "sourceWarning": "District line uses P2 at Edgware Road and Circle line uses P3"
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677091-93",
+      "outputFeatureId": "relation/7677091-93",
+      "relationId": 7677091,
+      "routeName": "District line: Edgware Road → Wimbledon",
+      "from": "Edgware Road",
+      "to": "Wimbledon",
+      "via": null,
+      "sourceWarning": "District line uses P2 at Edgware Road and Circle line uses P3"
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677092-0",
+      "outputFeatureId": "relation/7677092-0",
+      "relationId": 7677092,
+      "routeName": "District line: High Street Kensington → Kensington (Olympia)",
+      "from": "High Street Kensington",
+      "to": "Kensington (Olympia)",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677093-0",
+      "outputFeatureId": "relation/7677093-0",
+      "relationId": 7677093,
+      "routeName": "District line: Wimbledon → Edgware Road",
+      "from": "Wimbledon",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677093-290",
+      "outputFeatureId": "relation/7677093-290",
+      "relationId": 7677093,
+      "routeName": "District line: Wimbledon → Edgware Road",
+      "from": "Wimbledon",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677093-375",
+      "outputFeatureId": "relation/7677093-375",
+      "relationId": 7677093,
+      "routeName": "District line: Wimbledon → Edgware Road",
+      "from": "Wimbledon",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677093-379",
+      "outputFeatureId": "relation/7677093-379",
+      "relationId": 7677093,
+      "routeName": "District line: Wimbledon → Edgware Road",
+      "from": "Wimbledon",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677093-380",
+      "outputFeatureId": "relation/7677093-380",
+      "relationId": 7677093,
+      "routeName": "District line: Wimbledon → Edgware Road",
+      "from": "Wimbledon",
+      "to": "Edgware Road",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677094-0",
+      "outputFeatureId": "relation/7677094-0",
+      "relationId": 7677094,
+      "routeName": "District line: Kensington (Olympia) → High Street Kensington",
+      "from": "Kensington (Olympia)",
+      "to": "High Street Kensington",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677095-0",
+      "outputFeatureId": "relation/7677095-0",
+      "relationId": 7677095,
+      "routeName": "District line: Upminster → Richmond",
+      "from": "Upminster",
+      "to": "Richmond",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677095-144",
+      "outputFeatureId": "relation/7677095-144",
+      "relationId": 7677095,
+      "routeName": "District line: Upminster → Richmond",
+      "from": "Upminster",
+      "to": "Richmond",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677095-408",
+      "outputFeatureId": "relation/7677095-408",
+      "relationId": 7677095,
+      "routeName": "District line: Upminster → Richmond",
+      "from": "Upminster",
+      "to": "Richmond",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677095-423",
+      "outputFeatureId": "relation/7677095-423",
+      "relationId": 7677095,
+      "routeName": "District line: Upminster → Richmond",
+      "from": "Upminster",
+      "to": "Richmond",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677095-768",
+      "outputFeatureId": "relation/7677095-768",
+      "relationId": 7677095,
+      "routeName": "District line: Upminster → Richmond",
+      "from": "Upminster",
+      "to": "Richmond",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677290-0",
+      "outputFeatureId": "relation/7677290-0",
+      "relationId": 7677290,
+      "routeName": "District line: Richmond → Upminster",
+      "from": "Richmond",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677290-341",
+      "outputFeatureId": "relation/102770-367",
+      "relationId": 7677290,
+      "routeName": "District line: Richmond → Upminster",
+      "from": "Richmond",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677290-687",
+      "outputFeatureId": "relation/102770-713",
+      "relationId": 7677290,
+      "routeName": "District line: Richmond → Upminster",
+      "from": "Richmond",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677290-703",
+      "outputFeatureId": "relation/102770-729",
+      "relationId": 7677290,
+      "routeName": "District line: Richmond → Upminster",
+      "from": "Richmond",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677290-930",
+      "outputFeatureId": "relation/102770-956",
+      "relationId": 7677290,
+      "routeName": "District line: Richmond → Upminster",
+      "from": "Richmond",
+      "to": "Upminster",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677292-0",
+      "outputFeatureId": "relation/7677095-0",
+      "relationId": 7677292,
+      "routeName": "District line: Upminster → Ealing Broadway",
+      "from": "Upminster",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677292-144",
+      "outputFeatureId": "relation/7677095-144",
+      "relationId": 7677292,
+      "routeName": "District line: Upminster → Ealing Broadway",
+      "from": "Upminster",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677292-408",
+      "outputFeatureId": "relation/7677095-408",
+      "relationId": 7677292,
+      "routeName": "District line: Upminster → Ealing Broadway",
+      "from": "Upminster",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677292-423",
+      "outputFeatureId": "relation/7677095-423",
+      "relationId": 7677292,
+      "routeName": "District line: Upminster → Ealing Broadway",
+      "from": "Upminster",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677292-768",
+      "outputFeatureId": "relation/7677292-768",
+      "relationId": 7677292,
+      "routeName": "District line: Upminster → Ealing Broadway",
+      "from": "Upminster",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677292-1039",
+      "outputFeatureId": "relation/7677292-1039",
+      "relationId": 7677292,
+      "routeName": "District line: Upminster → Ealing Broadway",
+      "from": "Upminster",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/7677292-1082",
+      "outputFeatureId": "relation/7677292-1082",
+      "relationId": 7677292,
+      "routeName": "District line: Upminster → Ealing Broadway",
+      "from": "Upminster",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702937-0",
+      "outputFeatureId": "relation/7702937-0",
+      "relationId": 7702937,
+      "routeName": "Northern line: Morden → Bank → Edgware",
+      "from": "Morden",
+      "to": "Edgware",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702938-0",
+      "outputFeatureId": "relation/7702938-0",
+      "relationId": 7702938,
+      "routeName": "Northern line: Battersea Power Station → Charing Cross → Edgware",
+      "from": "Battersea Power Station",
+      "to": "Edgware",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702939-0",
+      "outputFeatureId": "relation/7702939-0",
+      "relationId": 7702939,
+      "routeName": "Northern line: Finchley Central → Mill Hill East",
+      "from": "Finchley Central",
+      "to": "Mill Hill East",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702941-0",
+      "outputFeatureId": "relation/7702941-0",
+      "relationId": 7702941,
+      "routeName": "Northern line: Edgware → Bank → Morden",
+      "from": "Edgware",
+      "to": "Morden",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702943-0",
+      "outputFeatureId": "relation/7702943-0",
+      "relationId": 7702943,
+      "routeName": "Northern line: Battersea Power Station → Charing Cross → High Barnet",
+      "from": "Battersea Power Station",
+      "to": "High Barnet",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702970-0",
+      "outputFeatureId": "relation/7702970-0",
+      "relationId": 7702970,
+      "routeName": "Northern line: Morden → Bank → High Barnet",
+      "from": "Morden",
+      "to": "High Barnet",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702971-0",
+      "outputFeatureId": "relation/7702971-0",
+      "relationId": 7702971,
+      "routeName": "Northern line: High Barnet → Bank → Morden",
+      "from": "High Barnet",
+      "to": "Morden",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/7702972-0",
+      "outputFeatureId": "relation/7702972-0",
+      "relationId": 7702972,
+      "routeName": "Northern line: High Barnet → Charing Cross → Battersea Power Station",
+      "from": "High Barnet",
+      "to": "Battersea Power Station",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703380-0",
+      "outputFeatureId": "relation/7703380-0",
+      "relationId": 7703380,
+      "routeName": "Piccadilly line: Heathrow Terminal 4 → Cockfosters",
+      "from": "Heathrow Terminal 4",
+      "to": "Cockfosters",
+      "via": "Heathrow Terminals 2 & 3"
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703380-352",
+      "outputFeatureId": "relation/7703380-352",
+      "relationId": 7703380,
+      "routeName": "Piccadilly line: Heathrow Terminal 4 → Cockfosters",
+      "from": "Heathrow Terminal 4",
+      "to": "Cockfosters",
+      "via": "Heathrow Terminals 2 & 3"
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703380-359",
+      "outputFeatureId": "relation/7703380-359",
+      "relationId": 7703380,
+      "routeName": "Piccadilly line: Heathrow Terminal 4 → Cockfosters",
+      "from": "Heathrow Terminal 4",
+      "to": "Cockfosters",
+      "via": "Heathrow Terminals 2 & 3"
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703381-0",
+      "outputFeatureId": "relation/7703381-0",
+      "relationId": 7703381,
+      "routeName": "Piccadilly line: Cockfosters → Heathrow Terminal 4",
+      "from": "Cockfosters",
+      "to": "Heathrow Terminal 4",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703382-0",
+      "outputFeatureId": "relation/7703382-0",
+      "relationId": 7703382,
+      "routeName": "Piccadilly line: Uxbridge → Cockfosters",
+      "from": "Uxbridge",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703382-4",
+      "outputFeatureId": "relation/7703382-4",
+      "relationId": 7703382,
+      "routeName": "Piccadilly line: Uxbridge → Cockfosters",
+      "from": "Uxbridge",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703382-187",
+      "outputFeatureId": "relation/7703382-187",
+      "relationId": 7703382,
+      "routeName": "Piccadilly line: Uxbridge → Cockfosters",
+      "from": "Uxbridge",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703382-430",
+      "outputFeatureId": "relation/7703382-430",
+      "relationId": 7703382,
+      "routeName": "Piccadilly line: Uxbridge → Cockfosters",
+      "from": "Uxbridge",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703382-482",
+      "outputFeatureId": "relation/7703382-482",
+      "relationId": 7703382,
+      "routeName": "Piccadilly line: Uxbridge → Cockfosters",
+      "from": "Uxbridge",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703383-0",
+      "outputFeatureId": "relation/7703383-0",
+      "relationId": 7703383,
+      "routeName": "Piccadilly line: Heathrow Terminal 5 → Cockfosters",
+      "from": "Heathrow Terminal 5",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703383-338",
+      "outputFeatureId": "relation/7703380-352",
+      "relationId": 7703383,
+      "routeName": "Piccadilly line: Heathrow Terminal 5 → Cockfosters",
+      "from": "Heathrow Terminal 5",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703383-345",
+      "outputFeatureId": "relation/7703380-359",
+      "relationId": 7703383,
+      "routeName": "Piccadilly line: Heathrow Terminal 5 → Cockfosters",
+      "from": "Heathrow Terminal 5",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703384-0",
+      "outputFeatureId": "relation/7703384-0",
+      "relationId": 7703384,
+      "routeName": "Piccadilly line: Cockfosters → Uxbridge",
+      "from": "Cockfosters",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703384-792",
+      "outputFeatureId": "relation/7703384-792",
+      "relationId": 7703384,
+      "routeName": "Piccadilly line: Cockfosters → Uxbridge",
+      "from": "Cockfosters",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703384-835",
+      "outputFeatureId": "relation/7703384-835",
+      "relationId": 7703384,
+      "routeName": "Piccadilly line: Cockfosters → Uxbridge",
+      "from": "Cockfosters",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703384-1110",
+      "outputFeatureId": "relation/7703384-1110",
+      "relationId": 7703384,
+      "routeName": "Piccadilly line: Cockfosters → Uxbridge",
+      "from": "Cockfosters",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/7703384-1290",
+      "outputFeatureId": "relation/7703384-1290",
+      "relationId": 7703384,
+      "routeName": "Piccadilly line: Cockfosters → Uxbridge",
+      "from": "Cockfosters",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550818-0",
+      "outputFeatureId": "relation/7677095-144",
+      "relationId": 11550818,
+      "routeName": "District line: Barking → Wimbledon",
+      "from": "Barking",
+      "to": "Wimbledon",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550818-264",
+      "outputFeatureId": "relation/7677095-408",
+      "relationId": 11550818,
+      "routeName": "District line: Barking → Wimbledon",
+      "from": "Barking",
+      "to": "Wimbledon",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550818-279",
+      "outputFeatureId": "relation/7677095-423",
+      "relationId": 11550818,
+      "routeName": "District line: Barking → Wimbledon",
+      "from": "Barking",
+      "to": "Wimbledon",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550818-624",
+      "outputFeatureId": "relation/11550818-624",
+      "relationId": 11550818,
+      "routeName": "District line: Barking → Wimbledon",
+      "from": "Barking",
+      "to": "Wimbledon",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550819-0",
+      "outputFeatureId": "relation/11550819-0",
+      "relationId": 11550819,
+      "routeName": "District line: Wimbledon → Barking",
+      "from": "Wimbledon",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550819-284",
+      "outputFeatureId": "relation/102770-367",
+      "relationId": 11550819,
+      "routeName": "District line: Wimbledon → Barking",
+      "from": "Wimbledon",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550819-630",
+      "outputFeatureId": "relation/102770-713",
+      "relationId": 11550819,
+      "routeName": "District line: Wimbledon → Barking",
+      "from": "Wimbledon",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550819-646",
+      "outputFeatureId": "relation/102770-729",
+      "relationId": 11550819,
+      "routeName": "District line: Wimbledon → Barking",
+      "from": "Wimbledon",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "district",
+      "featureId": "relation/11550819-873",
+      "outputFeatureId": "relation/11550819-873",
+      "relationId": 11550819,
+      "routeName": "District line: Wimbledon → Barking",
+      "from": "Wimbledon",
+      "to": "Barking",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/15345225-0",
+      "outputFeatureId": "relation/15345225-0",
+      "relationId": 15345225,
+      "routeName": "Central line: Loughton → Ealing Broadway",
+      "from": "Loughton",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/15345226-0",
+      "outputFeatureId": "relation/15345226-0",
+      "relationId": 15345226,
+      "routeName": "Central line: Ealing Broadway → Loughton",
+      "from": "Ealing Broadway",
+      "to": "Loughton",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/15345227-0",
+      "outputFeatureId": "relation/15345227-0",
+      "relationId": 15345227,
+      "routeName": "Northern line: Morden → Charing Cross → Edgware",
+      "from": "Morden",
+      "to": "Edgware",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/15345228-0",
+      "outputFeatureId": "relation/15345228-0",
+      "relationId": 15345228,
+      "routeName": "Northern line: Edgware → Charing Cross → Morden",
+      "from": "Edgware",
+      "to": "Morden",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/15345229-0",
+      "outputFeatureId": "relation/15345229-0",
+      "relationId": 15345229,
+      "routeName": "Northern line: High Barnet → Charing Cross → Morden",
+      "from": "High Barnet",
+      "to": "Morden",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/15345230-0",
+      "outputFeatureId": "relation/15345230-0",
+      "relationId": 15345230,
+      "routeName": "Northern line: Morden → Charing Cross → High Barnet",
+      "from": "Morden",
+      "to": "High Barnet",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/18284772-0",
+      "outputFeatureId": "relation/18284772-0",
+      "relationId": 18284772,
+      "routeName": "Jubilee line: Stratford → Stanmore",
+      "from": "Stratford",
+      "to": "Stanmore",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528635-0",
+      "outputFeatureId": "relation/18528635-0",
+      "relationId": 18528635,
+      "routeName": "Piccadilly line: Barons Court → Uxbridge",
+      "from": "Barons Court",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528635-191",
+      "outputFeatureId": "relation/7703384-792",
+      "relationId": 18528635,
+      "routeName": "Piccadilly line: Barons Court → Uxbridge",
+      "from": "Barons Court",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528635-234",
+      "outputFeatureId": "relation/7703384-835",
+      "relationId": 18528635,
+      "routeName": "Piccadilly line: Barons Court → Uxbridge",
+      "from": "Barons Court",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528635-509",
+      "outputFeatureId": "relation/7703384-1110",
+      "relationId": 18528635,
+      "routeName": "Piccadilly line: Barons Court → Uxbridge",
+      "from": "Barons Court",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528635-689",
+      "outputFeatureId": "relation/7703384-1290",
+      "relationId": 18528635,
+      "routeName": "Piccadilly line: Barons Court → Uxbridge",
+      "from": "Barons Court",
+      "to": "Uxbridge",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528636-0",
+      "outputFeatureId": "relation/7703382-0",
+      "relationId": 18528636,
+      "routeName": "Piccadilly line: Uxbridge → Barons Court",
+      "from": "Uxbridge",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528636-4",
+      "outputFeatureId": "relation/7703382-4",
+      "relationId": 18528636,
+      "routeName": "Piccadilly line: Uxbridge → Barons Court",
+      "from": "Uxbridge",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528636-187",
+      "outputFeatureId": "relation/7703382-187",
+      "relationId": 18528636,
+      "routeName": "Piccadilly line: Uxbridge → Barons Court",
+      "from": "Uxbridge",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528636-430",
+      "outputFeatureId": "relation/7703382-430",
+      "relationId": 18528636,
+      "routeName": "Piccadilly line: Uxbridge → Barons Court",
+      "from": "Uxbridge",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528636-482",
+      "outputFeatureId": "relation/18528636-482",
+      "relationId": 18528636,
+      "routeName": "Piccadilly line: Uxbridge → Barons Court",
+      "from": "Uxbridge",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528637-0",
+      "outputFeatureId": "relation/18528637-0",
+      "relationId": 18528637,
+      "routeName": "Piccadilly line: Hounslow West → Barons Court",
+      "from": "Hounslow West",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528637-247",
+      "outputFeatureId": "relation/7703380-352",
+      "relationId": 18528637,
+      "routeName": "Piccadilly line: Hounslow West → Barons Court",
+      "from": "Hounslow West",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528637-254",
+      "outputFeatureId": "relation/18528637-254",
+      "relationId": 18528637,
+      "routeName": "Piccadilly line: Hounslow West → Barons Court",
+      "from": "Hounslow West",
+      "to": "Barons Court",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528638-0",
+      "outputFeatureId": "relation/18528638-0",
+      "relationId": 18528638,
+      "routeName": "Piccadilly line: Barons Court → Hounslow West",
+      "from": "Barons Court",
+      "to": "Hounslow West",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528639-0",
+      "outputFeatureId": "relation/18528639-0",
+      "relationId": 18528639,
+      "routeName": "Piccadilly line: Oakwood → Cockfosters",
+      "from": "Oakwood",
+      "to": "Cockfosters",
+      "via": null
+    },
+    {
+      "lineId": "piccadilly",
+      "featureId": "relation/18528640-0",
+      "outputFeatureId": "relation/18528640-0",
+      "relationId": 18528640,
+      "routeName": "Piccadilly line: Cockfosters → Oakwood",
+      "from": "Cockfosters",
+      "to": "Oakwood",
+      "via": null
+    },
+    {
+      "lineId": "bakerloo",
+      "featureId": "relation/18528748-0",
+      "outputFeatureId": "relation/18528748-0",
+      "relationId": 18528748,
+      "routeName": "Bakerloo line: Queen's Park → Harrow & Wealdstone",
+      "from": "Queen's Park",
+      "to": "Harrow & Wealdstone",
+      "via": null
+    },
+    {
+      "lineId": "bakerloo",
+      "featureId": "relation/18528749-0",
+      "outputFeatureId": "relation/18528749-0",
+      "relationId": 18528749,
+      "routeName": "Bakerloo line: Harrow & Wealdstone → Queen's Park",
+      "from": "Harrow & Wealdstone",
+      "to": "Queen's Park",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/18529015-0",
+      "outputFeatureId": "relation/18529015-0",
+      "relationId": 18529015,
+      "routeName": "Northern line: High Barnet → East Finchley",
+      "from": "High Barnet",
+      "to": "East Finchley",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/18529016-0",
+      "outputFeatureId": "relation/18529016-0",
+      "relationId": 18529016,
+      "routeName": "Northern line: East Finchley → High Barnet",
+      "from": "East Finchley",
+      "to": "High Barnet",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/18529017-0",
+      "outputFeatureId": "relation/18529017-0",
+      "relationId": 18529017,
+      "routeName": "Northern line: Colindale → Edgware",
+      "from": "Colindale",
+      "to": "Edgware",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/18529018-0",
+      "outputFeatureId": "relation/18529018-0",
+      "relationId": 18529018,
+      "routeName": "Northern line: Edgware → Colindale",
+      "from": "Edgware",
+      "to": "Colindale",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/18529019-0",
+      "outputFeatureId": "relation/18529019-0",
+      "relationId": 18529019,
+      "routeName": "Northern line: Hendon Central → Golders Green",
+      "from": "Hendon Central",
+      "to": "Golders Green",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/18529020-0",
+      "outputFeatureId": "relation/18529020-0",
+      "relationId": 18529020,
+      "routeName": "Northern line: Golders Green → Hendon Central",
+      "from": "Golders Green",
+      "to": "Hendon Central",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/18529114-0",
+      "outputFeatureId": "relation/18529114-0",
+      "relationId": 18529114,
+      "routeName": "Jubilee line: Finchley Road → Stanmore",
+      "from": "Finchley Road",
+      "to": "Stanmore",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/18529115-0",
+      "outputFeatureId": "relation/18529115-0",
+      "relationId": 18529115,
+      "routeName": "Jubilee line: Finchley Road → Stanmore",
+      "from": "Finchley Road",
+      "to": "Stanmore",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/18529116-0",
+      "outputFeatureId": "relation/18529116-0",
+      "relationId": 18529116,
+      "routeName": "Jubilee line: Canning Town → Stratford",
+      "from": "Canning Town",
+      "to": "Stratford",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/18529117-0",
+      "outputFeatureId": "relation/18529117-0",
+      "relationId": 18529117,
+      "routeName": "Jubilee line: Stanmore → Finchley Road",
+      "from": "Stanmore",
+      "to": "Finchley Road",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/18529118-0",
+      "outputFeatureId": "relation/18529118-0",
+      "relationId": 18529118,
+      "routeName": "Jubilee line: Stratford → Canning Town",
+      "from": "Stratford",
+      "to": "Canning Town",
+      "via": null
+    },
+    {
+      "lineId": "jubilee",
+      "featureId": "relation/18529119-0",
+      "outputFeatureId": "relation/18529119-0",
+      "relationId": 18529119,
+      "routeName": "Jubilee line: Stratford → Canning Town",
+      "from": "Stratford",
+      "to": "Canning Town",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529220-0",
+      "outputFeatureId": "relation/18529220-0",
+      "relationId": 18529220,
+      "routeName": "Central line: Hainault → Newbury Park",
+      "from": "Hainault",
+      "to": "Newbury Park",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529221-0",
+      "outputFeatureId": "relation/18529221-0",
+      "relationId": 18529221,
+      "routeName": "Central line: Newbury Park → Hainault",
+      "from": "Newbury Park",
+      "to": "Hainault",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529222-0",
+      "outputFeatureId": "relation/18529222-0",
+      "relationId": 18529222,
+      "routeName": "Central line: Epping → Leyton",
+      "from": "Epping",
+      "to": "Leyton",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529223-0",
+      "outputFeatureId": "relation/18529223-0",
+      "relationId": 18529223,
+      "routeName": "Central line: Leyton → Epping",
+      "from": "Leyton",
+      "to": "Epping",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529224-0",
+      "outputFeatureId": "relation/18529224-0",
+      "relationId": 18529224,
+      "routeName": "Central line: White City → Ealing Broadway",
+      "from": "White City",
+      "to": "Ealing Broadway",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529225-0",
+      "outputFeatureId": "relation/18529225-0",
+      "relationId": 18529225,
+      "routeName": "Central line: Ealing Broadway → White City",
+      "from": "Ealing Broadway",
+      "to": "White City",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529226-0",
+      "outputFeatureId": "relation/18529226-0",
+      "relationId": 18529226,
+      "routeName": "Central line: West Ruislip → White City",
+      "from": "West Ruislip",
+      "to": "White City",
+      "via": null
+    },
+    {
+      "lineId": "central",
+      "featureId": "relation/18529227-0",
+      "outputFeatureId": "relation/18529227-0",
+      "relationId": 18529227,
+      "routeName": "Central line: White City → West Ruislip",
+      "from": "White City",
+      "to": "West Ruislip",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/20664389-0",
+      "outputFeatureId": "relation/20664389-0",
+      "relationId": 20664389,
+      "routeName": "Northern line: Mill Hill East → Bank → Morden",
+      "from": "Mill Hill East",
+      "to": "Morden",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/20664642-0",
+      "outputFeatureId": "relation/20664642-0",
+      "relationId": 20664642,
+      "routeName": "Northern line: Morden → Bank → Mill Hill East",
+      "from": "Morden",
+      "to": "Mill Hill East",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/20665090-0",
+      "outputFeatureId": "relation/20665090-0",
+      "relationId": 20665090,
+      "routeName": "Northern line: Mill Hill East → Charing Cross → Morden",
+      "from": "Mill Hill East",
+      "to": "Morden",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/20666493-0",
+      "outputFeatureId": "relation/20666493-0",
+      "relationId": 20666493,
+      "routeName": "Northern line: Morden → Charing Cross → Mill Hill East",
+      "from": "Morden",
+      "to": "Mill Hill East",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/20673048-0",
+      "outputFeatureId": "relation/20673048-0",
+      "relationId": 20673048,
+      "routeName": "Northern line: Mill Hill East → Charing Cross → Battersea Power Station",
+      "from": "Mill Hill East",
+      "to": "Battersea Power Station",
+      "via": null
+    },
+    {
+      "lineId": "northern",
+      "featureId": "relation/20673104-0",
+      "outputFeatureId": "relation/20673104-0",
+      "relationId": 20673104,
+      "routeName": "Northern line: Battersea Power Station → Charing Cross → Mill Hill East",
+      "from": "Battersea Power Station",
+      "to": "Mill Hill East",
+      "via": null
+    }
+  ]
+}

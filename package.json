@@ -10,6 +10,7 @@
     "test": "vitest run --configLoader native"
   },
   "dependencies": {
+    "earcut": "3.2.4",
     "maplibre-gl": "^6.19.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

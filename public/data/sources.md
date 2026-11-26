@@ -47,3 +47,11 @@ Direction and service evidence comes from the same pinned revision's data/geogra
 
 Only whole-path exact duplicates (including the same geometry reversed) are merged; both relation directions remain in provenance. Existing bounded five-metre corner rounding and original endpoints are retained. Coloured strokes remain opaque, with round caps/joins and source tolerance zero. Tests verify both directions per line, Northern central branches, exclusion rules, parallel-track preservation, branch coverage and local geometry regressions. Browser visual and all-lines performance checks remain unverified.
 
+## Postcode districts
+
+Bundled file: `postcodes.geojson` (302 districts in 23 postcode areas). Rebuild with `node scripts/prepare-postcodes.mjs`. The importer discovers postcode areas from [Wikipedia's UK postcode-area index](https://en.wikipedia.org/wiki/List_of_postcode_areas_in_the_United_Kingdom), downloads each area's attached KML, and includes districts whose polygons have positive-area overlap with the union of the 33 Greater London boroughs. The complete source polygon is retained when it extends outside London. Geographic names and lettered district codes are preserved; placemarks without polygon geometry are excluded. WGS84 coordinates are not simplified.
+
+The 23 KML files used for the export are archived in `data-sources/postcodes/`. [The machine-readable source manifest](postcodes-sources.json) records each source URL, Wikipedia revision ID, retrieval time, candidate coverage, omissions and licence. Of 124 candidate areas, 120 provided attached KML. BT, GY, IM and JE had no attached KML page; these are outside Greater London. The boundaries are community-maintained approximations, not authoritative delivery or legal boundaries.
+
+Wikipedia KML page content is credited to Wikipedia contributors and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) under [Wikipedia's reuse terms](https://en.wikipedia.org/wiki/Wikipedia:Copyrights). Retain this attribution and share adapted boundary data under the applicable terms. Map attribution is also displayed in the map control.
+

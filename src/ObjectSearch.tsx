@@ -5,7 +5,7 @@ import {matches} from './geography';
 export interface SearchObject {
  id:string;
  name:string;
- type:'Borough'|'Underground line';
+ type:'Borough'|'Underground line'|'Postcode district';
  colour:string;
 }
 interface Props {

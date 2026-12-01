@@ -6,7 +6,7 @@ export interface SearchObject {
  area?:string;
  id:string;
  name:string;
- type:'Borough'|'Underground line'|'Postcode district';
+ type:'Borough'|'Underground line'|'Postcode district'|'TfL mode'|'Overground line';
  colour:string;
 }
 interface Props {

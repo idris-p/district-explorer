@@ -3,6 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {bounds,type BoroughData} from './geography';
+import type {ModeData} from './tflModes';
 import type {UndergroundData} from './underground';
 import {boroughColour,postcodeColour} from './boroughColours';
 import {withoutBasemapBoundaries} from './basemap';
@@ -10,15 +11,15 @@ import {type PostcodeData} from './postcodes';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
  'postcode-fill', 'borough-fill',
- 'tube-casing', 'tube-lines',
+ 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'postcode-outline', 'postcode-area-border', 'borough-outline',
 ];
-export default function MapView({data,underground,postcodes,selected,focus}:{data?:BoroughData;underground?:UndergroundData;postcodes?:PostcodeData;selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({data,underground,overground,modes,postcodes,selected,focus}:{data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;selected:string[];focus:{id:string|null;serial:number}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
  const fit=(m:maplibregl.Map,id:string|null)=>{
-  const features=id?(id.startsWith('tube:')?underground?.features:id.startsWith('postcode:')?postcodes?.features:data?.features)?.filter(f=>f.properties.id===id):data?.features;
+  const features=id?(id.startsWith('overground:')?overground?.features:id.startsWith('tfl:')?modes?.features:id.startsWith('tube:')?underground?.features:id.startsWith('postcode:')?postcodes?.features:data?.features)?.filter(f=>f.properties.id===id):data?.features;
   m.fitBounds(features?.length?bounds({features}):[-.51,51.28,.34,51.7],{padding:40,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500});
  };
  useEffect(()=>{let m:maplibregl.Map;let observer:ResizeObserver;let disposed=false;setReady(false);setStatus('Loading London…');initialFit.current=false;
@@ -50,10 +51,18 @@ export default function MapView({data,underground,postcodes,selected,focus}:{dat
   addOverlay({id:'postcode-area-border',type:'line',source:'postcode-borders',filter:borderFilter,paint:{'line-color':postcodeColour,'line-width':4}});
  }
  if(m.getLayer('postcode-area-border'))m.setFilter('postcode-area-border',borderFilter);
- if(underground&&!m.getSource('underground')){m.addSource('underground',{type:'geojson',data:underground,tolerance:0,attribution:'Underground geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL); line metadata © TfL'});for(const casing of [true,false])addOverlay({id:casing?'tube-casing':'tube-lines',type:'line',source:'underground',filter,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':casing?'#ffffff':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],8,casing?4:2,14,casing?7:4],'line-opacity':casing?.85:1}});}
- for(const id of ['borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines'])if(m.getLayer(id))m.setFilter(id,filter);
+ for(const [source,prefix,routes] of [['underground','tube',underground],['overground','overground',overground],['tfl-modes','mode',modes]] as const){
+  if(!routes||m.getSource(source))continue;
+  m.addSource(source,{type:'geojson',data:routes,tolerance:0,attribution:'Route geometry ? <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL); service data ? TfL'});
+  for(const casing of [true,false])addOverlay({
+   id:prefix+(casing?'-casing':'-lines'),type:'line',source,filter,
+   layout:{'line-cap':'round','line-join':'round'},
+   paint:{'line-color':casing?'#ffffff':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],8,casing?4:2,14,casing?7:4],'line-opacity':casing?.85:1}
+  });
+ }
+ for(const id of ['borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
- },[data,underground,postcodes,selected,ready]);
+ },[data,underground,overground,modes,postcodes,selected,ready]);
  useEffect(()=>{if(ready&&map.current&&focus.serial)fit(map.current,focus.id);},[focus,ready]);
  return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
 }

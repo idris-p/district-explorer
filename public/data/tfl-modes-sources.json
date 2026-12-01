@@ -1,0 +1,1146 @@
+{
+  "revision": "f4b8f8db28bacac3386dcaed178a955175805a33",
+  "memberArchive": "data-sources/route-member-ways.json.gz",
+  "retrievedAt": "2026-12-01T21:22:27.078Z",
+  "sources": [
+    {
+      "name": "Elizabeth line",
+      "url": "https://raw.githubusercontent.com/ghcpuman902/tfl-components/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/elizabeth-geometry.json",
+      "elements": [
+        "relation/5642190-0",
+        "relation/5793620-0",
+        "relation/6375986-0",
+        "relation/7022860-0",
+        "relation/9845544-0",
+        "relation/9845545-0",
+        "relation/10969853-0",
+        "relation/10969854-0",
+        "relation/11085983-0",
+        "relation/11085984-0",
+        "relation/12843954-0",
+        "relation/12843955-0",
+        "relation/14773901-0",
+        "relation/14773902-0",
+        "relation/14773903-0",
+        "relation/14773904-0",
+        "relation/14773905-0",
+        "relation/14773906-0",
+        "relation/14773907-0",
+        "relation/14773908-0",
+        "relation/14773909-0",
+        "relation/14773910-0",
+        "relation/14773911-0",
+        "relation/14773912-0"
+      ],
+      "references": [
+        {
+          "direction": "inbound",
+          "url": "https://api.tfl.gov.uk/Line/elizabeth/Route/Sequence/inbound",
+          "stops": [
+            {
+              "name": "Heathrow Terminal 4 Rail Station",
+              "nearestVertexMetres": 117
+            },
+            {
+              "name": "Heathrow Terminals 2 & 3 Rail Station",
+              "nearestVertexMetres": 23
+            },
+            {
+              "name": "Hayes & Harlington Rail Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Southall Rail Station",
+              "nearestVertexMetres": 8
+            },
+            {
+              "name": "Hanwell Rail Station",
+              "nearestVertexMetres": 18
+            },
+            {
+              "name": "West Ealing Rail Station",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "Ealing Broadway Rail Station",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Acton Main Line Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Paddington",
+              "nearestVertexMetres": 65
+            },
+            {
+              "name": "Bond Street",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Tottenham Court Road",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Farringdon",
+              "nearestVertexMetres": 25
+            },
+            {
+              "name": "Liverpool Street",
+              "nearestVertexMetres": 57
+            },
+            {
+              "name": "Whitechapel",
+              "nearestVertexMetres": 64
+            },
+            {
+              "name": "Stratford (London) Rail Station",
+              "nearestVertexMetres": 13
+            },
+            {
+              "name": "Maryland Rail Station",
+              "nearestVertexMetres": 13
+            },
+            {
+              "name": "Forest Gate Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Manor Park Rail Station",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "Ilford Rail Station",
+              "nearestVertexMetres": 9
+            },
+            {
+              "name": "Seven Kings Rail Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Goodmayes Rail Station",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Chadwell Heath Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Romford Rail Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Gidea Park Rail Station",
+              "nearestVertexMetres": 17
+            },
+            {
+              "name": "Harold Wood Rail Station",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Brentwood Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Shenfield Rail Station",
+              "nearestVertexMetres": 50
+            },
+            {
+              "name": "Heathrow Terminal 5 Rail Station",
+              "nearestVertexMetres": 304
+            },
+            {
+              "name": "Canary Wharf",
+              "nearestVertexMetres": 24
+            },
+            {
+              "name": "Custom House Rail Station",
+              "nearestVertexMetres": 36
+            },
+            {
+              "name": "Woolwich",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Abbey Wood",
+              "nearestVertexMetres": 53
+            },
+            {
+              "name": "Reading Rail Station",
+              "nearestVertexMetres": 80
+            },
+            {
+              "name": "Twyford Rail Station",
+              "nearestVertexMetres": 42
+            },
+            {
+              "name": "Maidenhead Rail Station",
+              "nearestVertexMetres": 25
+            },
+            {
+              "name": "Taplow Rail Station",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Burnham (Berks) Rail Station",
+              "nearestVertexMetres": 11
+            },
+            {
+              "name": "Slough Rail Station",
+              "nearestVertexMetres": 46
+            },
+            {
+              "name": "Langley (Berks) Rail Station",
+              "nearestVertexMetres": 24
+            },
+            {
+              "name": "Iver Rail Station",
+              "nearestVertexMetres": 17
+            },
+            {
+              "name": "West Drayton Rail Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "London Paddington Rail Station",
+              "nearestVertexMetres": 63
+            },
+            {
+              "name": "London Liverpool Street Rail Station",
+              "nearestVertexMetres": 53
+            }
+          ]
+        },
+        {
+          "direction": "outbound",
+          "url": "https://api.tfl.gov.uk/Line/elizabeth/Route/Sequence/outbound",
+          "stops": [
+            {
+              "name": "Shenfield Rail Station",
+              "nearestVertexMetres": 50
+            },
+            {
+              "name": "Brentwood Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Harold Wood Rail Station",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Gidea Park Rail Station",
+              "nearestVertexMetres": 17
+            },
+            {
+              "name": "Romford Rail Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Chadwell Heath Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Goodmayes Rail Station",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Seven Kings Rail Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Ilford Rail Station",
+              "nearestVertexMetres": 9
+            },
+            {
+              "name": "Manor Park Rail Station",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "Forest Gate Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Maryland Rail Station",
+              "nearestVertexMetres": 13
+            },
+            {
+              "name": "Stratford (London) Rail Station",
+              "nearestVertexMetres": 13
+            },
+            {
+              "name": "Whitechapel",
+              "nearestVertexMetres": 64
+            },
+            {
+              "name": "Liverpool Street",
+              "nearestVertexMetres": 57
+            },
+            {
+              "name": "Farringdon",
+              "nearestVertexMetres": 25
+            },
+            {
+              "name": "Tottenham Court Road",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Bond Street",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Paddington",
+              "nearestVertexMetres": 65
+            },
+            {
+              "name": "Acton Main Line Rail Station",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Ealing Broadway Rail Station",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "West Ealing Rail Station",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "Hanwell Rail Station",
+              "nearestVertexMetres": 18
+            },
+            {
+              "name": "Southall Rail Station",
+              "nearestVertexMetres": 8
+            },
+            {
+              "name": "Hayes & Harlington Rail Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Heathrow Terminals 2 & 3 Rail Station",
+              "nearestVertexMetres": 23
+            },
+            {
+              "name": "Heathrow Terminal 4 Rail Station",
+              "nearestVertexMetres": 117
+            },
+            {
+              "name": "Heathrow Terminal 5 Rail Station",
+              "nearestVertexMetres": 304
+            },
+            {
+              "name": "West Drayton Rail Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Iver Rail Station",
+              "nearestVertexMetres": 17
+            },
+            {
+              "name": "Langley (Berks) Rail Station",
+              "nearestVertexMetres": 24
+            },
+            {
+              "name": "Slough Rail Station",
+              "nearestVertexMetres": 46
+            },
+            {
+              "name": "Burnham (Berks) Rail Station",
+              "nearestVertexMetres": 11
+            },
+            {
+              "name": "Taplow Rail Station",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Maidenhead Rail Station",
+              "nearestVertexMetres": 25
+            },
+            {
+              "name": "Twyford Rail Station",
+              "nearestVertexMetres": 42
+            },
+            {
+              "name": "Reading Rail Station",
+              "nearestVertexMetres": 80
+            },
+            {
+              "name": "Abbey Wood",
+              "nearestVertexMetres": 53
+            },
+            {
+              "name": "Woolwich",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Custom House Rail Station",
+              "nearestVertexMetres": 36
+            },
+            {
+              "name": "Canary Wharf",
+              "nearestVertexMetres": 24
+            },
+            {
+              "name": "London Paddington Rail Station",
+              "nearestVertexMetres": 63
+            },
+            {
+              "name": "London Liverpool Street Rail Station",
+              "nearestVertexMetres": 53
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DLR",
+      "url": "https://raw.githubusercontent.com/ghcpuman902/tfl-components/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/dlr-geometry.json",
+      "elements": [
+        "relation/7772549-0",
+        "relation/7772550-0",
+        "relation/7772551-0",
+        "relation/7772552-0",
+        "relation/7772553-0",
+        "relation/7772554-0",
+        "relation/7772555-0",
+        "relation/7772556-0",
+        "relation/7772557-0",
+        "relation/7772558-0",
+        "relation/7772559-0",
+        "relation/7772560-0"
+      ],
+      "references": [
+        {
+          "direction": "inbound",
+          "url": "https://api.tfl.gov.uk/Line/dlr/Route/Sequence/inbound",
+          "stops": [
+            {
+              "name": "Lewisham DLR Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Elverson Road DLR Station",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Deptford Bridge DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Greenwich DLR Station",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Cutty Sark (for Maritime Greenwich) DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Island Gardens DLR Station",
+              "nearestVertexMetres": 16
+            },
+            {
+              "name": "Mudchute DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Crossharbour DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "South Quay DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Heron Quays DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Canary Wharf DLR Station",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "West India Quay DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Poplar DLR Station",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "All Saints DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Langdon Park DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Devons Road DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Bow Church DLR Station",
+              "nearestVertexMetres": 17
+            },
+            {
+              "name": "Pudding Mill Lane DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Stratford DLR Station",
+              "nearestVertexMetres": 40
+            },
+            {
+              "name": "Westferry DLR Station",
+              "nearestVertexMetres": 9
+            },
+            {
+              "name": "Limehouse DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Shadwell DLR Station",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Bank DLR Station",
+              "nearestVertexMetres": 135
+            },
+            {
+              "name": "Tower Gateway DLR Station",
+              "nearestVertexMetres": 44
+            },
+            {
+              "name": "Beckton DLR Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Gallions Reach DLR Station",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Cyprus DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Beckton Park DLR Station",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Royal Albert DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Prince Regent DLR Station",
+              "nearestVertexMetres": 11
+            },
+            {
+              "name": "Custom House (for ExCel) DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Royal Victoria DLR Station",
+              "nearestVertexMetres": 24
+            },
+            {
+              "name": "Canning Town DLR Station",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "East India DLR Station",
+              "nearestVertexMetres": 21
+            },
+            {
+              "name": "Blackwall DLR Station",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Woolwich Arsenal DLR Station",
+              "nearestVertexMetres": 28
+            },
+            {
+              "name": "King George V DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "London City Airport DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Pontoon Dock DLR Station",
+              "nearestVertexMetres": 8
+            },
+            {
+              "name": "West Silvertown DLR Station",
+              "nearestVertexMetres": 16
+            },
+            {
+              "name": "Star Lane DLR Station",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "West Ham DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Abbey Road DLR Station",
+              "nearestVertexMetres": 25
+            },
+            {
+              "name": "Stratford High Street DLR Station",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "Stratford International DLR Station",
+              "nearestVertexMetres": 46
+            }
+          ]
+        },
+        {
+          "direction": "outbound",
+          "url": "https://api.tfl.gov.uk/Line/dlr/Route/Sequence/outbound",
+          "stops": [
+            {
+              "name": "Tower Gateway DLR Station",
+              "nearestVertexMetres": 44
+            },
+            {
+              "name": "Shadwell DLR Station",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Limehouse DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Westferry DLR Station",
+              "nearestVertexMetres": 9
+            },
+            {
+              "name": "Poplar DLR Station",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Blackwall DLR Station",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "East India DLR Station",
+              "nearestVertexMetres": 21
+            },
+            {
+              "name": "Canning Town DLR Station",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Royal Victoria DLR Station",
+              "nearestVertexMetres": 24
+            },
+            {
+              "name": "Custom House (for ExCel) DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Prince Regent DLR Station",
+              "nearestVertexMetres": 11
+            },
+            {
+              "name": "Royal Albert DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Beckton Park DLR Station",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Cyprus DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Gallions Reach DLR Station",
+              "nearestVertexMetres": 15
+            },
+            {
+              "name": "Beckton DLR Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Canary Wharf DLR Station",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Heron Quays DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "South Quay DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Crossharbour DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Mudchute DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Island Gardens DLR Station",
+              "nearestVertexMetres": 16
+            },
+            {
+              "name": "Cutty Sark (for Maritime Greenwich) DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Greenwich DLR Station",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Deptford Bridge DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Elverson Road DLR Station",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Lewisham DLR Station",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Bank DLR Station",
+              "nearestVertexMetres": 135
+            },
+            {
+              "name": "West Silvertown DLR Station",
+              "nearestVertexMetres": 16
+            },
+            {
+              "name": "Pontoon Dock DLR Station",
+              "nearestVertexMetres": 8
+            },
+            {
+              "name": "London City Airport DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "King George V DLR Station",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Woolwich Arsenal DLR Station",
+              "nearestVertexMetres": 28
+            },
+            {
+              "name": "Stratford International DLR Station",
+              "nearestVertexMetres": 46
+            },
+            {
+              "name": "Stratford DLR Station",
+              "nearestVertexMetres": 40
+            },
+            {
+              "name": "Stratford High Street DLR Station",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "Abbey Road DLR Station",
+              "nearestVertexMetres": 25
+            },
+            {
+              "name": "West Ham DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Star Lane DLR Station",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Pudding Mill Lane DLR Station",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Bow Church DLR Station",
+              "nearestVertexMetres": 17
+            },
+            {
+              "name": "Devons Road DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Langdon Park DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "All Saints DLR Station",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "West India Quay DLR Station",
+              "nearestVertexMetres": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trams",
+      "url": "https://raw.githubusercontent.com/ghcpuman902/tfl-components/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/tram-geometry.json",
+      "elements": [
+        "relation/142794-0",
+        "relation/142807-0",
+        "relation/6994815-0",
+        "relation/7560898-0",
+        "relation/8057977-0",
+        "relation/9976022-0",
+        "relation/9976023-0",
+        "relation/9976065-0",
+        "relation/9976066-0",
+        "relation/9976096-0"
+      ],
+      "references": [
+        {
+          "direction": "inbound",
+          "url": "https://api.tfl.gov.uk/Line/tram/Route/Sequence/inbound",
+          "stops": [
+            {
+              "name": "Wimbledon Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Dundonald Road Tram Stop",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Merton Park Tram Stop",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Morden Road Tram Stop",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Phipps Bridge Tram Stop",
+              "nearestVertexMetres": 73
+            },
+            {
+              "name": "Belgrave Walk Tram Stop",
+              "nearestVertexMetres": 39
+            },
+            {
+              "name": "Mitcham Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Mitcham Junction Tram Stop",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Beddington Lane Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Therapia Lane Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Ampere Way Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Waddon Marsh Tram Stop",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Wandle Park Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Reeves Corner Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Centrale Tram Stop",
+              "nearestVertexMetres": 9
+            },
+            {
+              "name": "West Croydon Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Wellesley Road Tram Stop",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "East Croydon Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Lebanon Road Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Sandilands Tram Stop",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Addiscombe Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Blackhorse Lane Tram Stop",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Woodside Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Arena Tram Stop",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Harrington Road Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Birkbeck Tram Stop",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Avenue Road Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Beckenham Road Tram Stop",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Beckenham Junction Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Elmers End Tram Stop",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Lloyd Park Tram Stop",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Coombe Lane Tram Stop",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Gravel Hill Tram Stop",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Addington Village Tram Stop",
+              "nearestVertexMetres": 8
+            },
+            {
+              "name": "Fieldway Tram Stop",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "King Henry's Drive Tram Stop",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "New Addington Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Church Street Tram Stop",
+              "nearestVertexMetres": 7
+            }
+          ]
+        },
+        {
+          "direction": "outbound",
+          "url": "https://api.tfl.gov.uk/Line/tram/Route/Sequence/outbound",
+          "stops": [
+            {
+              "name": "Beckenham Junction Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Beckenham Road Tram Stop",
+              "nearestVertexMetres": 12
+            },
+            {
+              "name": "Avenue Road Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Birkbeck Tram Stop",
+              "nearestVertexMetres": 20
+            },
+            {
+              "name": "Harrington Road Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Arena Tram Stop",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Woodside Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Blackhorse Lane Tram Stop",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Addiscombe Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Sandilands Tram Stop",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Lebanon Road Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "East Croydon Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "George Street Tram Stop",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Church Street Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Wandle Park Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Waddon Marsh Tram Stop",
+              "nearestVertexMetres": 6
+            },
+            {
+              "name": "Ampere Way Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Therapia Lane Tram Stop",
+              "nearestVertexMetres": 2
+            },
+            {
+              "name": "Beddington Lane Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Mitcham Junction Tram Stop",
+              "nearestVertexMetres": 5
+            },
+            {
+              "name": "Mitcham Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "Belgrave Walk Tram Stop",
+              "nearestVertexMetres": 39
+            },
+            {
+              "name": "Phipps Bridge Tram Stop",
+              "nearestVertexMetres": 73
+            },
+            {
+              "name": "Morden Road Tram Stop",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Merton Park Tram Stop",
+              "nearestVertexMetres": 1
+            },
+            {
+              "name": "Dundonald Road Tram Stop",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Wimbledon Tram Stop",
+              "nearestVertexMetres": 3
+            },
+            {
+              "name": "Elmers End Tram Stop",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "New Addington Tram Stop",
+              "nearestVertexMetres": 7
+            },
+            {
+              "name": "King Henry's Drive Tram Stop",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Fieldway Tram Stop",
+              "nearestVertexMetres": 10
+            },
+            {
+              "name": "Addington Village Tram Stop",
+              "nearestVertexMetres": 8
+            },
+            {
+              "name": "Gravel Hill Tram Stop",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Coombe Lane Tram Stop",
+              "nearestVertexMetres": 4
+            },
+            {
+              "name": "Lloyd Park Tram Stop",
+              "nearestVertexMetres": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cable Car",
+      "url": "https://api.openstreetmap.org/api/0.6/way/731763350/full.json",
+      "elements": [
+        "way/731763350/v24"
+      ],
+      "references": [
+        {
+          "direction": "inbound",
+          "url": "https://api.tfl.gov.uk/Line/london-cable-car/Route/Sequence/inbound",
+          "stops": [
+            {
+              "name": "Royal Docks",
+              "nearestVertexMetres": 28
+            },
+            {
+              "name": "Greenwich Peninsula",
+              "nearestVertexMetres": 14
+            }
+          ]
+        },
+        {
+          "direction": "outbound",
+          "url": "https://api.tfl.gov.uk/Line/london-cable-car/Route/Sequence/outbound",
+          "stops": [
+            {
+              "name": "Greenwich Peninsula",
+              "nearestVertexMetres": 14
+            },
+            {
+              "name": "Royal Docks",
+              "nearestVertexMetres": 28
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

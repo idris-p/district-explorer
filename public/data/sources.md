@@ -55,3 +55,19 @@ The 23 KML files used for the export are archived in `data-sources/postcodes/`. 
 
 Wikipedia KML page content is credited to Wikipedia contributors and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) under [Wikipedia's reuse terms](https://en.wikipedia.org/wiki/Wikipedia:Copyrights). Retain this attribution and share adapted boundary data under the applicable terms. Map attribution is also displayed in the map control.
 
+
+## TfL modes
+
+[Download the bundled route geometry](tfl-modes.geojson). Track and cableway geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under ODbL 1.0. The three rail networks use the OSM geometry exported by tfl-components at the revision in the [source manifest](tfl-modes-sources.json). The cableway uses archived OSM way 731763350, version 24, with its original nodes. Contains public sector information supplied by Transport for London under the Open Government Licence v3.0.
+
+Rebuild with `node scripts/prepare-tfl-modes.mjs`. The manifest identifies each input path and records the distance from each inbound and outbound TfL stop to the nearest exported vertex. This compares stop coverage, not live service or track alignment between stops.
+
+## Track member audit
+
+Underground, Elizabeth line, DLR and tram overlays now render individual passenger-route member ways. This supersedes the flattened-path imports described above. The route-member snapshot in `data-sources/route-member-ways.json.gz` records relation and way versions, member IDs and node coordinates from the OSM API. Each map path follows a single way and is rounded only within that way. Distinct tracks and genuine loops are retained. A way shared by several routes of the same line is drawn once. The cable car uses its separately archived OSM way.
+
+## London Overground
+
+[Download the six Overground lines](overground.geojson). Service names come from the [TfL Overground catalogue](https://api.tfl.gov.uk/Line/Mode/overground). Route relation IDs and line colours come from the [pinned route index](https://github.com/ghcpuman902/tfl-components/blob/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/overground-geometry.json). Each line draws its mapped passenger track ways individually, including branches in both directions. Geometry © OpenStreetMap contributors (ODbL). Contains public sector information supplied by Transport for London under the Open Government Licence v3.0.
+
+Rebuild with `node scripts/prepare-overground.mjs`. The bundled snapshot in `data-sources/overground-ways.json.gz` records the retrieval date, relation and way versions, and node coordinates.

@@ -8,19 +8,21 @@ import type {UndergroundData} from './underground';
 import {boroughColour,postcodeColour} from './boroughColours';
 import {withoutBasemapBoundaries} from './basemap';
 import {type PostcodeData} from './postcodes';
+import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
- 'postcode-fill', 'borough-fill',
+ 'postcode-fill', 'borough-fill', 'bus-lines',
  'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'postcode-outline', 'postcode-area-border', 'borough-outline',
 ];
-export default function MapView({data,underground,overground,modes,postcodes,selected,focus}:{data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({data,underground,overground,modes,postcodes,buses,selected,focus}:{data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
  const fit=(m:maplibregl.Map,id:string|null)=>{
   const features=id?(id.startsWith('overground:')?overground?.features:id.startsWith('tfl:')?modes?.features:id.startsWith('tube:')?underground?.features:id.startsWith('postcode:')?postcodes?.features:data?.features)?.filter(f=>f.properties.id===id):data?.features;
-  m.fitBounds(features?.length?bounds({features}):[-.51,51.28,.34,51.7],{padding:40,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500});
+  const busBounds=id?.startsWith('bus:')?buses?.find(route=>route.id===id)?.bounds:undefined;
+  m.fitBounds(busBounds??(features?.length?bounds({features}):[-.51,51.28,.34,51.7]),{padding:40,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500});
  };
  useEffect(()=>{let m:maplibregl.Map;let observer:ResizeObserver;let disposed=false;setReady(false);setStatus('Loading London…');initialFit.current=false;
  try{m=new maplibregl.Map({container:host.current!,style:'https://tiles.openfreemap.org/styles/positron',transformStyle:withoutBasemapBoundaries,center:[-.1276,51.5072],zoom:9.5,dragRotate:false,touchPitch:false,pitchWithRotate:false,attributionControl:{compact:false}});map.current=m;m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}));m.on('error',e=>{if(!m.isStyleLoaded()&&!('tile' in e))setStatus('Map unavailable. Check your connection and retry.');});m.on('style.load',()=>{if(!disposed){setReady(true);setStatus('');}});observer=new ResizeObserver(()=>m.resize());observer.observe(host.current!);}catch{setStatus('This browser could not start the map. Enable WebGL or try another browser.');}
@@ -32,6 +34,12 @@ export default function MapView({data,underground,overground,modes,postcodes,sel
   const higherLayers=overlayOrder.slice(overlayOrder.indexOf(layer.id)+1);
   m.addLayer(layer,higherLayers.find(id=>m.getLayer(id)) ?? before);
  };
+ if(selected.some(id=>id.startsWith('bus:'))&&!m.getSource('bus-routes')){
+  m.addSource('bus-routes',{type:'geojson',data:'/data/bus-routes.geojson',attribution:'Bus routes: Transport for London'});
+  addOverlay({id:'bus-lines',type:'line',source:'bus-routes',filter,
+   layout:{'line-cap':'round','line-join':'round'},
+   paint:{'line-color':busColour,'line-width':['interpolate',['linear'],['zoom'],8,1.5,14,3.5]}});
+ }
  const addDistrictLayers=(prefix:string,source:string,colour:string)=>{
   addOverlay({id:prefix+'-fill',type:'fill',source,filter,paint:{'fill-color':colour,'fill-opacity':.22}});
   addOverlay({id:prefix+'-outline',type:'line',source,filter,paint:{'line-color':colour,'line-width':2}});
@@ -60,7 +68,7 @@ export default function MapView({data,underground,overground,modes,postcodes,sel
    paint:{'line-color':casing?'#ffffff':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],8,casing?4:2,14,casing?7:4],'line-opacity':casing?.85:1}
   });
  }
- for(const id of ['borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
+ for(const id of ['bus-lines','borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
  },[data,underground,overground,modes,postcodes,selected,ready]);
  useEffect(()=>{if(ready&&map.current&&focus.serial)fit(map.current,focus.id);},[focus,ready]);

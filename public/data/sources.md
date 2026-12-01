@@ -71,3 +71,9 @@ Underground, Elizabeth line, DLR and tram overlays now render individual passeng
 [Download the six Overground lines](overground.geojson). Service names come from the [TfL Overground catalogue](https://api.tfl.gov.uk/Line/Mode/overground). Route relation IDs and line colours come from the [pinned route index](https://github.com/ghcpuman902/tfl-components/blob/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/overground-geometry.json). Each line draws its mapped passenger track ways individually, including branches in both directions. Geometry © OpenStreetMap contributors (ODbL). Contains public sector information supplied by Transport for London under the Open Government Licence v3.0.
 
 Rebuild with `node scripts/prepare-overground.mjs`. The bundled snapshot in `data-sources/overground-ways.json.gz` records the retrieval date, relation and way versions, and node coordinates.
+
+## London bus routes
+
+The [route index](bus-index.json) contains all 677 public routes in the TfL bus catalogue used for this import. The [geometry](bus-routes.geojson) uses the TfL iBus base version 20261127, valid from 26 November to 22 December 2026. Each feature follows one contract, direction and run in source sequence order. Night and other contract variants use the public service number from the matching iBus Line table. The [manifest](bus-sources.json) records runs, URLs and contracts outside the public catalogue. The seven single-direction routes (628, 685, H2, H9, H10, H18 and H19) also have only one published direction in the TfL Unified API.
+
+Contains public sector information supplied by Transport for London under the Open Government Licence v3.0. [TfL iBus specification](https://ibus.data.tfl.gov.uk/ibus-static-data-documentation.pdf). Rebuild with `node scripts/prepare-buses.mjs`; to use archived inputs supply the geometry ZIP, line mapping ZIP and catalogue JSON paths in that order.

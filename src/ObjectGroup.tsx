@@ -16,7 +16,7 @@ export default function ObjectGroup({title,objects,selected,onToggle,onSelectGro
    <SelectAll label={area+" postcode districts"} objects={districts} selected={selected} onChange={onSelectGroup}/>
    {districts.map(renderRow)}
   </Region>
- )) : objects.map(renderRow)}</div></>}
+ )) : open && objects.map(renderRow)}</div></>}
  </div></section>;
 }
 type SelectGroup = (ids:string[], checked:boolean)=>void;

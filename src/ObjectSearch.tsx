@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {matches} from './geography';
 
 export interface SearchObject {
+ area?:string;
  id:string;
  name:string;
  type:'Borough'|'Underground line'|'Postcode district';

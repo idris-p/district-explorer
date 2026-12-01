@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {postcodeColours,postcodeOrder,validatePostcodes} from './postcodes';
+import {postcodeOrder,validatePostcodes} from './postcodes';
 import {bounds,clearGroup,matches,selectGroup,toggle} from './geography';
 
 const data=validatePostcodes(JSON.parse(readFileSync('public/data/postcodes.geojson','utf8')));
@@ -13,8 +13,16 @@ describe('postcode districts',()=>{
   const areas=new Set(data.features.map(f=>f.properties.area));
   expect(areas.size).toBe(23);
   for(const area of ['CM','SL','TN','WD','SE','WC'])expect(areas.has(area)).toBe(true);
-  expect(new Set(Object.keys(postcodeColours))).toEqual(areas);
-  expect(new Set(Object.values(postcodeColours)).size).toBe(areas.size);
+  const borders=JSON.parse(readFileSync('public/data/postcode-borders.geojson','utf8'));
+  const regions=new Map(data.features.map(({properties})=>[properties.id,properties.area]));
+  const pairs=borders.features.map(({properties}:{properties:{first:string;second:string}})=>{
+   const a=regions.get(properties.first), b=regions.get(properties.second);
+   expect(a).toBeDefined();
+   expect(b).toBeDefined();
+   expect(a).not.toBe(b);
+   return [a,b].sort().join('/');
+  });
+  expect(pairs).toContain('SE/SW');
   expect(manifest.sources).toHaveLength(areas.size);
   for(const source of manifest.sources){
    expect(source.revisionId).toBeGreaterThan(0);

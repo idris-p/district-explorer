@@ -36,6 +36,7 @@ const included=new Set(clipped.features.filter(f=>f.geometry&&areaOf(f.geometry)
 const features=all.filter(f=>included.has(f.properties.id));
 const numeric=new Intl.Collator('en',{numeric:true});features.sort((a,b)=>numeric.compare(a.properties.code,b.properties.code));
 await writeFile('public/data/postcodes.geojson',JSON.stringify({type:'FeatureCollection',features}));
+await mapshaper.runCommands("-i public/data/postcodes.geojson -lines where='!!(A && B && A.area != B.area)' each='first=A.id,second=B.id' -filter-fields first,second -o public/data/postcode-borders.geojson format=geojson force");
 const usedAreas=[...new Set(features.map(f=>f.properties.area))];
 await mkdir('data-sources/postcodes',{recursive:true});
 for(const area of usedAreas)await copyFile(`${dir}/${area}.kml`,`data-sources/postcodes/${area}.kml`);

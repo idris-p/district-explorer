@@ -1,10 +1,46 @@
 ﻿import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import type {SearchObject} from './ObjectSearch';
-export default function ObjectGroup({title,objects,selected,onToggle,onAll,onClear,onFocus,loading,error,onRetry,initialOpen=false}:{title:string;objects:SearchObject[];selected:string[];onToggle:(id:string)=>void;onAll:()=>void;onClear:()=>void;onFocus:(id:string)=>void;loading:boolean;error:string;onRetry:()=>void;initialOpen?:boolean}){
- const [open,setOpen]=useState(initialOpen);const checkbox=useRef<HTMLInputElement>(null);const count=objects.filter(o=>selected.includes(o.id)).length;
- useEffect(()=>{if(checkbox.current)checkbox.current.indeterminate=count>0&&count<objects.length;},[count,objects.length]);
+export default function ObjectGroup({title,objects,selected,onToggle,onSelectGroup,onFocus,loading,error,onRetry,initialOpen=false}:{title:string;objects:SearchObject[];selected:string[];onToggle:(id:string)=>void;onSelectGroup:SelectGroup;onFocus:(id:string)=>void;loading:boolean;error:string;onRetry:()=>void;initialOpen?:boolean}){
+ const [open,setOpen]=useState(initialOpen);
+ const regions=new Map<string,SearchObject[]>();
+ for(const object of objects){
+  if(!object.area)continue;
+  const rows=regions.get(object.area);
+  if(rows)rows.push(object);
+  else regions.set(object.area,[object]);
+ }
+ const renderRow=(o:SearchObject)=><div key={o.id} className={'borough'+(selected.includes(o.id)?' selected':'')} style={{'--borough-colour':o.colour} as CSSProperties}><span className="borough-swatch"/><input type="checkbox" aria-label={`Show ${o.name}`} checked={selected.includes(o.id)} onChange={()=>onToggle(o.id)}/><button className="name" aria-pressed={selected.includes(o.id)} onClick={()=>onToggle(o.id)}>{o.name}</button><button className="focus" aria-label={`Zoom to ${o.name}`} title={`Zoom to ${o.name}`} onClick={()=>onFocus(o.id)}><LocationIcon/></button></div>;
  return <section className="object-group"><h2><button className="group-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>{title}<span aria-hidden="true">{open?'−':'+'}</span></button></h2><div hidden={!open} className="group-content">
- {error?<p role="alert">{error} <button onClick={onRetry}>Retry</button></p>:loading?<p role="status">Loading…</p>:<><div className="selection"><label><input ref={checkbox} type="checkbox" checked={objects.length>0&&count===objects.length} onChange={count===objects.length?onClear:onAll}/>Select all</label><button onClick={onClear}>Clear all</button></div><div className="count">{count} of {objects.length} selected</div><div className="boroughs">{objects.map(o=><div key={o.id} className={'borough'+(selected.includes(o.id)?' selected':'')} style={{'--borough-colour':o.colour} as CSSProperties}><span className="borough-swatch"/><input type="checkbox" aria-label={`Show ${o.name}`} checked={selected.includes(o.id)} onChange={()=>onToggle(o.id)}/><button className="name" aria-pressed={selected.includes(o.id)} onClick={()=>onToggle(o.id)}>{o.name}</button><button className="focus" aria-label={`Zoom to ${o.name}`} title={`Zoom to ${o.name}`} onClick={()=>onFocus(o.id)}><LocationIcon/></button></div>)}</div></>}
+ {error?<p role="alert">{error} <button onClick={onRetry}>Retry</button></p>:loading?<p role="status">Loading…</p>:<><SelectAll label={title} objects={objects} selected={selected} onChange={onSelectGroup}/><div className="boroughs">{regions.size ? [...regions.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([area,districts])=>(
+  <Region key={area} area={area}>
+   <SelectAll label={area+" postcode districts"} objects={districts} selected={selected} onChange={onSelectGroup}/>
+   {districts.map(renderRow)}
+  </Region>
+ )) : objects.map(renderRow)}</div></>}
  </div></section>;
+}
+type SelectGroup = (ids:string[], checked:boolean)=>void;
+function SelectAll({label,objects,selected,onChange}:{
+ label:string; objects:SearchObject[]; selected:string[]; onChange:SelectGroup
+}){
+ const checkbox=useRef<HTMLInputElement>(null);
+ const count=objects.filter(object=>selected.includes(object.id)).length;
+ const partial=count>0 && count<objects.length;
+ useEffect(()=>{if(checkbox.current)checkbox.current.indeterminate=partial;},[partial]);
+ return <div className="selection"><label>
+  <input ref={checkbox} type="checkbox" aria-label={'Select all '+label}
+   checked={objects.length>0 && count===objects.length}
+   onChange={event=>onChange(objects.map(object=>object.id),event.target.checked)}/>
+  Select all
+ </label></div>;
+}
+function Region({area,children}:{area:string;children:React.ReactNode}){
+ const [open,setOpen]=useState(false);
+ return <section className="postcode-region">
+  <h3><button className="group-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>
+   {area}<span aria-hidden="true">{open?'−':'+'}</span>
+  </button></h3>
+  {open && <div className="region-rows">{children}</div>}
+ </section>;
 }
 export function LocationIcon(){return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>;}

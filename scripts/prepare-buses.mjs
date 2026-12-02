@@ -1,3 +1,4 @@
+import {loadNetwork,matchRun} from './bus-road-matcher.mjs';
 import Zip from 'adm-zip';
 import {readFileSync,writeFileSync} from 'node:fs';
 
@@ -39,10 +40,7 @@ for(const entry of new Zip(geom).getEntries()){
   points.sort((a,b)=>a[0]-b[0]);
   if(points.length<2||new Set(points.map(p=>p[0])).size!==points.length)throw Error('Invalid sequence '+contract+' '+key);
   const [direction,run]=key.split('/');
-  const coordinates=points.map(([,x,y])=>{
-   const b=route.bounds;b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);
-   return [x,y];
-  });
+  const coordinates=points.map(([,x,y])=>[x,y]);
   route.runs.push({contract,direction,run,points:points.length});
   features.push({type:'Feature',properties:{id:route.id,contract,direction,run},geometry:{type:'LineString',coordinates}});
  }
@@ -50,8 +48,35 @@ for(const entry of new Zip(geom).getEntries()){
 const index=[...routes.values()].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
 const missing=index.filter(r=>!r.runs.length);
 if(missing.length)throw Error('Missing routes '+missing.map(r=>r.name));
+if(process.argv[5]==='--trace') {
+ if(!process.argv[6]) throw Error('Supply an output path for the original TfL observations');
+ writeFileSync(process.argv[6],JSON.stringify({type:'FeatureCollection',features}));
+ process.exit(0);
+}
+const network=await loadNetwork(process.argv[5]??'.data-temp/bus-road-network.gz');
+if(!network.sources)throw Error('Incomplete road network');
+const byId=new Map(index.map(route=>[route.id,route]));
+const gaps=[];
+let total=0,unmatched=0;
+for(const feature of features){
+ const {id,contract,direction,run}=feature.properties;
+ const result=matchRun(network,feature.geometry.coordinates);
+ feature.geometry.coordinates=result.coordinates;
+ const route=byId.get(id), b=route.bounds;
+ for(const [x,y] of result.coordinates){
+  b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);
+ }
+ const record=route.runs.find(r=>r.contract===contract&&r.direction===direction&&r.run===run);
+ record.renderedPoints=result.coordinates.length;
+ total+=result.total;unmatched+=result.unmatched;
+ for(const gap of result.fallback) gaps.push({id,contract,direction,run,...gap,metres:Math.round(gap.metres)});
+}
+const alignment={snapshots:network.sources,matchedPercent:100*(1-unmatched/total),traceMetres:Math.round(total),fallbackMetres:Math.round(unmatched)};
+gaps.sort((a,b)=>b.metres-a.metres);
+console.log(alignment, 'Longest fallbacks:',gaps.slice(0,5));
 const write=(name,obj)=>writeFileSync('public/data/'+name,JSON.stringify(obj));
 write('bus-routes.geojson',{type:'FeatureCollection',features});
 write('bus-index.json',index.map(({id,name,bounds})=>({id,name,bounds})));
-write('bus-sources.json',{version,urls,excluded,routes:index.map(({id,runs})=>({id,runs}))});
+write('bus-road-fallbacks.json',gaps);
+write('bus-sources.json',{version,urls,alignment,excluded,routes:index.map(({id,runs})=>({id,runs}))});
 console.log(index.length,'routes,',features.length,'runs. Single direction:',index.filter(r=>new Set(r.runs.map(x=>x.direction)).size===1).map(r=>r.name).join(', '));

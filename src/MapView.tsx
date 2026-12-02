@@ -35,7 +35,7 @@ export default function MapView({data,underground,overground,modes,postcodes,bus
   m.addLayer(layer,higherLayers.find(id=>m.getLayer(id)) ?? before);
  };
  if(selected.some(id=>id.startsWith('bus:'))&&!m.getSource('bus-routes')){
-  m.addSource('bus-routes',{type:'geojson',data:'/data/bus-routes.geojson',attribution:'Bus routes: Transport for London'});
+  m.addSource('bus-routes',{type:'geojson',data:'/data/bus-routes.geojson',tolerance:0,attribution:'Bus routes: Transport for London &middot; <a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>'});
   addOverlay({id:'bus-lines',type:'line',source:'bus-routes',filter,
    layout:{'line-cap':'round','line-join':'round'},
    paint:{'line-color':busColour,'line-width':['interpolate',['linear'],['zoom'],8,1.5,14,3.5]}});

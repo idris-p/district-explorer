@@ -76,4 +76,13 @@ Rebuild with `node scripts/prepare-overground.mjs`. The bundled snapshot in `dat
 
 The [route index](bus-index.json) contains all 677 public routes in the TfL bus catalogue used for this import. The [geometry](bus-routes.geojson) uses the TfL iBus base version 20261127, valid from 26 November to 22 December 2026. Each feature follows one contract, direction and run in source sequence order. Night and other contract variants use the public service number from the matching iBus Line table. The [manifest](bus-sources.json) records runs, URLs and contracts outside the public catalogue. The seven single-direction routes (628, 685, H2, H9, H10, H18 and H19) also have only one published direction in the TfL Unified API.
 
-Contains public sector information supplied by Transport for London under the Open Government Licence v3.0. [TfL iBus specification](https://ibus.data.tfl.gov.uk/ibus-static-data-documentation.pdf). Rebuild with `node scripts/prepare-buses.mjs`; to use archived inputs supply the geometry ZIP, line mapping ZIP and catalogue JSON paths in that order.
+Contains public sector information supplied by Transport for London under the Open Government Licence v3.0. [TfL iBus specification](https://ibus.data.tfl.gov.uk/ibus-static-data-documentation.pdf).
+
+The bus overlay follows road centrelines from the 30 November 2026 regional OpenStreetMap extracts. Bus-accessible roads, slip roads, and mapped station roads are matched to the ordered TfL observations during preparation. Unmatched spans retain their TfL observations. The [fallback report](bus-road-fallbacks.json) lists those spans longest first, using inclusive zero-based observation indices within each ordered run. Distance percentages are weighted by original TfL trace length. Road geometry © OpenStreetMap contributors, distributed under ODbL 1.0. [Geofabrik England downloads](https://download.geofabrik.de/europe/united-kingdom/england/) · [OSM copyright](https://www.openstreetmap.org/copyright).
+
+To rebuild from archived inputs:
+
+1. Run `node scripts/prepare-buses.mjs GEOMETRY.zip LINE.zip CATALOGUE.json --trace .data-temp/tfl.geojson`.
+2. Download the dated regional PBFs listed under `alignment.snapshots` in the manifest, verifying their SHA-256 hashes. Use the Greater London extract for the local filename `london-261130.osm.pbf`. Each region's Geofabrik download directory contains its dated extracts.
+3. Run `uv run --with osmium python scripts/extract-bus-roads.py .data-temp/tfl.geojson .data-temp/bus-road-network.gz PBF_PATHS`, replacing PBF_PATHS with the individual downloaded filenames. Use Python 3.11 or newer.
+4. Run `node --max-old-space-size=6500 scripts/prepare-buses.mjs GEOMETRY.zip LINE.zip CATALOGUE.json .data-temp/bus-road-network.gz`. This regenerates the rendered geometry, route bounds, source manifest and fallback report. The browser loads only the prepared geometry when a bus route is selected.

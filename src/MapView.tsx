@@ -1,5 +1,7 @@
 ﻿import {useEffect,useRef,useState} from 'react';
 import * as maplibregl from 'maplibre-gl';
+import MapHoverCard from './MapHoverCard';
+import type {SearchObject} from './ObjectSearch';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {bounds,type BoroughData} from './geography';
@@ -15,7 +17,7 @@ const overlayOrder = [
  'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'postcode-outline', 'postcode-area-border', 'borough-outline',
 ];
-export default function MapView({data,underground,overground,modes,postcodes,buses,selected,focus}:{data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
@@ -25,7 +27,10 @@ export default function MapView({data,underground,overground,modes,postcodes,bus
   m.fitBounds(busBounds??(features?.length?bounds({features}):[-.51,51.28,.34,51.7]),{padding:40,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500});
  };
  useEffect(()=>{let m:maplibregl.Map;let observer:ResizeObserver;let disposed=false;setReady(false);setStatus('Loading London…');initialFit.current=false;
- try{m=new maplibregl.Map({container:host.current!,style:'https://tiles.openfreemap.org/styles/positron',transformStyle:withoutBasemapBoundaries,center:[-.1276,51.5072],zoom:9.5,dragRotate:false,touchPitch:false,pitchWithRotate:false,attributionControl:{compact:false}});map.current=m;m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}));m.on('error',e=>{if(!m.isStyleLoaded()&&!('tile' in e))setStatus('Map unavailable. Check your connection and retry.');});m.on('style.load',()=>{if(!disposed){setReady(true);setStatus('');}});observer=new ResizeObserver(()=>m.resize());observer.observe(host.current!);}catch{setStatus('This browser could not start the map. Enable WebGL or try another browser.');}
+ try{m=new maplibregl.Map({container:host.current!,style:'https://tiles.openfreemap.org/styles/positron',transformStyle:withoutBasemapBoundaries,center:[-.1276,51.5072],zoom:9.5,dragRotate:false,touchPitch:false,pitchWithRotate:false,attributionControl:{compact:false}});map.current=m;
+ m.on('dragstart',()=>m.getCanvas().classList.add('is-dragging'));
+ m.on('dragend',()=>m.getCanvas().classList.remove('is-dragging'));
+ m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}));m.on('error',e=>{if(!m.isStyleLoaded()&&!('tile' in e))setStatus('Map unavailable. Check your connection and retry.');});m.on('style.load',()=>{if(!disposed){setReady(true);setStatus('');}});observer=new ResizeObserver(()=>m.resize());observer.observe(host.current!);}catch{setStatus('This browser could not start the map. Enable WebGL or try another browser.');}
  return()=>{disposed=true;observer?.disconnect();m?.remove();map.current=null;};},[attempt]);
  useEffect(()=>{const m=map.current;if(!m||!ready)return;
  const before=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])?.id;
@@ -72,7 +77,7 @@ export default function MapView({data,underground,overground,modes,postcodes,bus
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
  },[data,underground,overground,modes,postcodes,selected,ready]);
  useEffect(()=>{if(ready&&map.current&&focus.serial)fit(map.current,focus.id);},[focus,ready]);
- return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
+ return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{ready&&map.current&&<MapHoverCard map={map.current} objects={objects} selected={selected}/>} {status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
 }
 
 

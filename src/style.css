@@ -30,3 +30,13 @@
 .group-content{padding:0 0 14px}
 
 .postcode-region h3{margin:0}.postcode-region h3 button{font-size:14px;min-height:44px;padding-inline:10px;border-bottom:1px solid #dce3da}.region-rows{padding-left:12px}
+
+.clear-all{align-self:flex-end;flex-shrink:0;min-height:36px;padding:6px 12px;border:1px solid #d5ded5;border-radius:5px;font-size:13px;font-weight:600}
+.clear-all:hover:enabled{background:#e8f2e8}
+.clear-all:disabled{opacity:.5;cursor:default}
+.map{container-type:size}
+.map .maplibregl-canvas{cursor:default}
+.map .maplibregl-canvas.is-dragging{cursor:grabbing}
+.map-hover-card{position:absolute;top:0;left:0;width:max-content;pointer-events:none;max-width:calc(50% - 10px);max-height:calc(100% - 8px);overflow:hidden;display:flex;flex-flow:column wrap;align-content:flex-start;column-gap:12px;padding:5px 10px;background:white;border:1px solid #d5ded5;border-radius:7px;box-shadow:0 2px 10px #0002}
+.hover-object{display:flex;align-items:baseline;gap:9px;padding:4px 0}
+.hover-object+.hover-object{border-top:1px solid #e9eee6}

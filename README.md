@@ -1,6 +1,6 @@
 ﻿# District Explorer
 
-A responsive London map built with React, TypeScript, Vite, Tailwind and MapLibre. Includes all 33 local authorities, Underground lines and postcode districts, with search, independent selection, category bulk actions, focus controls and London reset. No deployment or backend.
+A responsive London map built with React, TypeScript, Vite, Tailwind and MapLibre. Includes eight ceremonial counties and all 32 London boroughs, Underground lines and postcode districts, with search, independent selection, category bulk actions, focus controls and London reset. No deployment or backend.
 
 ## Run
 
@@ -8,7 +8,7 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm test` for dat
 
 ## Data and architecture
 
-See public/data/sources.md for provenance and licence. The bundled borough GeoJSON uses the London Datastore OS Boundary-Line extract (2018), including Thames water, at full source detail. Run `node scripts/prepare-boroughs.mjs` with Node 24 to download and reproduce it.
+See public/data/sources.md for provenance and licence. County and borough polygons share boundaries from the ONS December 2024 full-extent local authority district dataset. Run `node scripts/prepare-boroughs.mjs` to regenerate both layers.
 
 App owns independent search and selection state. MapView owns one MapLibre instance and filters shared category layers. Camera movement is explicit. The mobile drawer changes available map height; ResizeObserver updates the map canvas. No selections are persisted across reloads.
 

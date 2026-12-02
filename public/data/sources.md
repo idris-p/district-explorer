@@ -1,17 +1,8 @@
 ﻿# Boundary sources
 
-Source: Greater London Authority / Ordnance Survey, London Boroughs (OS Boundary-Line extract, 1:10,000 scale).
-https://data.london.gov.uk/dataset/london-boroughs-e55pw
+The 32 London boroughs, the City of London, Greater London and its six surrounding ceremonial counties use the [ONS December 2024 full-extent local authority district boundaries](https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_December_2024_Boundaries_UK_BFE/FeatureServer/0). Contains OS data © Crown copyright and database right 2024. Contains public sector information licensed under the Open Government Licence v3.0.
 
-Download: https://data.london.gov.uk/download/e55pw/9502cdec-5df0-46e3-8aa1-2b5c5233a31f/London_Boroughs.gpkg
-Retrieved 26 November 2026. Catalogue identifies 2018 boundaries; GeoPackage records last_change 2019-07-04. These are not asserted to be the latest legal boundaries.
-Layer: london_boroughs, all 33 authorities including City of London. Includes Thames water within administrative polygons, unlike the previous London_Borough_Excluding_MHW dataset.
-Licence: Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
-Contains public sector information licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2018.
-
-Preparation: scripts/prepare-boroughs.mjs downloads the GeoPackage, reads its 2D WKB polygons with Node 24 SQLite, normalizes official codes/names and reprojects EPSG:27700 to WGS84 using Mapshaper. No simplification or geometry cleaning is applied. Export has 45,856 vertices and is approximately 1.87 MB. The source retains substantially more geometry than the previous 20%-vertex simplified export.
-
-Regression tests verify Thames coverage near Westminster and Tower Bridge, alongside all 33 IDs and finite closed rings. Browser visual verification remains outstanding.
+Run `node scripts/prepare-boroughs.mjs` to build both levels from the same district edges. Districts are dissolved into ceremonial counties including their unitary authorities. Greater London comprises the 32 boroughs and surrounds the separate City of London county. [OS ceremonial county definitions](https://docs.os.uk/os-downloads/products/areas-and-zones-portfolio/boundary-line/guide-to-ceremonial-county-boundaries)
 
 Basemap: OpenFreeMap Positron, https://openfreemap.org/ , with OpenMapTiles and OpenStreetMap attribution supplied by the style. Basemap requires internet connectivity; administrative boundaries are hidden.
 

@@ -28,7 +28,10 @@ const duplicates=all.map(f=>f.properties.id).filter((id,index,ids)=>ids.indexOf(
 if(duplicates.length)throw Error(`Duplicate district IDs: ${duplicates.join(', ')}`);
 console.log('Downloaded',source.filter(s=>s.status==='downloaded').length,'areas;',all.length,'districts');
 await writeFile(`${dir}/all.geojson`,JSON.stringify({type:'FeatureCollection',features:all}));
-await mapshaper.runCommands(`-i ${dir}/all.geojson -clip public/data/boroughs.geojson -o ${dir}/intersection.geojson format=geojson`);
+const counties=JSON.parse(await readFile('public/data/counties.geojson','utf8'));
+const london=counties.features.filter(f=>['county:greater-london','county:city-of-london'].includes(f.properties.id));
+await writeFile(dir+'/london-mask.geojson',JSON.stringify({type:'FeatureCollection',features:london}));
+await mapshaper.runCommands(`-i ${dir}/all.geojson -clip ${dir}/london-mask.geojson -o ${dir}/intersection.geojson format=geojson`);
 const clipped=JSON.parse(await readFile(`${dir}/intersection.geojson`));
 function signedArea(ring){let value=0;for(let i=1;i<ring.length;i++)value+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];return value/2;}
 function areaOf(geometry){const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates;return polygons.reduce((sum,rings)=>sum+Math.abs(signedArea(rings[0]))-rings.slice(1).reduce((n,ring)=>n+Math.abs(signedArea(ring)),0),0);}

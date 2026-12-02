@@ -2,8 +2,8 @@
 import MapView from './MapView';
 import ObjectSearch,{type SearchObject} from './ObjectSearch';
 import ObjectGroup,{LocationIcon,objectSubgroups} from './ObjectGroup';
-import {boroughColour,postcodeColour} from './boroughColours';
-import {toggle,selectGroup,clearGroup,validate,type BoroughData} from './geography';
+import {countyColour,boroughColour,postcodeColour} from './boroughColours';
+import {toggle,selectGroup,clearGroup,validate,validateCounties,type CountyData,type BoroughData} from './geography';
 import {validateUnderground,type UndergroundData} from './underground';
 import {validatePostcodes,postcodeOrder,type PostcodeData} from './postcodes';
 import {validateModes,validateOverground,type ModeData} from './tflModes';
@@ -14,6 +14,8 @@ function useDataset<T>(url:string,check:(data:T)=>T){
  return {data,error,retry:()=>setAttempt(x=>x+1)};
 }
 export default function App(){
+ const counties=useDataset<CountyData>('/data/counties.geojson',validateCounties);
+ const countyObjects:SearchObject[]=(counties.data?.features??[]).map(({properties:{id,name}})=>({id,name,type:'County' as const,colour:countyColour})).sort((a,b)=>a.name.localeCompare(b.name));
  const boroughs=useDataset<BoroughData>('/data/boroughs.geojson',validate),tube=useDataset<UndergroundData>('/data/underground.geojson',validateUnderground),postcodes=useDataset<PostcodeData>('/data/postcodes.geojson',validatePostcodes);
  const modes=useDataset<ModeData>('/data/tfl-modes.geojson',validateModes);
  const overground=useDataset<ModeData>('/data/overground.geojson',validateOverground);
@@ -27,11 +29,11 @@ export default function App(){
  const postcodeObjects:SearchObject[]=(postcodes.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.code,area:f.properties.area,type:'Postcode district' as const,colour:postcodeColour})).sort((a,b)=>postcodeOrder.compare(a.name,b.name));
  const onToggle=(id:string)=>setSelected(ids=>toggle(ids,id));
  const zoom=(id:string|null)=>{setFocus(f=>({id,serial:f.serial+1}));setOpen(false);};
- const groups=[{title:'Boroughs',objects:boroughObjects,dataset:boroughs},{title:'Postcode districts',objects:postcodeObjects,dataset:postcodes},{title:'Underground lines',objects:tubeObjects,dataset:tube},{title:'Overground lines',objects:overgroundObjects,dataset:overground},{title:'TfL modes',objects:modeObjects,dataset:modes},{title:'Bus routes',objects:busObjects,dataset:buses}].map(group=>({...group,subgroups:objectSubgroups(group.objects)}));
+ const groups=[{title:'Counties',objects:countyObjects,dataset:counties},{title:'Boroughs',objects:boroughObjects,dataset:boroughs},{title:'Postcode districts',objects:postcodeObjects,dataset:postcodes},{title:'Underground lines',objects:tubeObjects,dataset:tube},{title:'Overground lines',objects:overgroundObjects,dataset:overground},{title:'TfL modes',objects:modeObjects,dataset:modes},{title:'Bus routes',objects:busObjects,dataset:buses}].map(group=>({...group,subgroups:objectSubgroups(group.objects)}));
  const objects=groups.flatMap(group=>group.subgroups.length?group.subgroups.flatMap(([,members])=>members):group.objects);
  return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={open?'open':''}><button className="mobile-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>Map objects {open?'−':'+'}</button><div className="panel">
  <button type="button" className="clear-all" disabled={selected.length===0} onClick={()=>setSelected([])}>Clear all</button>
- <div className="object-groups">{groups.map(group=><ObjectGroup key={group.title} title={group.title} objects={group.objects} subgroups={group.subgroups} selected={selected} onToggle={onToggle} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom} loading={!group.dataset.data&&!group.dataset.error} error={group.dataset.error} onRetry={group.dataset.retry}/>)}</div><footer>Explore London's boroughs, postcodes and transport<p>Choose an object to show it on the map.<br/>Use the location icon to take a closer look.</p><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={selected} onToggle={onToggle} loading={!boroughs.data&&!tube.data&&!postcodes.data&&!modes.data&&!overground.data&&!buses.data&&!boroughs.error&&!tube.error&&!postcodes.error&&!modes.error&&!overground.error&&!buses.error} error={!boroughs.data&&!tube.data&&!postcodes.data&&!modes.data&&!overground.data&&!buses.data?(boroughs.error||tube.error||postcodes.error||modes.error||overground.error||buses.error):''}/><MapView objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={selected} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
+ <div className="object-groups">{groups.map(group=><ObjectGroup key={group.title} title={group.title} objects={group.objects} subgroups={group.subgroups} selected={selected} onToggle={onToggle} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom} loading={!group.dataset.data&&!group.dataset.error} error={group.dataset.error} onRetry={group.dataset.retry}/>)}</div><footer>Explore London's boroughs, postcodes and transport<p>Choose an object to show it on the map.<br/>Use the location icon to take a closer look.</p><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={selected} onToggle={onToggle} loading={!counties.data&&!counties.error&&!boroughs.data&&!tube.data&&!postcodes.data&&!modes.data&&!overground.data&&!buses.data&&!boroughs.error&&!tube.error&&!postcodes.error&&!modes.error&&!overground.error&&!buses.error} error={!counties.data&&!boroughs.data&&!tube.data&&!postcodes.data&&!modes.data&&!overground.data&&!buses.data?(counties.error||boroughs.error||tube.error||postcodes.error||modes.error||overground.error||buses.error):''}/><MapView counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={selected} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
 }
 
 

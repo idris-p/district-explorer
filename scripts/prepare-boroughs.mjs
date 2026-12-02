@@ -1,30 +1,41 @@
-﻿import {DatabaseSync} from 'node:sqlite';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import mapshaper from 'mapshaper';
-const url='https://data.london.gov.uk/download/e55pw/9502cdec-5df0-46e3-8aa1-2b5c5233a31f/London_Boroughs.gpkg';
-await mkdir('.data-official',{recursive:true});
-const response=await fetch(url);if(!response.ok)throw Error(`Boundary download failed: ${response.status}`);
-const path='.data-official/London_Boroughs.gpkg';await writeFile(path,Buffer.from(await response.arrayBuffer()));
-const db=new DatabaseSync(path,{readOnly:true});
-// This published GeoPackage contains 2D Polygon geometries in British National Grid.
-// Read its standard GeoPackage header and WKB payload; reject schema changes.
-function polygon(bytes){
- const b=Buffer.from(bytes);if(b.toString('ascii',0,2)!=='GP')throw Error('Invalid GeoPackage geometry');
- const envelope=(b[3]>>1)&7;if(envelope>4)throw Error('Unsupported envelope');
- let offset=8+[0,32,48,48,64][envelope];const little=b[offset++]===1;
- const uint=()=>{const value=little?b.readUInt32LE(offset):b.readUInt32BE(offset);offset+=4;return value;};
- const double=()=>{const value=little?b.readDoubleLE(offset):b.readDoubleBE(offset);offset+=8;return value;};
- if(uint()!==3)throw Error('Expected 2D Polygon');
- const rings=uint(),coordinates=[];
- for(let i=0;i<rings;i++){const count=uint(),ring=[];for(let j=0;j<count;j++)ring.push([double(),double()]);coordinates.push(ring);}
- return {type:'Polygon',coordinates};
+
+const service='https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_December_2024_Boundaries_UK_BFE/FeatureServer/0/query';
+const districts={
+ Berkshire:'Bracknell Forest|Reading|Slough|West Berkshire|Windsor and Maidenhead|Wokingham',
+ Buckinghamshire:'Buckinghamshire|Milton Keynes',
+ Essex:'Basildon|Braintree|Brentwood|Castle Point|Chelmsford|Colchester|Epping Forest|Harlow|Maldon|Rochford|Tendring|Uttlesford|Thurrock|Southend-on-Sea',
+ Hertfordshire:'Broxbourne|Dacorum|East Hertfordshire|Hertsmere|North Hertfordshire|St Albans|Stevenage|Three Rivers|Watford|Welwyn Hatfield',
+ Kent:'Ashford|Canterbury|Dartford|Dover|Folkestone and Hythe|Gravesham|Maidstone|Sevenoaks|Swale|Thanet|Tonbridge and Malling|Tunbridge Wells|Medway',
+ Surrey:'Elmbridge|Epsom and Ewell|Guildford|Mole Valley|Reigate and Banstead|Runnymede|Spelthorne|Surrey Heath|Tandridge|Waverley|Woking'
+};
+const dir='.data-official/county-districts';
+await mkdir(dir,{recursive:true});
+const groups=[['London',null],...Object.entries(districts)];
+const all=[];
+for(const [county,names] of groups){
+ const path=dir+'/'+county+'.geojson';
+ let collection;
+ try{collection=JSON.parse(await readFile(path,'utf8'));}
+ catch(error){
+  if(error.code!=='ENOENT')throw error;
+  const where=names?"LAD24NM IN ("+names.split('|').map(n=>"'"+n+"'").join(',')+")":"LAD24CD LIKE 'E09%'";
+  const params=new URLSearchParams({where,outFields:'LAD24CD,LAD24NM',outSR:'4326',geometryPrecision:'7',f:'geojson'});
+  const response=await fetch(service+'?'+params);
+  if(!response.ok)throw Error(county+' '+response.status);
+  collection=await response.json();
+  if(!collection.features)throw Error(JSON.stringify(collection));
+  await writeFile(path,JSON.stringify(collection));
+ }
+ if(collection.features.length!==(names?names.split('|').length:33))throw Error('Incomplete '+county+': '+collection.features.map(f=>f.properties.LAD24NM));
+ for(const f of collection.features){
+  const {LAD24CD:id,LAD24NM:name}=f.properties;
+  const london=county==='London',city=id==='E09000001';
+  f.properties={id,name,category:'borough',county:london?(city?'City of London':'Greater London'):county,borough:london&&!city};
+  all.push(f);
+ }
 }
-try{
- const schema=db.prepare('select * from gpkg_geometry_columns').get();
- if(schema.table_name!=='london_boroughs'||schema.srs_id!==27700||schema.geometry_type_name!=='POLYGON')throw Error('Unexpected boundary schema');
- const features=db.prepare('select name,gss_code,geom from london_boroughs').all().map(row=>({type:'Feature',id:row.gss_code,properties:{id:row.gss_code,name:row.name,category:'borough'},geometry:polygon(row.geom)}));
- if(features.length!==33||new Set(features.map(f=>f.id)).size!==33)throw Error('Expected 33 unique authorities');
- await writeFile('.data-official/boroughs-full.json',JSON.stringify({type:'FeatureCollection',features}));
-}finally{db.close();}
-await mapshaper.runCommands('-i .data-official/boroughs-full.json -proj wgs84 from=EPSG:27700 -o public/data/boroughs.geojson format=geojson');
-console.log('Exported all 33 boroughs with river coverage and no simplification.');
+await writeFile(dir+'/districts.json',JSON.stringify({type:'FeatureCollection',features:all}));
+// Build topology once so both levels inherit exactly the same arcs.
+await mapshaper.runCommands(`-i ${dir}/districts.json -clean -filter 'borough' + name=boroughs -filter-fields id,name,category -o public/data/boroughs.geojson format=geojson force -target districts -dissolve county -each 'name=county,id="county:"+county.toLowerCase().replace(/ /g,"-"),category="county"' -filter-fields id,name,category -o public/data/counties.geojson format=geojson force`);

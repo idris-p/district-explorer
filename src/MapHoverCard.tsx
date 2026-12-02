@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Map as LondonMap, MapMouseEvent} from 'maplibre-gl';
 import type {SearchObject} from './ObjectSearch';
 
-const hoverLayers=['borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
+const hoverLayers=['county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
  'bus-lines','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
 
 export function hoverObjects(features:{layer:{id:string};properties:Record<string,unknown>}[],catalogue:Map<string,SearchObject>){
@@ -13,7 +13,7 @@ export function hoverObjects(features:{layer:{id:string};properties:Record<strin
   for(const id of ids){
    const object=typeof id==='string'&&catalogue.get(id);
    if(!object)continue;
-   const group=object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
+   const group=object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
    group.add(object.id);
   }
  }

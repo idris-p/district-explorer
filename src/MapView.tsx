@@ -4,25 +4,25 @@ import MapHoverCard from './MapHoverCard';
 import type {SearchObject} from './ObjectSearch';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {bounds,type BoroughData} from './geography';
+import {bounds,type CountyData,type BoroughData} from './geography';
 import type {ModeData} from './tflModes';
 import type {UndergroundData} from './underground';
-import {boroughColour,postcodeColour} from './boroughColours';
+import {countyColour,boroughColour,postcodeColour} from './boroughColours';
 import {withoutBasemapBoundaries} from './basemap';
 import {type PostcodeData} from './postcodes';
 import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
- 'postcode-fill', 'borough-fill', 'bus-lines',
+ 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'bus-lines',
  'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'postcode-outline', 'postcode-area-border', 'borough-outline',
 ];
-export default function MapView({objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
  const fit=(m:maplibregl.Map,id:string|null)=>{
-  const features=id?(id.startsWith('overground:')?overground?.features:id.startsWith('tfl:')?modes?.features:id.startsWith('tube:')?underground?.features:id.startsWith('postcode:')?postcodes?.features:data?.features)?.filter(f=>f.properties.id===id):data?.features;
+  const features=id?(id.startsWith('county:')?counties?.features:id.startsWith('overground:')?overground?.features:id.startsWith('tfl:')?modes?.features:id.startsWith('tube:')?underground?.features:id.startsWith('postcode:')?postcodes?.features:data?.features)?.filter(f=>f.properties.id===id):data?.features;
   const busBounds=id?.startsWith('bus:')?buses?.find(route=>route.id===id)?.bounds:undefined;
   m.fitBounds(busBounds??(features?.length?bounds({features}):[-.51,51.28,.34,51.7]),{padding:40,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500});
  };
@@ -49,8 +49,12 @@ export default function MapView({objects,data,underground,overground,modes,postc
   addOverlay({id:prefix+'-fill',type:'fill',source,filter,paint:{'fill-color':colour,'fill-opacity':.22}});
   addOverlay({id:prefix+'-outline',type:'line',source,filter,paint:{'line-color':colour,'line-width':2}});
  };
+ if(counties&&!m.getSource('counties')){
+  m.addSource('counties',{type:'geojson',data:counties,tolerance:0,attribution:'Counties and boroughs: ONS / Ordnance Survey, 2024 (OGL v3)'});
+  addDistrictLayers('county','counties',countyColour);
+ }
  if(data&&!m.getSource('boroughs')){
-  m.addSource('boroughs',{type:'geojson',data,attribution:'Boroughs: © Ordnance Survey / GLA, Crown copyright and database right 2018 (OGL v3)'});
+  m.addSource('boroughs',{type:'geojson',data,tolerance:0,attribution:'Counties and boroughs: ONS / Ordnance Survey, 2024 (OGL v3)'});
   addDistrictLayers('borough','boroughs',boroughColour);
  }
  const borderFilter:maplibregl.FilterSpecification=['all',
@@ -73,9 +77,9 @@ export default function MapView({objects,data,underground,overground,modes,postc
    paint:{'line-color':casing?'#ffffff':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],8,casing?4:2,14,casing?7:4],'line-opacity':casing?.85:1}
   });
  }
- for(const id of ['bus-lines','borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
+ for(const id of ['county-fill','county-outline','bus-lines','borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
- },[data,underground,overground,modes,postcodes,selected,ready]);
+ },[counties,data,underground,overground,modes,postcodes,selected,ready]);
  useEffect(()=>{if(ready&&map.current&&focus.serial)fit(map.current,focus.id);},[focus,ready]);
  return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{ready&&map.current&&<MapHoverCard map={map.current} objects={objects} selected={selected}/>} {status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
 }

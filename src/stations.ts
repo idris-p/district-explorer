@@ -22,10 +22,10 @@ export function validateStations(data:Stations){
  }
  return data;
 }
-export function stationSelection(data:Stations|undefined,manual:string[],names:Map<string,string>){
+export function stationSelection(data:Stations|undefined,manual:string[],names:Map<string,string>,stops:{id:string;services:string[]}[]=[]){
  const visible=new Set(manual),forced=new Map<string,string>();
  const enabled=new Set(manual);
- for(const {properties:p} of data?.features??[]){
+ for(const p of [...(data?.features??[]).map(f=>f.properties),...stops]){
   const reasons=p.services.filter(service=>enabled.has(service));
   if(reasons.length){
    forced.set(p.id,'Shown by '+reasons.map(id=>names.get(id)??id).join(', '));

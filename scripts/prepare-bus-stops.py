@@ -1,0 +1,77 @@
+"""Build the bus stop catalogue using the same iBus release and contracts as bus routes."""
+import json
+import re
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zipfile import ZipFile
+
+DATA = Path("public/data")
+CACHE = Path(".data-temp")
+source = json.loads((DATA / "bus-sources.json").read_text())
+version = source["version"]
+base = f"https://ibus.data.tfl.gov.uk/Base_Version_{version}"
+
+
+def archive(path, filename):
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_suffix(".part")
+        urllib.request.urlretrieve(f"{base}/{filename}_{version}.zip", temp)
+        temp.replace(path)
+    return ZipFile(path)
+
+
+points = {}
+by_index = {}
+with archive(CACHE / "Stop_Point.zip", "Stop_Point") as z:
+    root = ET.fromstring(z.read(z.namelist()[0]))
+    assert root.findtext("Base_Version") == version
+    for row in root.findall("Stop_Point"):
+        code = row.findtext("NaPTAN_Code") or row.findtext("Stop_Code_LBSL")
+        kind = row.findtext("Stop_Type")
+        name = row.findtext("Stop_Name")
+        lon, lat = row.findtext("Location_Longitude"), row.findtext("Location_Latitude")
+        if not all((code, name, lon, lat)):
+            continue
+        named_stand = not kind and re.search(r"\bstands?\b", name, re.IGNORECASE)
+        stand = kind in {"STBS", "STBE"} or named_stand
+        if not stand and kind not in {"STBC", "STBR", "STSS", "STZZ", "STDL", "STDJ"}:
+            continue
+        position = [float(lon), float(lat)]
+        if not (-2 < position[0] < 2 and 50 < position[1] < 53):
+            continue
+        letter, towards = row.findtext("Point_Letter"), row.findtext("Towards")
+        label = name.strip()
+        if letter:
+            label += f" (Stop {letter})"
+        elif towards:
+            label += f" (towards {towards})"
+        key = "bus-stop:" + code
+        by_index[row.attrib["aStop_Point_Idx"]] = key
+        if key not in points:
+            points[key] = dict(id=key, name=label, coordinates=position, services=set(),
+                               type="Bus stop and stand" if kind == "STBS" else "Bus stand" if stand else "Bus stop")
+
+for route in source["routes"]:
+    for contract in sorted({run["contract"] for run in route["runs"]}):
+        with archive(CACHE / "bus-patterns" / f"{contract}.zip", f"Pattern_data_{contract}") as z:
+            def records(entity):
+                root = ET.fromstring(z.read(f"{entity}_{contract}_{version}.xml"))
+                assert root.findtext("Base_Version") == version
+                return root.findall(entity)
+            patterns = {p.attrib["aPattern_Idx"]: p.findtext("Type") for p in records("Pattern")}
+            for call in records("Stop_In_Pattern"):
+                point = points.get(by_index.get(call.attrib["aStop_Point_Idx"]))
+                pattern = patterns[call.attrib["aPattern_Idx"]]
+                if point and (pattern == "1" or (pattern == "4" and point["type"] != "Bus stop")):
+                    point["services"].add(route["id"])
+
+result = []
+for point in points.values():
+    if point["services"] or point["type"] != "Bus stop":
+        point["services"] = sorted(point["services"])
+        result.append(point)
+result.sort(key=lambda p: (p["name"].casefold(), p["id"]))
+(DATA / "bus-stops.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+print(len(result), "bus stops and stands")

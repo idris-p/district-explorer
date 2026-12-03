@@ -94,3 +94,9 @@ National Rail service memberships use public passenger calls in the [2 December 
 
 Run `python scripts/prepare-stations.py` from the project root to download or reuse cached inputs and rebuild the catalogue. The [station source manifest](station-sources.json) lists the release, input URLs and SHA-256 checksums.
 Station roundel artwork is bundled from Wikimedia Commons: [Underground](https://commons.wikimedia.org/wiki/File:Underground.svg), [Overground](https://commons.wikimedia.org/wiki/File:Overground_roundel.svg), [DLR](https://commons.wikimedia.org/wiki/File:DLR_roundel.svg), [Elizabeth line](https://commons.wikimedia.org/wiki/File:Elizabeth_line_roundel.svg) and [Trams](https://commons.wikimedia.org/wiki/File:Tramlink_roundel.svg). The map adds a white outline to each TfL mark.
+
+## Bus stops and stands
+
+The bundled bus stop catalogue uses the 27 November 2026 TfL iBus stop points and per-contract patterns for the routes listed in the bus source manifest. Run `python scripts/prepare-bus-stops.py` to rebuild it. Source files come from the [TfL iBus release](https://ibus.data.tfl.gov.uk/#Base_Version_20261127/). Contains public sector information supplied by Transport for London under the Open Government Licence v3.0.
+
+Passenger stops are linked through in-service patterns. Stand memberships also include route turning manoeuvres. Live stands are labelled **Bus stop and stand**. Layover-only stands and operational points explicitly named as stands are labelled **Bus stand**. Stands with no matching passenger or turning pattern remain individually selectable. Garage journeys, virtual points and timetable-only locations are excluded. Coverage depends on the stand names, classifications and coordinates supplied by TfL. [iBus data model](https://ibus.data.tfl.gov.uk/ibus-static-data-documentation.pdf) and [TfL stop types, Appendix A](https://tfl.gov.uk/cdn/static/cms/documents/live-bus-arrivals-api.pdf#page=31).

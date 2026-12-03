@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Map as LondonMap, MapMouseEvent} from 'maplibre-gl';
 import type {SearchObject} from './ObjectSearch';
 
-const hoverLayers=['station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
+const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
  'bus-lines','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
 
 export function hoverObjects(features:{layer:{id:string};properties:Record<string,unknown>}[],catalogue:Map<string,SearchObject>){
@@ -16,7 +16,7 @@ export function hoverObjects(features:{layer:{id:string};properties:Record<strin
    const object=typeof id==='string'&&catalogue.get(id);
    if(!object)continue;
    if(layer.id==='station-points'&&object.interchange)interchanges.add(object.interchange);
-   const group=layer.id==='station-points'?stations:object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
+   const group=(layer.id==='bus-stop-points'||layer.id==='station-points')?stations:object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
    group.add(object.id);
   }
  }

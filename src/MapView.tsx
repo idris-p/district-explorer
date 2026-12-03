@@ -1,3 +1,4 @@
+import {busStopIcon,busStopMarkers,type BusStop} from './busStops';
 import {registerStationIcons,stationMarkers,type Stations} from './stations';
 ﻿import {useEffect,useRef,useState} from 'react';
 import * as maplibregl from 'maplibre-gl';
@@ -17,15 +18,15 @@ maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
  'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'bus-lines',
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
- 'postcode-outline', 'postcode-area-border', 'borough-outline', 'station-points',
+ 'postcode-outline', 'postcode-area-border', 'borough-outline', 'bus-stop-points', 'station-points',
 ];
-export default function MapView({stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
  const fit=(m:maplibregl.Map,id:string|null)=>{
-  if(id?.startsWith('station:')){
-   const point=stations?.features.find(f=>f.properties.id===id)?.geometry.coordinates;
+  if(id?.startsWith('station:')||id?.startsWith('bus-stop:')){
+   const point=id.startsWith('bus-stop:')?stops?.find(p=>p.id===id)?.coordinates:stations?.features.find(f=>f.properties.id===id)?.geometry.coordinates;
    if(point)m.easeTo({center:[point[0],point[1]],zoom:16,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:450});
    return;
   }
@@ -41,7 +42,8 @@ export default function MapView({stations,rail,counties,objects,data,underground
  return()=>{disposed=true;observer?.disconnect();m?.remove();map.current=null;};},[attempt]);
  useEffect(()=>{const m=map.current;if(!m||!ready)return;
  const before=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])?.id;
- const filter:maplibregl.FilterSpecification=['in',['get','id'],['literal',selected]];
+ const overlayIds=selected.filter(id=>!id.startsWith('bus-stop:')&&!id.startsWith('station:'));
+ const filter:maplibregl.FilterSpecification=['in',['get','id'],['literal',overlayIds]];
  const addOverlay=(layer:maplibregl.LayerSpecification)=>{
   const higherLayers=overlayOrder.slice(overlayOrder.indexOf(layer.id)+1);
   m.addLayer(layer,higherLayers.find(id=>m.getLayer(id)) ?? before);
@@ -65,8 +67,8 @@ export default function MapView({stations,rail,counties,objects,data,underground
   addDistrictLayers('borough','boroughs',boroughColour);
  }
  const borderFilter:maplibregl.FilterSpecification=['all',
-  ['in',['get','first'],['literal',selected]],
-  ['in',['get','second'],['literal',selected]]
+  ['in',['get','first'],['literal',overlayIds]],
+  ['in',['get','second'],['literal',overlayIds]]
  ];
  if(postcodes&&!m.getSource('postcodes')){
   m.addSource('postcodes',{type:'geojson',data:postcodes,tolerance:0,attribution:'Postcode boundaries: Wikipedia contributors (CC BY-SA 4.0)'});
@@ -85,6 +87,16 @@ export default function MapView({stations,rail,counties,objects,data,underground
   });
  }
  for(const id of ['national-rail-lines','national-rail-casing','county-fill','county-outline','bus-lines','borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
+ if(stops){
+  const markers=busStopMarkers(stops,new Set(selected));
+  const source=m.getSource<maplibregl.GeoJSONSource>('bus-stops');
+  if(source)source.setData(markers);
+  else{
+   m.addImage('bus-stop',busStopIcon(),{pixelRatio:2});
+   m.addSource('bus-stops',{type:'geojson',data:markers,attribution:'Bus stops and stands: Transport for London'});
+   addOverlay({id:'bus-stop-points',type:'symbol',source:'bus-stops',minzoom:12,layout:{'icon-image':'bus-stop','icon-size':0.85,'icon-allow-overlap':true,'icon-ignore-placement':true}});
+  }
+ }
  if(stations){
 
   const markers=stationMarkers(stations,selected);
@@ -96,7 +108,7 @@ export default function MapView({stations,rail,counties,objects,data,underground
   }
  }
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
- },[stations,counties,data,underground,overground,modes,postcodes,selected,ready]);
+ },[stops,stations,counties,data,underground,overground,modes,postcodes,selected,ready]);
  useEffect(()=>{if(ready&&map.current&&focus.serial)fit(map.current,focus.id);},[focus,ready]);
  return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{ready&&map.current&&<MapHoverCard map={map.current} objects={objects} selected={selected}/>} {status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
 }

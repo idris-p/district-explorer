@@ -77,3 +77,20 @@ To rebuild from archived inputs:
 2. Download the dated regional PBFs listed under `alignment.snapshots` in the manifest, verifying their SHA-256 hashes. Use the Greater London extract for the local filename `london-261130.osm.pbf`. Each region's Geofabrik download directory contains its dated extracts.
 3. Run `uv run --with osmium python scripts/extract-bus-roads.py .data-temp/tfl.geojson .data-temp/bus-road-network.gz PBF_PATHS`, replacing PBF_PATHS with the individual downloaded filenames. Use Python 3.11 or newer.
 4. Run `node --max-old-space-size=6500 scripts/prepare-buses.mjs GEOMETRY.zip LINE.zip CATALOGUE.json .data-temp/bus-road-network.gz`. This regenerates the rendered geometry, route bounds, source manifest and fallback report. The browser loads only the prepared geometry when a bus route is selected.
+
+## National Rail
+
+The [operator catalogue](national-rail-index.json) lists the selectable brands. The [geometry](national-rail.geojson) uses passenger-route track members from the 30 November 2026 [Geofabrik Great Britain extract](https://download.geofabrik.de/europe/great-britain-261130.osm.pbf). Geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under ODbL 1.0. The [source manifest](national-rail-sources.json) records the input checksum, selected scope, and contributing OSM relation IDs and names.
+
+Every mapped passenger route identified with a listed brand is eligible across Great Britain, including Southeastern High Speed and Luton DART. Track is deduplicated within each operator, with separate paths for distinct ways. Service coverage reflects the mapped passenger relations in the extract. The 13 mainline colours use the operator entries in the [2 December 2026 GB Transit feed](https://github.com/planarnetwork/gb-transit/releases/tag/feed-2026-12-02). DART uses gold.
+
+From the repository root, run `uv run --with osmium python scripts/prepare-national-rail.py PATH_TO_GREAT_BRITAIN.osm.pbf` with Python 3.11 or later. Selectable brands and matching aliases are maintained in `data-sources/national-rail-operators.json`.
+
+## Stations
+
+The four station groups use a [bundled station catalogue](stations.geojson). Underground, Overground, DLR, Elizabeth line and tram station memberships come from the [TfL Unified API](https://api.tfl.gov.uk/). Contains public sector information supplied by Transport for London under the Open Government Licence v3.0.
+
+National Rail service memberships use public passenger calls in the [2 December 2026 GB Transit National Rail feed](https://github.com/planarnetwork/gb-transit/releases/tag/feed-2026-12-02), derived from Rail Delivery Group timetable data and Department for Transport NaPTAN station locations. Platforms are rolled up to parent stations. Source hub and station codes link interchange markers. Cable car and DART stops are excluded. The double-arrow outline comes from the [National Rail symbol](https://commons.wikimedia.org/wiki/File:National_Rail_logo.svg).
+
+Run `python scripts/prepare-stations.py` from the project root to download or reuse cached inputs and rebuild the catalogue. The [station source manifest](station-sources.json) lists the release, input URLs and SHA-256 checksums.
+Station roundel artwork is bundled from Wikimedia Commons: [Underground](https://commons.wikimedia.org/wiki/File:Underground.svg), [Overground](https://commons.wikimedia.org/wiki/File:Overground_roundel.svg), [DLR](https://commons.wikimedia.org/wiki/File:DLR_roundel.svg), [Elizabeth line](https://commons.wikimedia.org/wiki/File:Elizabeth_line_roundel.svg) and [Trams](https://commons.wikimedia.org/wiki/File:Tramlink_roundel.svg). The map adds a white outline to each TfL mark.

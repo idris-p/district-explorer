@@ -2,10 +2,12 @@ import {useEffect,useRef,useState} from 'react';
 import type {Map as LondonMap, MapMouseEvent} from 'maplibre-gl';
 import type {SearchObject} from './ObjectSearch';
 
-const hoverLayers=['county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
- 'bus-lines','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
+const hoverLayers=['station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
+ 'bus-lines','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
 
 export function hoverObjects(features:{layer:{id:string};properties:Record<string,unknown>}[],catalogue:Map<string,SearchObject>){
+ const stations=new Set<string>();
+ const interchanges=new Set<string>();
  const lines=new Set<string>();
  const polygons=new Set<string>();
  for(const {layer,properties} of features){
@@ -13,12 +15,13 @@ export function hoverObjects(features:{layer:{id:string};properties:Record<strin
   for(const id of ids){
    const object=typeof id==='string'&&catalogue.get(id);
    if(!object)continue;
-   const group=object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
+   if(layer.id==='station-points'&&object.interchange)interchanges.add(object.interchange);
+   const group=layer.id==='station-points'?stations:object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
    group.add(object.id);
   }
  }
- const hits=lines.size?lines:polygons;
- return hits.size?Array.from(catalogue.values()).filter(object=>hits.has(object.id)):[];
+ const hits=stations.size?stations:lines.size?lines:polygons;
+ return hits.size?Array.from(catalogue.values()).filter(object=>hits.has(object.id)||(object.interchange&&interchanges.has(object.interchange))):[];
 }
 
 export default function MapHoverCard({map,objects,selected}:{map:LondonMap;objects:SearchObject[];selected:string[]}){

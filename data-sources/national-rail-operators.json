@@ -1,0 +1,16 @@
+[
+  {"id":"chiltern","name":"Chiltern Railways","colour":"#00BFFF","aliases":["Chiltern"]},
+  {"id":"c2c","name":"c2c","colour":"#B7007C"},
+  {"id":"emr","name":"EMR","colour":"#713563","aliases":["East Midlands Railway"]},
+  {"id":"gatwick-express","name":"Gatwick Express","colour":"#EB1E2D"},
+  {"id":"great-northern","name":"Great Northern","colour":"#0099FF"},
+  {"id":"gwr","name":"GWR","colour":"#0A493E","aliases":["Great Western Railway"]},
+  {"id":"greater-anglia","name":"Greater Anglia","colour":"#D70428","aliases":["Abellio Greater Anglia","East Anglia","Stansted Express"]},
+  {"id":"heathrow-express","name":"Heathrow Express","colour":"#532E63"},
+  {"id":"london-northwestern","name":"London Northwestern Railway","colour":"#00BF6F","aliases":["LNWR","London Northwestern"]},
+  {"id":"luton-dart","name":"Luton Airport DART","colour":"#B78A28","aliases":["Luton DART"]},
+  {"id":"swr","name":"Southwestern Railway","colour":"#24398C","aliases":["SWR","South Western Railway","South West Trains","Island Line"]},
+  {"id":"southeastern","name":"Southeastern","colour":"#389CFF","aliases":["South Eastern","Southeastern High Speed"]},
+  {"id":"southern","name":"Southern","colour":"#8CC63E"},
+  {"id":"thameslink","name":"Thameslink","colour":"#FF5AA4"}
+]

@@ -38,3 +38,9 @@ The Postcode districts group contains 302 selectable districts across all 23 pos
 
 `node scripts/prepare-postcodes.mjs` rebuilds the data from Wikipedia's attached KML pages. Used KML files are archived in `data-sources/postcodes/`; source URLs, revisions, retrieval date, omissions and licence are in `public/data/postcodes-sources.json`. These community-maintained boundaries are approximate. See `public/data/sources.md` for details.
 
+
+## National Rail
+
+The National Rail operators group selects passenger track by operator. Each of the 14 entries shows its full mapped passenger network, including services entirely outside London. The index supplies the operator colours and zoom bounds. Track geometry loads on first selection.
+
+See the [data preparation notes](public/data/sources.md#national-rail) for the source and rebuild command.

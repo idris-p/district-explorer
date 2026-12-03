@@ -1,3 +1,4 @@
+import {stationModes,stationSelection,validateStations,type Stations,type StationType} from './stations';
 ﻿import {useEffect,useState} from 'react';
 import MapView from './MapView';
 import ObjectSearch,{type SearchObject} from './ObjectSearch';
@@ -7,6 +8,7 @@ import {toggle,selectGroup,clearGroup,validate,validateCounties,type CountyData,
 import {validateUnderground,type UndergroundData} from './underground';
 import {validatePostcodes,postcodeOrder,type PostcodeData} from './postcodes';
 import {validateModes,validateOverground,type ModeData} from './tflModes';
+import {type RailOperator,validateRailOperators} from './nationalRail';
 import {busColour,validateBusIndex,type BusRoute} from './buses';
 function useDataset<T>(url:string,check:(data:T)=>T){
  const [data,setData]=useState<T>(),[error,setError]=useState(''),[attempt,setAttempt]=useState(0);
@@ -20,6 +22,8 @@ export default function App(){
  const modes=useDataset<ModeData>('/data/tfl-modes.geojson',validateModes);
  const overground=useDataset<ModeData>('/data/overground.geojson',validateOverground);
  const overgroundObjects:SearchObject[]=(overground.data?.features??[]).map(({properties:{id,name,colour}})=>({id,name,colour,type:'Overground line'}));
+ const rail=useDataset<RailOperator[]>('/data/national-rail-index.json',validateRailOperators);
+ const railObjects:SearchObject[]=(rail.data??[]).map(({id,name,colour})=>({id,name,colour,type:'National Rail operator'}));
  const buses=useDataset<BusRoute[]>('/data/bus-index.json',validateBusIndex);
  const busObjects:SearchObject[]=(buses.data??[]).map(({id,name})=>({id,name,type:'Bus route',colour:busColour}));
  const modeObjects:SearchObject[]=(modes.data?.features??[]).map(({properties:{id,name,colour}})=>({id,name,colour,type:'TfL mode'}));
@@ -27,13 +31,20 @@ export default function App(){
  const boroughObjects:SearchObject[]=(boroughs.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.name,type:'Borough' as const,colour:boroughColour})).sort((a,b)=>a.name.localeCompare(b.name));
  const tubeObjects:SearchObject[]=Array.from(new Map((tube.data?.features??[]).map(f=>[f.properties.id,{id:f.properties.id,name:f.properties.name,type:'Underground line' as const,colour:f.properties.colour}])).values()).sort((a,b)=>a.name.localeCompare(b.name));
  const postcodeObjects:SearchObject[]=(postcodes.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.code,area:f.properties.area,type:'Postcode district' as const,colour:postcodeColour})).sort((a,b)=>postcodeOrder.compare(a.name,b.name));
+ const stations=useDataset<Stations>('/data/stations.geojson',validateStations);
+ const stationObjects:SearchObject[]=(stations.data?.features??[]).map(({properties:p})=>({id:p.id,name:p.name,interchange:p.interchange,...stationModes[p.mode]}));
+ const stationGroup=(title:string,type:StationType)=>({title,objects:stationObjects.filter(o=>o.type===type),dataset:stations});
+ const names=new Map([...tubeObjects,...overgroundObjects,...modeObjects,...railObjects].map(o=>[o.id,o.name]));
+ const {visible,forced}=stationSelection(stations.data,selected,names);
  const onToggle=(id:string)=>setSelected(ids=>toggle(ids,id));
  const zoom=(id:string|null)=>{setFocus(f=>({id,serial:f.serial+1}));setOpen(false);};
- const groups=[{title:'Counties',objects:countyObjects,dataset:counties},{title:'Boroughs',objects:boroughObjects,dataset:boroughs},{title:'Postcode districts',objects:postcodeObjects,dataset:postcodes},{title:'Underground lines',objects:tubeObjects,dataset:tube},{title:'Overground lines',objects:overgroundObjects,dataset:overground},{title:'TfL modes',objects:modeObjects,dataset:modes},{title:'Bus routes',objects:busObjects,dataset:buses}].map(group=>({...group,subgroups:objectSubgroups(group.objects)}));
+ const groups=[{title:'Counties',objects:countyObjects,dataset:counties},{title:'Boroughs',objects:boroughObjects,dataset:boroughs},{title:'Postcode districts',objects:postcodeObjects,dataset:postcodes},{title:'Underground lines',objects:tubeObjects,dataset:tube},stationGroup('Underground stations','Underground station'),{title:'Overground lines',objects:overgroundObjects,dataset:overground},stationGroup('Overground stations','Overground station'),{title:'TfL modes',objects:modeObjects,dataset:modes},stationGroup('TfL stations','TfL station'),{title:'National Rail operators',objects:railObjects,dataset:rail},stationGroup('National Rail stations','National Rail station'),{title:'Bus routes',objects:busObjects,dataset:buses}].map(group=>({...group,subgroups:objectSubgroups(group.objects)}));
+ const hasData=groups.some(group=>group.dataset.data);
+ const firstError=groups.find(group=>group.dataset.error)?.dataset.error??'';
  const objects=groups.flatMap(group=>group.subgroups.length?group.subgroups.flatMap(([,members])=>members):group.objects);
  return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={open?'open':''}><button className="mobile-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>Map objects {open?'−':'+'}</button><div className="panel">
  <button type="button" className="clear-all" disabled={selected.length===0} onClick={()=>setSelected([])}>Clear all</button>
- <div className="object-groups">{groups.map(group=><ObjectGroup key={group.title} title={group.title} objects={group.objects} subgroups={group.subgroups} selected={selected} onToggle={onToggle} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom} loading={!group.dataset.data&&!group.dataset.error} error={group.dataset.error} onRetry={group.dataset.retry}/>)}</div><footer>Explore London's boroughs, postcodes and transport<p>Choose an object to show it on the map.<br/>Use the location icon to take a closer look.</p><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={selected} onToggle={onToggle} loading={!counties.data&&!counties.error&&!boroughs.data&&!tube.data&&!postcodes.data&&!modes.data&&!overground.data&&!buses.data&&!boroughs.error&&!tube.error&&!postcodes.error&&!modes.error&&!overground.error&&!buses.error} error={!counties.data&&!boroughs.data&&!tube.data&&!postcodes.data&&!modes.data&&!overground.data&&!buses.data?(counties.error||boroughs.error||tube.error||postcodes.error||modes.error||overground.error||buses.error):''}/><MapView counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={selected} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
+ <div className="object-groups">{groups.map(group=><ObjectGroup key={group.title} title={group.title} objects={group.objects} subgroups={group.subgroups} selected={visible} forced={forced} onToggle={onToggle} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom} loading={!group.dataset.data&&!group.dataset.error} error={group.dataset.error} onRetry={group.dataset.retry}/>)}</div><footer>Explore London's boroughs, postcodes and transport<p>Choose an object to show it on the map.<br/>Use the location icon to take a closer look.</p><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><MapView stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
 }
 
 

@@ -6,7 +6,7 @@ export const stationModes={
  overground:{type:'Overground station',colour:'#EE7C0E'},
  dlr:{type:'TfL station',colour:'#00A4A7'},
  elizabeth:{type:'TfL station',colour:'#6950A1'},
- tram:{type:'TfL station',colour:'#84B817'},
+ tram:{type:'Tram stop',colour:'#84B817'},
  rail:{type:'National Rail station',colour:'#ED1C24'},
 } as const;
 export type StationMode=keyof typeof stationModes;
@@ -55,23 +55,15 @@ export function stationMarkers(data:Stations,selected:string[]){
 }
 
 export async function registerStationIcons(map:RailMap, isActive:()=>boolean){
- await Promise.all(Object.entries(stationModes).map(async ([mode,{colour}])=>{
+ await Promise.all(Object.keys(stationModes).map(async (mode)=>{
   const artwork=document.createElement('canvas');
   artwork.width=48;artwork.height=48;
   const ctx=artwork.getContext('2d')!;
-  if(mode==='rail'){
-   ctx.scale(2,2);
-   ctx.translate(1,5);ctx.scale(22/62,22/62);
-   ctx.beginPath();ctx.rect(0,0,62,39);ctx.clip();
-   ctx.strokeStyle=colour;
-   ctx.lineWidth=6;ctx.stroke(new Path2D('M1,-8.9 46,12.4 16,26.6 61,47.9'));
-   ctx.lineWidth=6.4;ctx.stroke(new Path2D('M0,12.4H62m0,14.2H0'));
-  }else{
-   const image=new Image();
-   image.src='/roundels/'+mode+'.svg';
-   await image.decode();
-   ctx.drawImage(image,2,6,44,36);
-  }
+  const image=new Image();
+  image.src='/roundels/'+mode+'.svg';
+  await image.decode();
+  const height=mode==='rail'?44*image.naturalHeight/image.naturalWidth:36;
+  ctx.drawImage(image,2,(48-height)/2,44,height);
   const sprite=document.createElement('canvas');
   const radius=4; // Two logical pixels at the registered pixel ratio.
   sprite.width=artwork.width+2*radius;

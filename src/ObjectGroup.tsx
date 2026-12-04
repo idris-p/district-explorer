@@ -1,4 +1,4 @@
-﻿import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {busRouteGroup} from './buses';
 import type {SearchObject} from './ObjectSearch';
 export function objectSubgroups(objects:SearchObject[]){
@@ -12,17 +12,17 @@ export function objectSubgroups(objects:SearchObject[]){
  }
  return [...regions.entries()].sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true}));
 }
-export default function ObjectGroup({title,objects,subgroups,selected,forced,onToggle,onSelectGroup,onFocus,loading,error,onRetry,initialOpen=false}:{title:string;objects:SearchObject[];subgroups:ReturnType<typeof objectSubgroups>;selected:string[];forced:Map<string,string>;onToggle:(id:string)=>void;onSelectGroup:SelectGroup;onFocus:(id:string)=>void;loading:boolean;error:string;onRetry:()=>void;initialOpen?:boolean}){
- const [open,setOpen]=useState(initialOpen);
+export default function ObjectGroup({title,objects,subgroups,selected,forced,onToggle,onSelectGroup,onFocus,loading,error,onRetry,single=false}:{title:string;objects:SearchObject[];subgroups:ReturnType<typeof objectSubgroups>;selected:string[];forced:Map<string,string>;onToggle:(id:string)=>void;onSelectGroup:SelectGroup;onFocus:(id:string)=>void;loading:boolean;error:string;onRetry:()=>void;single?:boolean}){
  const selectedSet=new Set(selected);
  const renderRow=(o:SearchObject)=><div key={o.id} title={forced.get(o.id)} className={'borough'+(selectedSet.has(o.id)?' selected':'')} style={{'--borough-colour':o.colour} as CSSProperties}><span className="borough-swatch"/><input type="checkbox" disabled={forced.has(o.id)} aria-description={forced.get(o.id)} aria-label={`Show ${o.name}`} checked={selectedSet.has(o.id)} onChange={()=>onToggle(o.id)}/><button className="name" disabled={forced.has(o.id)} aria-description={forced.get(o.id)} aria-pressed={selectedSet.has(o.id)} onClick={()=>onToggle(o.id)}>{o.name}</button><button className="focus" aria-label={`Zoom to ${o.name}`} title={`Zoom to ${o.name}`} onClick={()=>onFocus(o.id)}><LocationIcon/></button></div>;
- return <section className="object-group"><h2><button className="group-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>{title}<span aria-hidden="true">{open?'−':'+'}</span></button></h2><div hidden={!open} className="group-content">
- {error?<p role="alert">{error} <button onClick={onRetry}>Retry</button></p>:loading?<p role="status">Loading…</p>:<><SelectAll label={title} objects={objects} selected={selectedSet} onChange={onSelectGroup}/><div className="boroughs">{subgroups.length ? subgroups.map(([area,members])=>(
+ return <section className="object-group" aria-label={title}><div className="group-content">
+ {error?<p role="alert">{error} <button onClick={onRetry}>Retry</button></p>:loading?<p role="status">Loading…</p>:<>{!single&&<SelectAll label={title} objects={objects} selected={selectedSet} onChange={onSelectGroup}/>}<div className="boroughs">{subgroups.length ? subgroups.map(([area,members])=>(
   <Region key={area} area={area}>{()=> <>
-   <SelectAll label={area+' '+title.toLowerCase()} objects={members} selected={selectedSet} onChange={onSelectGroup}/>
+   {title!=='Bus stops'&&(title!=='Bus routes'||/^[A-Z]+$/.test(area))&&
+    <SelectAll label={area+' '+title.toLowerCase()} objects={members} selected={selectedSet} onChange={onSelectGroup}/>}
    {members.map(renderRow)}
   </>}</Region>
- )) : open && objects.map(renderRow)}</div></>}
+ )) : objects.map(renderRow)}</div></>}
  </div></section>;
 }
 type SelectGroup = (ids:string[], checked:boolean)=>void;
@@ -40,7 +40,7 @@ function SelectAll({label,objects,selected,onChange}:{
   Select all
  </label></div>;
 }
-function Region({area,children}:{area:string;children:()=>React.ReactNode}){
+export function Region({area,children}:{area:string;children:()=>React.ReactNode}){
  const [open,setOpen]=useState(false);
  return <section className="postcode-region">
   <h3><button className="group-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>

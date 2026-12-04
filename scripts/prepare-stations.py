@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+from math import dist, cos, radians
 import re
 import sys
 from urllib.request import urlretrieve
@@ -53,8 +54,21 @@ with zipfile.ZipFile(source("rail.zip",rail_url)) as archive:
     def rows(table):
         with archive.open(table+".txt") as raw:
             yield from csv.DictReader(io.TextIOWrapper(raw,encoding="utf-8-sig"))
-    rail = {r["route_id"] for r in rows("routes") if r["route_type"]=="2" and r["route_id"] in operators}
-    trips = {r["trip_id"]:operators[r["route_id"]] for r in rows("trips") if r["route_id"] in rail}
+    services = {}
+    for route in rows("routes"):
+        rid = route["route_id"]
+        line = route["route_short_name"].lower()
+        if route["route_type"] != "2":
+            continue
+        if rid in operators:
+            services[rid] = ("rail", "national-rail:"+operators[rid])
+        elif route["agency_id"] == "=LO" and line in lines["overground"].split():
+            services[rid] = ("overground", "overground:"+line)
+    trips = {r["trip_id"]:services[r["route_id"]] for r in rows("trips") if r["route_id"] in services}
+    hub_points = defaultdict(list)
+    for station in stations.values():
+        if station["code"] in hubs:
+            hub_points[hubs[station["code"]]].append(station["point"])
     stops = {r["stop_id"]:r for r in rows("stops")}
     calls = defaultdict(set)
     for r in rows("stop_times"):
@@ -66,10 +80,14 @@ with zipfile.ZipFile(source("rail.zip",rail_url)) as archive:
         while r["parent_station"]:
             r = stops[r["parent_station"]]
         code = r["stop_id"]
-        for op in sorted(ops):
-            record("rail",code,r["stop_name"],[float(r["stop_lon"]),float(r["stop_lat"])],"national-rail:"+op)
-        if r["stop_code"] and "HUB"+r["stop_code"] in hubs.values():
-            hubs.setdefault(code,"HUB"+r["stop_code"])
+        lon, lat = float(r["stop_lon"]), float(r["stop_lat"])
+        for mode, service in sorted(ops):
+            record(mode,code,r["stop_name"],[lon,lat],service)
+        # CRS and TfL hub suffixes can coincide across the country. Require a local match.
+        candidate = "HUB"+r["stop_code"]
+        if any(dist((0,0), ((x-lon)*cos(radians(lat)), y-lat))*111320 <= 800
+               for x,y in hub_points.get(candidate, [])):
+            hubs.setdefault(code,candidate)
 
 # TfL can return multiple station records for the same mode at one named hub.
 grouped = defaultdict(list)

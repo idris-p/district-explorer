@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32">
+  <title>Interchange stations on the Lioness line</title>
+  <path d="M8 16h48" fill="none" stroke="#EF9600" stroke-width="4"/>
+  <path d="M8 16h48" fill="none" stroke="white" stroke-width="1.3"/>
+  <g fill="white" stroke="black" stroke-width="2.5">
+    <circle cx="8" cy="16" r="5"/>
+    <circle cx="56" cy="16" r="5"/>
+  </g>
+</svg>

@@ -1,5 +1,6 @@
 import {loadNetwork,matchRun} from './bus-road-matcher.mjs';
 import Zip from 'adm-zip';
+import {busEndpoints} from './bus-endpoints.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 
 const version='20261127';
@@ -75,6 +76,7 @@ const alignment={snapshots:network.sources,matchedPercent:100*(1-unmatched/total
 gaps.sort((a,b)=>b.metres-a.metres);
 console.log(alignment, 'Longest fallbacks:',gaps.slice(0,5));
 const write=(name,obj)=>writeFileSync('public/data/'+name,JSON.stringify(obj));
+write('bus-endpoints.geojson',busEndpoints(features));
 write('bus-routes.geojson',{type:'FeatureCollection',features});
 write('bus-index.json',index.map(({id,name,bounds})=>({id,name,bounds})));
 write('bus-road-fallbacks.json',gaps);

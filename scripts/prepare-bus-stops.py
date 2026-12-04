@@ -34,6 +34,9 @@ with archive(CACHE / "Stop_Point.zip", "Stop_Point") as z:
         lon, lat = row.findtext("Location_Longitude"), row.findtext("Location_Latitude")
         if not all((code, name, lon, lat)):
             continue
+        # Operational pier records can be untyped or classified as stands.
+        if code.startswith("PIER") or re.search(r"\briver\s*boat\s+stands?\b|\bferry pier$", name.strip(), re.I) and kind in {"", None, "STBE", "STBS"}:
+            continue
         named_stand = not kind and re.search(r"\bstands?\b", name, re.IGNORECASE)
         stand = kind in {"STBS", "STBE"} or named_stand
         if not stand and kind not in {"STBC", "STBR", "STSS", "STZZ", "STDL", "STDJ"}:

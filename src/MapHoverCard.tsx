@@ -3,7 +3,7 @@ import type {Map as LondonMap, MapMouseEvent} from 'maplibre-gl';
 import type {SearchObject} from './ObjectSearch';
 
 const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
- 'bus-lines','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
+ 'bus-lines','bus-endpoints','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
 
 export function hoverObjects(features:{layer:{id:string};properties:Record<string,unknown>}[],catalogue:Map<string,SearchObject>){
  const stations=new Set<string>();
@@ -60,9 +60,9 @@ export default function MapHoverCard({map,objects,selected}:{map:LondonMap;objec
  return <div className="map-hover-card" style={{
   transform:`translate(min(${hover.x+15}px, calc(100cqw - 100% - 4px)), max(4px, calc(${hover.y-15}px - 100%)))`
  }}>
-  {hover.rows.map(o=><div className="hover-object" key={o.id}>
+  <div className="hover-rows">{hover.rows.map(o=><div className="hover-object" key={o.id}>
    <span className="search-result-swatch" style={{backgroundColor:o.colour}}/>
    <div className="search-result-text">{o.name}<small>{o.type}</small></div>
-  </div>)}
+  </div>)}</div>
  </div>;
 }

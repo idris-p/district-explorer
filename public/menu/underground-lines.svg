@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32">
+  <title>Interchange stations on the Central line</title>
+  <!-- TfL Line diagram standard, section 8. Line weight x = 4 units. -->
+  <path d="M8 16h48" fill="none" stroke="#DC241F" stroke-width="4"/>
+  <g fill="white" stroke="black" stroke-width="2.5">
+    <circle cx="8" cy="16" r="5"/>
+    <circle cx="56" cy="16" r="5"/>
+  </g>
+</svg>

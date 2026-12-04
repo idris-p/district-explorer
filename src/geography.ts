@@ -7,7 +7,9 @@ export function validateCounties(data:CountyData){
  if(data.features.length!==expected.length||expected.some(name=>!ids.has('county:'+name)))throw Error('Invalid county boundaries');
  return data;
 }
-export const matches = (name:string, query:string) => name.toLowerCase().includes(query.trim().toLowerCase());
+export function matches(name:string,query:string){
+ return name.toLowerCase().startsWith(query.trim().toLowerCase());
+}
 export const toggle = (ids:string[],id:string) => ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];
 export const selectGroup=(ids:string[],groupIds:string[])=>Array.from(new Set([...ids,...groupIds]));
 export const clearGroup=(ids:string[],groupIds:string[])=>{const removed=new Set(groupIds);return ids.filter(id=>!removed.has(id));};

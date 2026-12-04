@@ -1,4 +1,4 @@
-﻿# Boundary sources
+# Boundary sources
 
 The 32 London boroughs, the City of London, Greater London and its six surrounding ceremonial counties use the [ONS December 2024 full-extent local authority district boundaries](https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_December_2024_Boundaries_UK_BFE/FeatureServer/0). Contains OS data © Crown copyright and database right 2024. Contains public sector information licensed under the Open Government Licence v3.0.
 
@@ -90,7 +90,7 @@ From the repository root, run `uv run --with osmium python scripts/prepare-natio
 
 The four station groups use a [bundled station catalogue](stations.geojson). Underground, Overground, DLR, Elizabeth line and tram station memberships come from the [TfL Unified API](https://api.tfl.gov.uk/). Contains public sector information supplied by Transport for London under the Open Government Licence v3.0.
 
-National Rail service memberships use public passenger calls in the [2 December 2026 GB Transit National Rail feed](https://github.com/planarnetwork/gb-transit/releases/tag/feed-2026-12-02), derived from Rail Delivery Group timetable data and Department for Transport NaPTAN station locations. Platforms are rolled up to parent stations. Source hub and station codes link interchange markers. Cable car and DART stops are excluded. The double-arrow outline comes from the [National Rail symbol](https://commons.wikimedia.org/wiki/File:National_Rail_logo.svg).
+National Rail service memberships use public passenger calls in the [2 December 2026 GB Transit National Rail feed](https://github.com/planarnetwork/gb-transit/releases/tag/feed-2026-12-02), derived from Rail Delivery Group timetable data and Department for Transport NaPTAN station locations. Platforms are rolled up to parent stations. Source hub and station codes link interchange markers. Cable car and DART stops are excluded. The menu and station markers use the supplied [National Rail artwork](../roundels/rail.svg).
 
 Run `python scripts/prepare-stations.py` from the project root to download or reuse cached inputs and rebuild the catalogue. The [station source manifest](station-sources.json) lists the release, input URLs and SHA-256 checksums.
 Station roundel artwork is bundled from Wikimedia Commons: [Underground](https://commons.wikimedia.org/wiki/File:Underground.svg), [Overground](https://commons.wikimedia.org/wiki/File:Overground_roundel.svg), [DLR](https://commons.wikimedia.org/wiki/File:DLR_roundel.svg), [Elizabeth line](https://commons.wikimedia.org/wiki/File:Elizabeth_line_roundel.svg) and [Trams](https://commons.wikimedia.org/wiki/File:Tramlink_roundel.svg). The map adds a white outline to each TfL mark.

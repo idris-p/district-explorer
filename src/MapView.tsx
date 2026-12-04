@@ -16,7 +16,7 @@ import type {RailOperator} from './nationalRail';
 import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
- 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'bus-lines',
+ 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'bus-lines', 'bus-endpoints',
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'postcode-outline', 'postcode-area-border', 'borough-outline', 'bus-stop-points', 'station-points',
 ];
@@ -38,7 +38,7 @@ export default function MapView({stops,stations,rail,counties,objects,data,under
  try{m=new maplibregl.Map({container:host.current!,style:'https://tiles.openfreemap.org/styles/positron',transformStyle:withoutBasemapBoundaries,center:[-.1276,51.5072],zoom:9.5,dragRotate:false,touchPitch:false,pitchWithRotate:false,attributionControl:{compact:false}});map.current=m;
  m.on('dragstart',()=>m.getCanvas().classList.add('is-dragging'));
  m.on('dragend',()=>m.getCanvas().classList.remove('is-dragging'));
- m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}));m.on('error',e=>{if(!m.isStyleLoaded()&&!('tile' in e))setStatus('Map unavailable. Check your connection and retry.');});m.on('style.load',async ()=>{try{await registerStationIcons(m,()=>!disposed);if(!disposed){setReady(true);setStatus('');}}catch{if(!disposed)setStatus('Station artwork could not load. Retry map.');}});observer=new ResizeObserver(()=>m.resize());observer.observe(host.current!);}catch{setStatus('This browser could not start the map. Enable WebGL or try another browser.');}
+ m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}));m.on('error',e=>{if(!m.isStyleLoaded()&&!('tile' in e))setStatus('Map unavailable. Check your connection and retry.');});m.on('style.load',async ()=>{try{const [icon]=await Promise.all([busStopIcon(),registerStationIcons(m,()=>!disposed)]);if(!disposed){m.addImage('bus-stop',icon,{pixelRatio:2});setReady(true);setStatus('');}}catch{if(!disposed)setStatus('Station artwork could not load. Retry map.');}});observer=new ResizeObserver(()=>m.resize());observer.observe(host.current!);}catch{setStatus('This browser could not start the map. Enable WebGL or try another browser.');}
  return()=>{disposed=true;observer?.disconnect();m?.remove();map.current=null;};},[attempt]);
  useEffect(()=>{const m=map.current;if(!m||!ready)return;
  const before=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])?.id;
@@ -50,6 +50,8 @@ export default function MapView({stops,stations,rail,counties,objects,data,under
  };
  if(selected.some(id=>id.startsWith('bus:'))&&!m.getSource('bus-routes')){
   m.addSource('bus-routes',{type:'geojson',data:'/data/bus-routes.geojson',tolerance:0,attribution:'Bus routes: Transport for London &middot; <a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>'});
+  m.addSource('bus-endpoints',{type:'geojson',data:'/data/bus-endpoints.geojson'});
+  addOverlay({id:'bus-endpoints',type:'circle',source:'bus-endpoints',filter,paint:{'circle-color':busColour,'circle-radius':['interpolate',['linear'],['zoom'],8,3,14,5]}});
   addOverlay({id:'bus-lines',type:'line',source:'bus-routes',filter,
    layout:{'line-cap':'round','line-join':'round'},
    paint:{'line-color':busColour,'line-width':['interpolate',['linear'],['zoom'],8,1.5,14,3.5]}});
@@ -86,13 +88,12 @@ export default function MapView({stops,stations,rail,counties,objects,data,under
    paint:{'line-color':casing?'#ffffff':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],8,casing?4:2,14,casing?7:4],'line-opacity':casing?.85:1}
   });
  }
- for(const id of ['national-rail-lines','national-rail-casing','county-fill','county-outline','bus-lines','borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
+ for(const id of ['national-rail-lines','national-rail-casing','county-fill','county-outline','bus-lines','bus-endpoints','borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
  if(stops){
   const markers=busStopMarkers(stops,new Set(selected));
   const source=m.getSource<maplibregl.GeoJSONSource>('bus-stops');
   if(source)source.setData(markers);
   else{
-   m.addImage('bus-stop',busStopIcon(),{pixelRatio:2});
    m.addSource('bus-stops',{type:'geojson',data:markers,attribution:'Bus stops and stands: Transport for London'});
    addOverlay({id:'bus-stop-points',type:'symbol',source:'bus-stops',minzoom:12,layout:{'icon-image':'bus-stop','icon-size':0.85,'icon-allow-overlap':true,'icon-ignore-placement':true}});
   }

@@ -1,5 +1,5 @@
 import type {FeatureCollection,Point} from 'geojson';
-import {busColour} from './buses';
+
 
 export type BusStopType='Bus stop'|'Bus stand'|'Bus stop and stand';
 export type BusStop={id:string;name:string;type:BusStopType;coordinates:[number,number];services:string[]};
@@ -12,14 +12,13 @@ export function busStopMarkers(stops:BusStop[],enabled:Set<string>):FeatureColle
   type:'Feature',properties:{id},geometry:{type:'Point',coordinates}
  }))};
 }
-export function busStopIcon(){
+export async function busStopIcon(){
+ const image=new Image();
+ image.src='/roundels/bus_stop.svg';
+ await image.decode();
  const canvas=document.createElement('canvas');
  canvas.width=32;canvas.height=32;
  const ctx=canvas.getContext('2d')!;
- ctx.fillStyle=busColour;
- ctx.beginPath();ctx.arc(16,16,15,0,2*Math.PI);ctx.fill();
- ctx.strokeStyle='white';ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(16,16,7,0,2*Math.PI);ctx.stroke();
- ctx.fillStyle='white';ctx.fillRect(5,14.5,22,3);
+ ctx.drawImage(image,0,0,32,32);
  return ctx.getImageData(0,0,32,32);
 }

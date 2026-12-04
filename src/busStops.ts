@@ -1,10 +1,10 @@
 import type {FeatureCollection,Point} from 'geojson';
 
 
-export type BusStopType='Bus stop'|'Bus stand'|'Bus stop and stand';
+export type BusStopType='Bus stop'|'Bus stand';
 export type BusStop={id:string;name:string;type:BusStopType;coordinates:[number,number];services:string[]};
 export function validateBusStops(stops:BusStop[]){
- if(!Array.isArray(stops)||!stops.length||stops.some(p=>!p.id.startsWith('bus-stop:')||!p.name||!['Bus stop','Bus stand','Bus stop and stand'].includes(p.type)||p.coordinates.length!==2||!p.coordinates.every(Number.isFinite)||!Array.isArray(p.services)))throw Error('Invalid bus stops');
+ if(!Array.isArray(stops)||!stops.length||stops.some(p=>!p.id.startsWith('bus-stop:')||!p.name||!['Bus stop','Bus stand'].includes(p.type)||p.coordinates.length!==2||!p.coordinates.every(Number.isFinite)||!Array.isArray(p.services)))throw Error('Invalid bus stops');
  return stops;
 }
 export function busStopMarkers(stops:BusStop[],enabled:Set<string>):FeatureCollection<Point,{id:string}>{
@@ -14,7 +14,7 @@ export function busStopMarkers(stops:BusStop[],enabled:Set<string>):FeatureColle
 }
 export async function busStopIcon(){
  const image=new Image();
- image.src='/roundels/bus_stop.svg';
+ image.src='/icons/transport/bus_stop.svg';
  await image.decode();
  const canvas=document.createElement('canvas');
  canvas.width=32;canvas.height=32;

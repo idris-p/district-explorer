@@ -13,9 +13,9 @@ it('covers every mapped route and keeps physical boarding points separate',()=>{
  expect(byName('Euston Square Station (Stop P)').coordinates).not.toEqual(byName('Euston Square Station (Stop Q)').coordinates);
 });
 
-it('distinguishes passenger stops, shared stop/stands and standalone layover points',()=>{
+it('distinguishes continuing passenger calls from terminal and layover points',()=>{
  expect(byName('South End Green (Stop A)').type).toBe('Bus stop');
- expect(byName('South End Green (Stop X)').type).toBe('Bus stop and stand');
+ expect(byName('South End Green (Stop X)').type).toBe('Bus stand');
  expect(byName('Archway Macdonald Road Stand')).toMatchObject({type:'Bus stand',services:expect.arrayContaining(['bus:234'])});
  expect(byName('WATERLOO, BAYLIS ROAD STAND').coordinates).not.toEqual(byName('Baylis Road / Lambeth North Station (Stop P)').coordinates);
 });

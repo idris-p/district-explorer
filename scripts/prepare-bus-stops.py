@@ -24,6 +24,8 @@ def archive(path, filename):
 
 points = {}
 by_index = {}
+source_stands = set()
+continuing_stops = set()
 with archive(CACHE / "Stop_Point.zip", "Stop_Point") as z:
     root = ET.fromstring(z.read(z.namelist()[0]))
     assert root.findtext("Base_Version") == version
@@ -53,8 +55,9 @@ with archive(CACHE / "Stop_Point.zip", "Stop_Point") as z:
         key = "bus-stop:" + code
         by_index[row.attrib["aStop_Point_Idx"]] = key
         if key not in points:
-            points[key] = dict(id=key, name=label, coordinates=position, services=set(),
-                               type="Bus stop and stand" if kind == "STBS" else "Bus stand" if stand else "Bus stop")
+            if stand:
+                source_stands.add(key)
+            points[key] = dict(id=key, name=label, coordinates=position, services=set())
 
 for route in source["routes"]:
     for contract in sorted({run["contract"] for run in route["runs"]}):
@@ -64,16 +67,26 @@ for route in source["routes"]:
                 assert root.findtext("Base_Version") == version
                 return root.findall(entity)
             patterns = {p.attrib["aPattern_Idx"]: p.findtext("Type") for p in records("Pattern")}
-            for call in records("Stop_In_Pattern"):
+            calls = records("Stop_In_Pattern")
+            last_sequence = {}
+            for call in calls:
+                pattern_id = call.attrib["aPattern_Idx"]
+                sequence = int(call.findtext("Sequence_No"))
+                last_sequence[pattern_id] = max(sequence, last_sequence.get(pattern_id, sequence))
+            for call in calls:
                 point = points.get(by_index.get(call.attrib["aStop_Point_Idx"]))
-                pattern = patterns[call.attrib["aPattern_Idx"]]
-                if point and (pattern == "1" or (pattern == "4" and point["type"] != "Bus stop")):
+                pattern_id = call.attrib["aPattern_Idx"]
+                pattern = patterns[pattern_id]
+                if point and (pattern == "1" or (pattern == "4" and point["id"] in source_stands)):
                     point["services"].add(route["id"])
+                    if pattern == "1" and int(call.findtext("Sequence_No")) < last_sequence[pattern_id]:
+                        continuing_stops.add(point["id"])
 
 result = []
 for point in points.values():
-    if point["services"] or point["type"] != "Bus stop":
+    if point["services"] or point["id"] in source_stands:
         point["services"] = sorted(point["services"])
+        point["type"] = "Bus stop" if point["id"] in continuing_stops else "Bus stand"
         result.append(point)
 result.sort(key=lambda p: (p["name"].casefold(), p["id"]))
 (DATA / "bus-stops.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf8")

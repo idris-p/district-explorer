@@ -31,12 +31,12 @@ const home:Menu={label:'Map objects',icon:'',children:[
  ]}
 ]};
 function Icon({icon}:{icon:string}){
- if(icon==='bee')return <img alt="" src="/roundels/bee_network.png"/>;
- if(icon==='cable')return <img alt="" src="/roundels/cable_car.svg"/>;
+ if(icon==='bee')return <img alt="" src="/icons/transport/bee_network.png"/>;
+ if(icon==='cable')return <img alt="" src="/icons/transport/cable_car.svg"/>;
  if(['counties','boroughs','postcodes','underground-lines','overground-lines'].includes(icon))return <img alt="" src={'/menu/'+icon+'.svg'}/>;
- if(['transport','tfl','rail','rail_operators','tube','overground','elizabeth','dlr','tram','bus','bus_route'].includes(icon))return <img alt="" src={'/roundels/'+icon+'.svg'}/>;
+ if(['transport','tfl','rail','rail_operators','tube','overground','elizabeth','dlr','tram','bus','bus_route'].includes(icon))return <img alt="" src={'/icons/transport/'+icon+'.svg'}/>;
  if(icon==='lines')return <svg viewBox="0 0 58 48" aria-hidden="true" stroke="currentColor" strokeWidth="3" fill="white"><path d="M7 34h15L36 14h15" fill="none"/>{[[7,34],[29,24],[51,14]].map(([x,y])=><circle key={x} cx={x} cy={y} r="4"/>)}</svg>;
- return icon==='stop'?<img alt="" src="/roundels/bus_stop.svg"/>:null;
+ return icon==='stop'?<img alt="" src="/icons/transport/bus_stop.svg"/>:null;
 }
 type Group={title:string;objects:SearchObject[];dataset:{data?:unknown;error:string;retry:()=>void}};
 type Props=Pick<React.ComponentProps<typeof ObjectGroup>,'selected'|'forced'|'onToggle'|'onSelectGroup'|'onFocus'>&{groups:Group[];onClear:()=>void};

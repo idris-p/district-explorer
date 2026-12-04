@@ -68,3 +68,18 @@
 button,.search-field input,.map .maplibregl-ctrl-group,.map .maplibregl-ctrl-group button{border-radius:0}
 
 .boroughs > * + *,.region-rows > * + *,.selection + .boroughs:not(:empty),.postcode-region > h3 + .region-rows:not(:empty),.object-group + .postcode-region{border-top:1px solid #e0e6de}
+
+.search{width:min(340px,calc(100% - 152px))}
+.search-filter-button{display:grid;place-items:center;position:absolute;left:calc(100% + 8px);top:0;height:100%;background:white;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
+.search-filter-button:hover,.search-filter-button[aria-expanded=true]{background:#f7f9f7}
+.search-type-filters{position:absolute;top:calc(100% + 8px);left:0;width:min(260px,calc(100vw - 50px));max-height:min(360px,35dvh);overflow:auto;margin:0;padding:10px;background:white;border:1px solid #ccd8ce}
+.search-type-filters legend{float:left;width:100%;font-size:13px;font-weight:600;margin-bottom:6px}
+.search-type-filters label{clear:both;display:flex;align-items:center;gap:10px;padding:5px;font-size:13px;cursor:pointer}
+.search-type-filters input[type=checkbox]{width:17px;min-width:17px;margin:0;padding:0}
+aside .panel[hidden]{display:none}
+.road-details header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.road-details h2{font-size:20px}
+.road-details header button{font-size:24px;min-width:44px;min-height:44px}
+.road-details dl{margin:0;overflow:auto}
+.road-details dt{font-size:13px;color:#537360}
+.road-details dd{margin:4px 0 16px}

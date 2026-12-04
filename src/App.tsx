@@ -1,3 +1,4 @@
+import {areaNames,type RoadHit} from './roads';
 import {validateBusStops,type BusStop} from './busStops';
 import {stationModes,stationSelection,validateStations,type Stations,type StationType} from './stations';
 ﻿import {useEffect,useState} from 'react';
@@ -32,6 +33,10 @@ export default function App(){
  const busObjects:SearchObject[]=(buses.data??[]).map(({id,name})=>({id,name,type:'Bus route',colour:busColour}));
  const modeObjects:SearchObject[]=(modes.data?.features??[]).map(({properties:{id,name,colour}})=>({id,name,colour,type:'TfL mode'}));
  const [selected,setSelected]=useState<string[]>([]),[open,setOpen]=useState(false),[focus,setFocus]=useState<{id:string|null;serial:number}>({id:null,serial:0});
+ const [road,setRoad]=useState<RoadHit|null>(null);
+ const [detailsOpen,setDetailsOpen]=useState(true);
+ const chooseRoad=(hit:RoadHit)=>{setRoad(hit);setDetailsOpen(true);};
+ const paneOpen=road?detailsOpen:open;
  const boroughObjects:SearchObject[]=(boroughs.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.name,type:'Borough' as const,colour:boroughColour})).sort((a,b)=>a.name.localeCompare(b.name));
  const tubeObjects:SearchObject[]=Array.from(new Map((tube.data?.features??[]).map(f=>[f.properties.id,{id:f.properties.id,name:f.properties.name,type:'Underground line' as const,colour:f.properties.colour}])).values()).sort((a,b)=>a.name.localeCompare(b.name));
  const postcodeObjects:SearchObject[]=(postcodes.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.code,area:f.properties.area,type:'Postcode district' as const,colour:postcodeColour})).sort((a,b)=>postcodeOrder.compare(a.name,b.name));
@@ -47,8 +52,10 @@ export default function App(){
  const hasData=groups.some(group=>group.dataset.data);
  const firstError=groups.find(group=>group.dataset.error)?.dataset.error??'';
  const objects=groups.flatMap(group=>group.subgroups.length?group.subgroups.flatMap(([,members])=>members):group.objects);
- return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={open?'open':''}><button className="mobile-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>Map objects {open?'−':'+'}</button><div className="panel">
- <PanelMenu groups={groups} selected={visible} forced={forced} onToggle={onToggle} onClear={()=>setSelected([])} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom}/><footer><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch onFocus={zoom} objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><MapView stops={stops.data} stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
+ return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={paneOpen?'open':''}><button className="mobile-toggle" aria-expanded={paneOpen} onClick={()=>road?setDetailsOpen(!detailsOpen):setOpen(!open)}>{road?'Road details':'Map objects'} {paneOpen?'−':'+'}</button>{road&&<section className="panel road-details"><header><h2>{road.road.properties.name}</h2><button aria-label="Close road details" onClick={()=>setRoad(null)}>&times;</button></header><dl>
+ {([['Borough',boroughs.data],['County',counties.data],['Postcode district',postcodes.data]] as const).map(([label,data])=><div key={label}><dt>{label}</dt><dd>{areaNames(road.location,data)}</dd></div>)}
+ </dl></section>}<div className="panel" hidden={!!road}>
+ <PanelMenu groups={groups} selected={visible} forced={forced} onToggle={onToggle} onClear={()=>setSelected([])} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom}/><footer><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch onFocus={zoom} objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><MapView road={road} onRoad={chooseRoad} stops={stops.data} stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
 }
 
 

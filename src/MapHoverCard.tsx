@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
-import type {Map as LondonMap, MapMouseEvent} from 'maplibre-gl';
+import type {Map as LondonMap, MapMouseEvent, MapTouchEvent, GeoJSONSource} from 'maplibre-gl';
 import type {SearchObject} from './ObjectSearch';
+
+import {emptyRoads,loadRoads,nearestRoad,tileKey,type Road,type RoadHit} from './roads';
 
 const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
  'bus-lines','bus-endpoints','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
@@ -24,38 +26,90 @@ export function hoverObjects(features:{layer:{id:string};properties:Record<strin
  return hits.size?Array.from(catalogue.values()).filter(object=>hits.has(object.id)||(object.interchange&&interchanges.has(object.interchange))):[];
 }
 
-export default function MapHoverCard({map,objects,selected}:{map:LondonMap;objects:SearchObject[];selected:string[]}){
- const [hover,setHover]=useState<{x:number;y:number;rows:SearchObject[]}|null>(null);
+export default function MapHoverCard({map,objects,selected,onRoad}:{onRoad:(hit:RoadHit)=>void;map:LondonMap;objects:SearchObject[];selected:string[]}){
+ const [hover,setHover]=useState<{x:number;y:number;rows:{id:string;name:string;colour:string;type:string}[]}|null>(null);
+ const lastTap=useRef(-Infinity);
  const pointer=useRef<{x:number;y:number}|null>(null);
  useEffect(()=>{
   const selection=new Set(selected);
   const catalogue=new Map(objects.filter(o=>selection.has(o.id)).map(o=>[o.id,o]));
   const canvas=map.getCanvas();
   let frame=0;
-  const refresh=()=>{
-   frame=0;
-   const point=pointer.current;
-   if(!point||map.isMoving()||!catalogue.size){setHover(null);return;}
+  let hoverVersion=0,clickVersion=0;
+  let highlighted:number|undefined;
+  const highlight=(road?:Road)=>{
+   if(highlighted===road?.properties.id)return;
+   highlighted=road?.properties.id;
+   map.getSource<GeoJSONSource>('road-hover')?.setData(road??emptyRoads);
+  };
+  const pick=async(point:{x:number;y:number},click:boolean)=>{
+   const version=click?++clickVersion:++hoverVersion;
    const layers=hoverLayers.filter(id=>map.getLayer(id));
    const rows=layers.length?hoverObjects(map.queryRenderedFeatures([point.x,point.y],{layers}),catalogue):[];
-   setHover(rows.length?{...point,rows}:null);
+   const top=rows[0];
+   if(map.getZoom()>=16&&(!top||['County','Borough','Postcode district'].includes(top.type))){
+    const {lng,lat}=map.unproject([point.x,point.y]);
+    let roads:Road[]=[];
+    try{roads=await loadRoads(tileKey(lng,lat));}catch{/* Retain area hover when a tile request fails. */}
+    if(version!==(click?clickVersion:hoverVersion))return;
+    const hit=nearestRoad(map,roads,point);
+    if(hit){
+     if(click)onRoad(hit);
+     else{
+      highlight(hit.road);
+      setHover({...point,rows:[{id:String(hit.road.properties.id),name:hit.road.properties.name,colour:'#2779ce',type:'Road'}]});
+     }
+     return;
+    }
+   }
+   if(!click){highlight();setHover(rows.length?{...point,rows}:null);}
   };
+  const refresh=()=>{frame=0;if(pointer.current&&!map.isMoving())void pick(pointer.current,false);};
   const schedule=()=>{if(pointer.current&&!frame)frame=requestAnimationFrame(refresh);};
   const move=(event:MapMouseEvent)=>{pointer.current=event.point;schedule();};
-  const hide=()=>{pointer.current=null;setHover(null);};
+  let touchStart:{x:number;y:number}|null=null;
+
+  const click=(event:MapMouseEvent)=>{
+   if(performance.now()-lastTap.current>500)void pick(event.point,true);
+  };
+  const touch=(event:MapTouchEvent)=>{touchStart=event.points.length===1?event.point:null;};
+  const cancelTouch=()=>{touchStart=null;};
+  const touchMove=(event:MapTouchEvent)=>{
+   if(touchStart&&(event.points.length!==1||Math.hypot(event.point.x-touchStart.x,event.point.y-touchStart.y)>3))cancelTouch();
+  };
+  const tap=(event:MapTouchEvent)=>{
+   if(touchStart&&event.originalEvent.touches.length===0&&Math.hypot(event.point.x-touchStart.x,event.point.y-touchStart.y)<=3){
+    lastTap.current=performance.now();
+    void pick(event.point,true);
+   }
+   cancelTouch();
+  };
+  map.on('touchstart',touch);
+  map.on('touchmove',touchMove);
+  map.on('touchend',tap);
+  map.on('touchcancel',cancelTouch);
+  const hide=()=>{hoverVersion++;pointer.current=null;highlight();setHover(null);};
+  const moving=()=>{clickVersion++;hide();};
+  map.on('click',click);
   map.on('mousemove',move);
   map.on('idle',schedule);
-  map.on('movestart',hide);
+  map.on('movestart',moving);
   canvas.addEventListener('mouseleave',hide);
   refresh();
   return ()=>{
+   hoverVersion++;clickVersion++;highlight();
+   map.off('touchstart',touch);
+   map.off('touchmove',touchMove);
+   map.off('touchend',tap);
+   map.off('touchcancel',cancelTouch);
+   map.off('click',click);
    cancelAnimationFrame(frame);
    map.off('mousemove',move);
    map.off('idle',schedule);
-   map.off('movestart',hide);
+   map.off('movestart',moving);
    canvas.removeEventListener('mouseleave',hide);
   };
- },[map,objects,selected]);
+ },[map,objects,selected,onRoad]);
  if(!hover)return null;
  return <div className="map-hover-card" style={{
   transform:`translate(min(${hover.x+15}px, calc(100cqw - 100% - 4px)), max(4px, calc(${hover.y-15}px - 100%)))`

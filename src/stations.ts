@@ -60,7 +60,7 @@ export async function registerStationIcons(map:RailMap, isActive:()=>boolean){
   artwork.width=48;artwork.height=48;
   const ctx=artwork.getContext('2d')!;
   const image=new Image();
-  image.src='/roundels/'+mode+'.svg';
+  image.src='/icons/transport/'+mode+'.svg';
   await image.decode();
   const height=mode==='rail'?44*image.naturalHeight/image.naturalWidth:36;
   ctx.drawImage(image,2,(48-height)/2,44,height);

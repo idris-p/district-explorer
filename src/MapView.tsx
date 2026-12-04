@@ -1,3 +1,4 @@
+import {emptyRoads,type RoadHit} from './roads';
 import {busStopIcon,busStopMarkers,type BusStop} from './busStops';
 import {registerStationIcons,stationMarkers,type Stations} from './stations';
 ﻿import {useEffect,useRef,useState} from 'react';
@@ -16,11 +17,11 @@ import type {RailOperator} from './nationalRail';
 import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
- 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'bus-lines', 'bus-endpoints',
+ 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'postcode-area-border', 'borough-outline', 'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
- 'postcode-outline', 'postcode-area-border', 'borough-outline', 'bus-stop-points', 'station-points',
+ 'bus-stop-points', 'station-points',
 ];
-export default function MapView({stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({road,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{road:RoadHit|null;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
@@ -48,6 +49,16 @@ export default function MapView({stops,stations,rail,counties,objects,data,under
   const higherLayers=overlayOrder.slice(overlayOrder.indexOf(layer.id)+1);
   m.addLayer(layer,higherLayers.find(id=>m.getLayer(id)) ?? before);
  };
+ for(const id of ['road-hover','road-selected']){
+  if(m.getSource(id))continue;
+  m.addSource(id,{type:'geojson',data:emptyRoads,tolerance:0,attribution:'Roads &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
+  addOverlay({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{
+   'line-color':'#2779ce',
+   'line-width':['interpolate',['exponential',1.25],['zoom'],0,(id==='road-hover'?4:5)/1.25**16,22,(id==='road-hover'?4:5)*1.25**6],
+   'line-layer-opacity':id==='road-hover'?.3:.8,
+
+  }});
+ }
  if(selected.some(id=>id.startsWith('bus:'))&&!m.getSource('bus-routes')){
   m.addSource('bus-routes',{type:'geojson',data:'/data/bus-routes.geojson',tolerance:0,attribution:'Bus routes: Transport for London &middot; <a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>'});
   m.addSource('bus-endpoints',{type:'geojson',data:'/data/bus-endpoints.geojson'});
@@ -111,7 +122,10 @@ export default function MapView({stops,stations,rail,counties,objects,data,under
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
  },[stops,stations,counties,data,underground,overground,modes,postcodes,selected,ready]);
  useEffect(()=>{if(ready&&map.current&&focus.serial)fit(map.current,focus.id);},[focus,ready]);
- return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{ready&&map.current&&<MapHoverCard map={map.current} objects={objects} selected={selected}/>} {status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
+ useEffect(()=>{const m=map.current;if(!m||!ready)return;
+  m.setFilter('road-hover',road?['!=',['get','id'],road.road.properties.id]:null);
+  m.getSource<maplibregl.GeoJSONSource>('road-selected')?.setData(road?.road??emptyRoads);},[road,ready]);
+ return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{ready&&map.current&&<MapHoverCard onRoad={onRoad} map={map.current} objects={objects} selected={selected}/>} {status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
 }
 
 

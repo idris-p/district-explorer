@@ -1,7 +1,7 @@
 import type {BusStopType} from './busStops';
 import type {StationType} from './stations';
 ﻿import type {CSSProperties} from 'react';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {matches} from './geography';
 import {LocationIcon} from './ObjectGroup';
 
@@ -28,18 +28,32 @@ export default function ObjectSearch({objects,selectedIds,forced,onToggle,onFocu
  const root=useRef<HTMLDivElement>(null);
  const input=useRef<HTMLInputElement>(null);
  const [limit,setLimit]=useState(100);
- const results=!expanded||!query.trim()?[]:objects.filter(object=>matches(object.name,query));
- const visible=expanded&&query.trim().length>0;
+ const [filterOpen,setFilterOpen]=useState(false);
+ const [excluded,setExcluded]=useState<Set<SearchObject['type']>>(()=>new Set());
+ const filterButton=useRef<HTMLButtonElement>(null);
+ const types=useMemo(()=>[...new Set(objects.map(o=>o.type))].sort(),[objects]);
+ const closeMenus=()=>{setExpanded(false);setFilterOpen(false);};
+ const results=!expanded||!query.trim()?[]:objects.filter(object=>!excluded.has(object.type)&&matches(object.name,query));
+ const visible=!filterOpen&&expanded&&query.trim().length>0;
  useEffect(()=>{
-  const close=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setExpanded(false);};
+  const close=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))closeMenus();};
   document.addEventListener('pointerdown',close);
   return()=>document.removeEventListener('pointerdown',close);
  },[]);
- return <div className="search" ref={root} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setExpanded(false);}} onKeyDown={event=>{
-  if(event.key==='Escape'){event.preventDefault();input.current?.focus();setExpanded(false);}
+ return <div className="search" ref={root} onBlur={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget as Node))closeMenus();}} onKeyDown={event=>{
+  if(event.key==='Escape'){event.preventDefault();if(filterOpen){setFilterOpen(false);filterButton.current?.focus();}else{input.current?.focus();setExpanded(false);}}
   if(event.key==='ArrowDown'&&event.target===input.current&&query.trim()){event.preventDefault();if(!visible){setExpanded(true);return;}root.current?.querySelector<HTMLElement>('.search-result :is(input,button):enabled')?.focus();}
  }}>
-  <div className="search-field"><input ref={input} type="text" aria-label="Search map objects" aria-controls={visible?'object-search-results':undefined} autoComplete="off" placeholder="Search..." value={query} onClick={()=>setExpanded(true)} onFocus={()=>setExpanded(true)} onChange={event=>{setQuery(event.target.value);setLimit(100);setExpanded(true);}}/>{query&&<button aria-label="Clear search" onClick={()=>{setQuery('');input.current?.focus();}}>×</button>}</div>
+  <div className="search-field"><input ref={input} type="text" aria-label="Search map objects" aria-controls={visible?'object-search-results':undefined} autoComplete="off" placeholder="Search..." value={query} onClick={()=>setExpanded(true)} onFocus={()=>{setFilterOpen(false);setExpanded(true);}} onChange={event=>{setQuery(event.target.value);setLimit(100);setExpanded(true);}}/>{query&&<button aria-label="Clear search" onClick={()=>{setQuery('');input.current?.focus();}}>×</button>}</div>
+  <button type="button" ref={filterButton} className="search-filter-button" aria-label={excluded.size ? "Filter search results (filters active)" : "Filter search results"} title="Filter search results" aria-expanded={filterOpen} aria-controls={filterOpen?'object-type-filters':undefined} onClick={()=>{setFilterOpen(!filterOpen);setExpanded(true);}}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={excluded.size?"currentColor":"none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg></button>
+  {filterOpen&&<fieldset id="object-type-filters" className="search-type-filters">
+   <legend>Object types</legend>
+   {types.map(type=><label key={type}><input type="checkbox" checked={!excluded.has(type)} onChange={event=>{
+    const include=event.target.checked;
+    setExcluded(previous=>{const next=new Set(previous);if(include)next.delete(type);else next.add(type);return next;});
+    setLimit(100);
+   }}/>{type}</label>)}
+  </fieldset>}
   {visible&&<div id="object-search-results" className="search-results" role="region" aria-label="Matching map objects">
    {error?<p role="status">Search unavailable: {error}</p>:loading?<p role="status">Loading objects…</p>:results.length===0?<p role="status">No objects match “{query.trim()}”.</p>:<>
     <p className="search-result-count" role="status">{results.length} {results.length===1?'result':'results'}</p>

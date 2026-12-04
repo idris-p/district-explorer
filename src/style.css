@@ -89,3 +89,10 @@ aside .panel[hidden]{display:none}
 @font-face{font-family:"Lewisham Frutiger";src:url("/fonts/boroughs/frutigerb.ttf") format("truetype");font-weight:bold;font-display:swap}
 @font-face{font-family:"Bexley Kindersley";src:url("/fonts/boroughs/kindersleyga.TTF") format("truetype");font-display:swap}
 @font-face{font-family:"Bexley Optima";src:url("/fonts/boroughs/optima.TTF") format("truetype");font-display:swap}
+@font-face{font-family:"Sign Arial";src:url("/fonts/boroughs/arialb.TTF") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Sign Arial Narrow";src:url("/fonts/boroughs/arialnb.TTF") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Sign Albertus";src:url("/fonts/boroughs/albertus.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Sign Gill Sans";src:url("/fonts/boroughs/gillsansm.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Oxford Street";src:url("/fonts/boroughs/OxfordStreet.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Sign Transport";src:url("/fonts/boroughs/transport.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Sign Goudy";src:url("/fonts/boroughs/goudyosb.ttf") format("truetype");font-weight:700;font-display:swap}

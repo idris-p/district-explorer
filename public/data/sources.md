@@ -104,3 +104,11 @@ Passenger stops are linked through in-service patterns. Stand memberships also i
 ## Selectable roads
 
 Road geometry and names are derived from the 30 November 2026 Geofabrik London OpenStreetMap extract and clipped to the Greater London and City of London county polygons. Rebuild the local road tiles with `python scripts/prepare-roads.py .data-temp/london-261130.osm.pbf` using pyosmium and Shapely. The derived road database is available under the Open Database Licence. [OpenStreetMap attribution and licence](https://www.openstreetmap.org/copyright)
+
+## Greenwich street nameplates
+
+Colours sampled from council artwork on page 1 of the [Greenwich street sign layout and specification](https://www.royalgreenwich.gov.uk/download/downloads/id/1260/street_sign_layout_and_specification.pdf). The border stroke and street lettering use RGB (0, 0, 0), displayed as #000000. The white plate uses paper white (1, 1, 1), displayed as #FFFFFF. The postcode outlines and the borough lettering each use RGB (0.823, 0.137, 0.164), which rounds to sRGB #D2232A. The supplied coat of arms retains its embedded colours. The digital plate uses the requested Helvetica Bold street lettering and Georgia Italic borough lettering.
+
+## Lewisham street nameplates
+
+The [Lewisham Council street naming protocols](https://lewisham.gov.uk/myservices/planning/street-naming/street-naming-and-numbering-protocols) specify a white plate, black 90 mm Frutiger street lettering and 40 mm borough and postcode lettering in CMYK 100/70/0/0. The digital sign uses the supplied Frutiger Bold at the same 90:40 ratio. Its blue, #004DFF, is a simple unprofiled screen conversion of that print specification.

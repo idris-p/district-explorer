@@ -83,3 +83,9 @@ aside .panel[hidden]{display:none}
 .road-details dl{margin:0;overflow:auto}
 .road-details dt{font-size:13px;color:#537360}
 .road-details dd{margin:4px 0 16px}
+@font-face{font-family:"Greenwich Helvetica";src:url("/fonts/boroughs/helveticab.ttf") format("truetype");font-weight:bold;font-display:swap}
+@font-face{font-family:"Greenwich Georgia";src:url("/fonts/boroughs/georgiai.ttf") format("truetype");font-style:italic;font-display:swap}
+.street-sign,.greenwich-sign{display:block;width:100%;height:auto;flex:none;margin:0 auto 12px}
+@font-face{font-family:"Lewisham Frutiger";src:url("/fonts/boroughs/frutigerb.ttf") format("truetype");font-weight:bold;font-display:swap}
+@font-face{font-family:"Bexley Kindersley";src:url("/fonts/boroughs/kindersleyga.TTF") format("truetype");font-display:swap}
+@font-face{font-family:"Bexley Optima";src:url("/fonts/boroughs/optima.TTF") format("truetype");font-display:swap}

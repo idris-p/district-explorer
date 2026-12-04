@@ -1,3 +1,6 @@
+import BexleyStreetSign from './BexleyStreetSign';
+import LewishamStreetSign from './LewishamStreetSign';
+import GreenwichStreetSign from './GreenwichStreetSign';
 import {areaNames,type RoadHit} from './roads';
 import {validateBusStops,type BusStop} from './busStops';
 import {stationModes,stationSelection,validateStations,type Stations,type StationType} from './stations';
@@ -52,8 +55,14 @@ export default function App(){
  const hasData=groups.some(group=>group.dataset.data);
  const firstError=groups.find(group=>group.dataset.error)?.dataset.error??'';
  const objects=groups.flatMap(group=>group.subgroups.length?group.subgroups.flatMap(([,members])=>members):group.objects);
- return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={paneOpen?'open':''}><button className="mobile-toggle" aria-expanded={paneOpen} onClick={()=>road?setDetailsOpen(!detailsOpen):setOpen(!open)}>{road?'Road details':'Map objects'} {paneOpen?'−':'+'}</button>{road&&<section className="panel road-details"><header><h2>{road.road.properties.name}</h2><button aria-label="Close road details" onClick={()=>setRoad(null)}>&times;</button></header><dl>
- {([['Borough',boroughs.data],['County',counties.data],['Postcode district',postcodes.data]] as const).map(([label,data])=><div key={label}><dt>{label}</dt><dd>{areaNames(road.location,data)}</dd></div>)}
+ const details=road?[
+  ['Borough',areaNames(road.location,boroughs.data)],
+  ['County',areaNames(road.location,counties.data)],
+  ['Postcode district',areaNames(road.location,postcodes.data)],
+ ]:[];
+ const signBoroughs=details[0]?.[1].split(', ')??[];
+ return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={paneOpen?'open':''}><button className="mobile-toggle" aria-expanded={paneOpen} onClick={()=>road?setDetailsOpen(!detailsOpen):setOpen(!open)}>{road?'Road details':'Map objects'} {paneOpen?'−':'+'}</button>{road&&<section className="panel road-details"><header><h2>{road.road.properties.name}</h2><button aria-label="Close road details" onClick={()=>setRoad(null)}>&times;</button></header>{signBoroughs.includes('Greenwich')&&<GreenwichStreetSign name={road.road.properties.name} postcode={details[2][1]}/>} {signBoroughs.includes('Lewisham')&&<LewishamStreetSign name={road.road.properties.name} postcode={details[2][1]}/>} {signBoroughs.includes('Bexley')&&<BexleyStreetSign name={road.road.properties.name}/>}<dl>
+ {details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
  </dl></section>}<div className="panel" hidden={!!road}>
  <PanelMenu groups={groups} selected={visible} forced={forced} onToggle={onToggle} onClear={()=>setSelected([])} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom}/><footer><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch onFocus={zoom} objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><MapView road={road} onRoad={chooseRoad} stops={stops.data} stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
 }

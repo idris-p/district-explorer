@@ -4,6 +4,7 @@ import {streetSignLayout} from './streetSignLayout';
 const fontFamily='"Bexley Kindersley", serif';
 const fontSize=36;
 const maxTextWidth=348;
+const minimumSingleLineScale=0.75;
 const horizontalPadding=24;
 const verticalPadding=28;
 const lineGap=20;
@@ -18,7 +19,8 @@ export default function BromleyStreetSign({name}:{name:string}){
  const {lines,size,width,height,baselines}=useMemo(()=>{
   const ctx=document.createElement('canvas').getContext('2d')!;
   ctx.font=fontSize+'px '+fontFamily;
-  const layout=streetSignLayout(name.toUpperCase(),maxTextWidth,fontSize,text=>ctx.measureText(text).width,maxTextWidth);
+  const wrapAt=maxTextWidth/minimumSingleLineScale;
+  const layout=streetSignLayout(name.toUpperCase(),maxTextWidth,fontSize,text=>ctx.measureText(text).width,wrapAt);
   ctx.font=layout.size+'px '+fontFamily;
   let y=verticalPadding;
   const baselines=layout.lines.map(line=>{

@@ -26,7 +26,7 @@ export function hoverObjects(features:{layer:{id:string};properties:Record<strin
  return hits.size?Array.from(catalogue.values()).filter(object=>hits.has(object.id)||(object.interchange&&interchanges.has(object.interchange))):[];
 }
 
-export default function MapHoverCard({map,objects,selected,onRoad}:{onRoad:(hit:RoadHit)=>void;map:LondonMap;objects:SearchObject[];selected:string[]}){
+export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;map:LondonMap;objects:SearchObject[];selected:string[]}){
  const [hover,setHover]=useState<{x:number;y:number;rows:{id:string;name:string;colour:string;type:string}[]}|null>(null);
  const lastTap=useRef(-Infinity);
  const pointer=useRef<{x:number;y:number}|null>(null);
@@ -46,6 +46,8 @@ export default function MapHoverCard({map,objects,selected,onRoad}:{onRoad:(hit:
    const version=click?++clickVersion:++hoverVersion;
    const layers=hoverLayers.filter(id=>map.getLayer(id));
    const rows=layers.length?hoverObjects(map.queryRenderedFeatures([point.x,point.y],{layers}),catalogue):[];
+   const stop=click&&rows.find(row=>row.type==='Bus stop'||row.type==='Bus stand');
+   if(stop){onStop(stop.id);return;}
    const top=rows[0];
    if(map.getZoom()>=16&&(!top||['County','Borough','Postcode district'].includes(top.type))){
     const {lng,lat}=map.unproject([point.x,point.y]);
@@ -109,7 +111,7 @@ export default function MapHoverCard({map,objects,selected,onRoad}:{onRoad:(hit:
    map.off('movestart',moving);
    canvas.removeEventListener('mouseleave',hide);
   };
- },[map,objects,selected,onRoad]);
+ },[map,objects,selected,onStop,onRoad]);
  if(!hover)return null;
  return <div className="map-hover-card" style={{
   transform:`translate(min(${hover.x+15}px, calc(100cqw - 100% - 4px)), max(4px, calc(${hover.y-15}px - 100%)))`

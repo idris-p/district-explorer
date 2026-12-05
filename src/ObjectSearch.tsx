@@ -13,6 +13,7 @@ export interface SearchObject {
  type:BusStopType|StationType|'National Rail operator'|'County'|'Borough'|'Underground line'|'Postcode district'|'TfL mode'|'Overground line'|'Bus route';
  colour:string;
 }
+function isBusPoint(object:SearchObject){return object.type==='Bus stop'||object.type==='Bus stand';}
 interface Props {
  objects:SearchObject[];
  selectedIds:string[];
@@ -59,7 +60,7 @@ export default function ObjectSearch({objects,selectedIds,forced,onToggle,onFocu
     <p className="search-result-count" role="status">{results.length} {results.length===1?'result':'results'}</p>
     {results.slice(0,limit).map(object=><div key={object.id} style={{"--object-colour":object.colour} as CSSProperties} className={'search-result'+(selectedIds.includes(object.id)?' is-selected':'')}>
      <input disabled={forced.has(object.id)} title={forced.get(object.id)} aria-label={`Show ${object.name}`} type="checkbox" style={{accentColor:object.colour}} checked={selectedIds.includes(object.id)} onChange={()=>onToggle(object.id)}/>
-     <button type="button" className="search-result-text" disabled={forced.has(object.id)} title={forced.get(object.id)} aria-pressed={selectedIds.includes(object.id)} onClick={()=>onToggle(object.id)}><span>{object.name}</span><small>{object.type}{forced.has(object.id)&&' \u2014 '+forced.get(object.id)}</small></button>
+     <button type="button" className="search-result-text" disabled={!isBusPoint(object)&&forced.has(object.id)} title={forced.get(object.id)} aria-pressed={isBusPoint(object)?undefined:selectedIds.includes(object.id)} onClick={()=>{if(isBusPoint(object)){if(!selectedIds.includes(object.id))onToggle(object.id);onFocus(object.id);setExpanded(false);}else onToggle(object.id);}}><span>{object.name}</span><small>{object.type}{forced.has(object.id)&&' \u2014 '+forced.get(object.id)}</small></button>
      <span aria-hidden="true" className="search-result-swatch" style={{background:object.colour}}/>
      <button type="button" className="focus" aria-label={`Zoom to ${object.name}`} title={`Zoom to ${object.name}`} onClick={()=>{
       onFocus(object.id);

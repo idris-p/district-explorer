@@ -21,7 +21,7 @@ const overlayOrder = [
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'bus-stop-points', 'station-points',
 ];
-export default function MapView({road,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{road:RoadHit|null;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({road,onStop,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{road:RoadHit|null;onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
@@ -125,7 +125,7 @@ export default function MapView({road,onRoad,stops,stations,rail,counties,object
  useEffect(()=>{const m=map.current;if(!m||!ready)return;
   m.setFilter('road-hover',road?['!=',['get','id'],road.road.properties.id]:null);
   m.getSource<maplibregl.GeoJSONSource>('road-selected')?.setData(road?.road??emptyRoads);},[road,ready]);
- return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{ready&&map.current&&<MapHoverCard onRoad={onRoad} map={map.current} objects={objects} selected={selected}/>} {status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
+ return <section className="map" aria-label="Interactive London map"><div ref={host} className="canvas"/>{ready&&map.current&&<MapHoverCard onStop={onStop} onRoad={onRoad} map={map.current} objects={objects} selected={selected}/>} {status&&<div className="map-status" role="status">{status}{!status.startsWith('Loading')&&<button onClick={()=>setAttempt(x=>x+1)}>Retry map</button>}</div>}</section>;
 }
 
 

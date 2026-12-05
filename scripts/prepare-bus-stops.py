@@ -59,7 +59,16 @@ with archive(CACHE / "Stop_Point.zip", "Stop_Point") as z:
                 source_stands.add(key)
             points[key] = dict(id=key, name=label, coordinates=position, services=set())
 
+            points[key]["stopName"] = name.strip()
+            if letter:
+                points[key]["pointLetter"] = letter.strip()
+            if towards:
+                points[key]["towards"] = towards.strip()
+
+# TfL Bus Service Guide and published Night Tube weekend services.
+weekend = set("34 114 132 145 154 183 296 307 319 E1 H32 H37 W3 W7".split())
 for route in source["routes"]:
+    number = route["id"].split(":")[1].upper()
     for contract in sorted({run["contract"] for run in route["runs"]}):
         with archive(CACHE / "bus-patterns" / f"{contract}.zip", f"Pattern_data_{contract}") as z:
             def records(entity):
@@ -80,6 +89,10 @@ for route in source["routes"]:
                 if point and (pattern == "1" or (pattern == "4" and point["id"] in source_stands)):
                     point["services"].add(route["id"])
                     if pattern == "1" and int(call.findtext("Sequence_No")) < last_sequence[pattern_id]:
+                        if contract == "N" + number:
+                            point.setdefault("serviceHours", {})[route["id"]] = "daily"
+                        elif number in weekend:
+                            point.setdefault("serviceHours", {})[route["id"]] = "weekend"
                         continuing_stops.add(point["id"])
 
 result = []

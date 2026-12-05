@@ -2,7 +2,7 @@ import type {FeatureCollection,Point} from 'geojson';
 
 
 export type BusStopType='Bus stop'|'Bus stand';
-export type BusStop={id:string;name:string;type:BusStopType;coordinates:[number,number];services:string[]};
+export type BusStop={id:string;name:string;type:BusStopType;stopName?:string;pointLetter?:string;towards?:string;serviceHours?:Record<string,"daily"|"weekend">;coordinates:[number,number];services:string[]};
 export function validateBusStops(stops:BusStop[]){
  if(!Array.isArray(stops)||!stops.length||stops.some(p=>!p.id.startsWith('bus-stop:')||!p.name||!['Bus stop','Bus stand'].includes(p.type)||p.coordinates.length!==2||!p.coordinates.every(Number.isFinite)||!Array.isArray(p.services)))throw Error('Invalid bus stops');
  return stops;

@@ -47,7 +47,8 @@ with archive(CACHE / "Stop_Point.zip", "Stop_Point") as z:
         if not (-2 < position[0] < 2 and 50 < position[1] < 53):
             continue
         letter, towards = row.findtext("Point_Letter"), row.findtext("Towards")
-        label = name.strip()
+        name = re.sub(r"(/\s*)the\b", r"\1The", name.strip())
+        label = name
         if letter:
             label += f" (Stop {letter})"
         elif towards:
@@ -59,7 +60,7 @@ with archive(CACHE / "Stop_Point.zip", "Stop_Point") as z:
                 source_stands.add(key)
             points[key] = dict(id=key, name=label, coordinates=position, services=set())
 
-            points[key]["stopName"] = name.strip()
+            points[key]["stopName"] = name
             if letter:
                 points[key]["pointLetter"] = letter.strip()
             if towards:

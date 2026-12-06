@@ -30,7 +30,7 @@ function panelLines(text:string,size:number,context:CanvasRenderingContext2D|nul
  return lines;
 }
 
-export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Map<string,string>;stations?:Stations}){
+export default function BusStopFlag({stop,names,stations,onRoute}:{stop:BusStop;names:Map<string,string>;stations?:Stations;onRoute?:(id:string)=>void}){
  const [,setFontReady]=useState(false);
  useEffect(()=>{let mounted=true;document.fonts.load('40px Railway').then(()=>{if(mounted)setFontReady(true);});return()=>{mounted=false;};},[]);
  const context=typeof document==='undefined'?null:document.createElement('canvas').getContext('2d');
@@ -38,12 +38,16 @@ export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Ma
  const nameParts=name.split('/').map(part=>part.trim()).filter(Boolean);
  const symbols=stopStationSymbols(stop,stations);
  const nameRows=nameParts.map((part,index)=>{
-  const size=index===0?44:32;
+  const size=index===0?40:29;
   const icons=symbols.filter(symbol=>symbol.partIndex===index);
   const iconWidth=size-5;
-  const iconSpace=icons.length*(iconWidth+stationSymbolGap);
+  const hasDlr=icons.some(symbol=>symbol.icon==='dlr');
+  if(context)context.font=`italic ${size}px Railway, Arial`;
+  const dlrWidth=context?.measureText('DLR').width??size*2;
+  const iconSpace=icons.length*(iconWidth+stationSymbolGap)+(hasDlr?dlrWidth-iconWidth:0);
+  if(hasDlr)part=part.replace(/\s+dlr(?=\s+(?:stn|station)$|$)/i,'');
   const rows=panelLines(part,size,context,413-iconSpace);
-  return {size,icons,iconWidth,iconSpace,rows,step:index===0?51:38};
+  return {size,icons,iconWidth,iconSpace,rows,step:index===0?46:35};
  });
  const nameY=stop.type==='Bus stand'?390:400;
  const textHeight=nameRows.reduce((sum,part)=>sum+part.rows.length*part.step,0);
@@ -59,16 +63,22 @@ export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Ma
     if(context)context.font=`${size}px Railway, Arial`;
     const measured=context?.measureText(line).width??line.length*size*.55;
     const fitted=Math.min(measured,413-reserved);
-    const y=textTop+precedingHeight+(partIndex===0?40.5:30)+index*step;
+    const y=textTop+precedingHeight+(partIndex===0?37:27.5)+index*step;
     return <g key={partIndex+'-'+index}><text x={(width-reserved)/2} y={y} fontSize={size} textLength={fitted<measured?fitted:undefined} lengthAdjust="spacingAndGlyphs">{line}</text>
-     {last&&icons.map((symbol,i)=><image key={symbol.icon} href={`/icons/transport/${symbol.icon}.svg`} x={(width+fitted-reserved)/2+i*(iconWidth+stationSymbolGap)+stationSymbolGap} y={y-size*.76} width={iconWidth} height={size*.8} style={{filter:'brightness(0) invert(1)'}}/>)}
+     {last&&icons.map((symbol,i)=>{
+      const x=(width+fitted-reserved)/2+i*(iconWidth+stationSymbolGap)+stationSymbolGap;
+      if(symbol.icon==='dlr')return <text key="dlr" x={x} y={y} textAnchor="start" fontSize={size} fontStyle="italic" style={{fontSynthesis:'style'}}>DLR</text>;
+      return <image key={symbol.icon} href={`/icons/transport/${symbol.icon}.svg`} x={x} y={y-size*.76} width={iconWidth} height={size*.8} style={{filter:'brightness(0) invert(1)'}}/>;
+     })}
     </g>;
    });
   })}</g>
  </>;
  if(stop.type==='Bus stand')return <BusStandFlag height={nameY+nameHeight} name={nameParts.join(', ')}>{namePanel}<line x1="0" x2={width} y1={nameY} y2={nameY} stroke="black" vectorEffect="non-scaling-stroke"/></BusStandFlag>;
  const towards=stop.towards?.replace(/\bor\b/gi,'or');
- const directions=panelLines(towards??'',38,context);
+ const destinationSize=35;
+ const towardsSize=28;
+ const directions=panelLines(towards??'',destinationSize,context);
  const routes=Array.from(new Set(stop.services)).map(id=>({id,name:names.get(id)??id.slice(4)}))
  const services=routes.filter(route=>!/^6\d{2}$/.test(route.name))
   .sort((a,b)=>Number(night(a.name))-Number(night(b.name))||routeOrder.compare(a.name,b.name));
@@ -78,14 +88,14 @@ export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Ma
   tiles.splice(firstNight<0?tiles.length:firstNight,0,'school');
  }
  const directionY=nameY+nameHeight;
- const directionLineSpacing=43;
+ const directionLineSpacing=40;
  const directionHeight=directions.length?Math.max(125,55+directions.length*directionLineSpacing):0;
 
  const phrase='towards '+(directions[0]??'');
- if(context)context.font='38px Railway, Arial';
+ if(context)context.font=`${destinationSize}px Railway, Arial`;
  const phraseMetrics=context?.measureText(phrase);
- const inlineDirection=directions.length>0&&(phraseMetrics?.width??phrase.length*38*.55)<=413;
- let headingAscent=inlineDirection?28:23;
+ const inlineDirection=directions.length>0&&(phraseMetrics?.width??phrase.length*destinationSize*.55)<=413;
+ let headingAscent=inlineDirection?26:21;
  let lastDescent=8;
  if(inlineDirection&&phraseMetrics&&context){
   headingAscent=phraseMetrics.actualBoundingBoxAscent;
@@ -93,7 +103,7 @@ export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Ma
    context.measureText(directions[directions.length-1]).actualBoundingBoxDescent;
  }else if(context&&directions.length){
   lastDescent=context.measureText(directions[directions.length-1]).actualBoundingBoxDescent;
-  context.font='31px Railway, Arial';
+  context.font=`${towardsSize}px Railway, Arial`;
   headingAscent=context.measureText('towards').actualBoundingBoxAscent;
  }
  const destinationBaselineOffset=inlineDirection?0:directionLineSpacing;
@@ -108,13 +118,13 @@ export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Ma
   const fit=context&&context.measureText(line).width>413?413:undefined;
   return <text key={index} x={width/2} y={y+step*index} fontSize={size} textLength={fit} lengthAdjust="spacingAndGlyphs">{line}</text>;
  });
- return <svg className="bus-stop-flag" preserveAspectRatio="none" viewBox={`0 0 ${width} ${height}`} textAnchor="middle" role="img" aria-label={[...nameParts,...symbols.map(symbol=>symbol.label),stop.pointLetter&&'Stop '+stop.pointLetter,towards&&'towards '+towards,...tiles.map(s=>s==='school'?'School Buses stop here':[expressColour(s.name)&&'Express',s.name,stop.serviceHours?.[s.id]&&'24 hours '+stop.serviceHours[s.id]].filter(Boolean).join(' '))].filter(Boolean).join(', ')}>
+ return <svg className="bus-stop-flag" preserveAspectRatio="none" viewBox={`0 0 ${width} ${height}`} textAnchor="middle" role={onRoute?'group':'img'} aria-label={[...nameParts,...symbols.map(symbol=>symbol.label),stop.pointLetter&&'Stop '+stop.pointLetter,towards&&'towards '+towards,...tiles.map(s=>s==='school'?'School Buses stop here':[expressColour(s.name)&&'Express',s.name,stop.serviceHours?.[s.id]&&'24 hours '+stop.serviceHours[s.id]].filter(Boolean).join(' '))].filter(Boolean).join(', ')}>
   <rect width={width} height={height} fill="white"/>
   <image href="/icons/transport/bus_stop_roundel.svg" x="43.5" y="49.5" width="370" height="301"/>
   {namePanel}
   {directions.length>0&&<g><rect y={directionY} width={width} height={directionHeight} fill="#e4e3df"/>{inlineDirection
-   ?<><text x={width/2} y={headingY} fontSize="38">{phrase}</text>{lines(directions.slice(1),headingY+directionLineSpacing,38,directionLineSpacing)}</>
-   :<><text x={width/2} y={headingY} fontSize="31">towards</text>{lines(directions,headingY+destinationBaselineOffset,38,directionLineSpacing)}</>}</g>}
+   ?<><text x={width/2} y={headingY} fontSize={destinationSize}>{phrase}</text>{lines(directions.slice(1),headingY+directionLineSpacing,destinationSize,directionLineSpacing)}</>
+   :<><text x={width/2} y={headingY} fontSize={towardsSize}>towards</text>{lines(directions,headingY+destinationBaselineOffset,destinationSize,directionLineSpacing)}</>}</g>}
   {Array.from({length:rowCount*3},(_,index)=>{
    const tile=tiles[index];
    const route=tile==='school'?undefined:tile;
@@ -122,7 +132,13 @@ export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Ma
    const expressFill=route&&expressColour(route.name);
    const caption=expressFill?'Express':isNight?'Night Bus':undefined;
    const hours=route&&stop.serviceHours?.[route.id];
-   return <g key={index} transform={`translate(${index%3*cellWidth} ${tilesY+Math.floor(index/3)*rowHeight})`} fill={expressFill?'white':undefined}>
+   const activate=route&&onRoute?()=>onRoute(route.id):undefined;
+   return <g key={index} {...(activate&&route?{
+    role:'button',tabIndex:0,'aria-label':`Show route ${route.name} on the map`,
+    onClick:activate,onKeyDown:(event:React.KeyboardEvent<SVGGElement>)=>{
+     if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)activate();}
+    }
+   }:{})} transform={`translate(${index%3*cellWidth} ${tilesY+Math.floor(index/3)*rowHeight})`} fill={expressFill?'white':undefined}>
     <rect width={cellWidth} height={rowHeight} fill={expressFill??(isNight?'#b9d9ec':'white')}/>
     {tile==='school'&&<text x={cellWidth/2} fontSize="27">
      {['School','Buses stop','here'].map((line,i)=><tspan key={line} x={cellWidth/2} y={rowHeight/2+(i-1)*32} dy="0.5cap">{line}</tspan>)}
@@ -132,7 +148,7 @@ export default function BusStopFlag({stop,names,stations}:{stop:BusStop;names:Ma
     {hours&&<image x={(cellWidth-114)/2} y={caption?94:7} width="114" height="24" href={`/icons/transport/24h_${hours}.svg`}/>}
    </g>;
   })}
-  <g stroke="black">
+  <g stroke="black" pointerEvents="none">
    {horizontalDividers.map(y=><line key={y} x1="0" x2={width} y1={y} y2={y} vectorEffect="non-scaling-stroke"/>)}
    {rowCount>0&&[cellWidth,2*cellWidth].map(x=><line key={x} x1={x} x2={x} y1={tilesY} y2={height} vectorEffect="non-scaling-stroke"/>)}
    <rect width={width} height={height} fill="none" strokeWidth="2" vectorEffect="non-scaling-stroke"/>

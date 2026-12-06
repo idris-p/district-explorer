@@ -64,9 +64,9 @@ it.each([['bus:601','bus:602'],['bus:60','bus:601','bus:602','bus:n68']])('group
 
 it('puts a short destination alongside towards and wraps longer directions beneath it',()=>{
  const multiline=render({...boarding[0],towards:'Acton or Northumberland Park'});
- expect(multiline).toContain('font-size="38">towards Acton or</text>');
+ expect(multiline).toContain('font-size="35">towards Acton or</text>');
  expect(multiline).toContain('>Northumberland Park</text>');
- expect(render({...boarding[0],towards:'Acton'})).toContain('font-size="38">towards Acton</text>');
+ expect(render({...boarding[0],towards:'Acton'})).toContain('font-size="35">towards Acton</text>');
  expect(render({...boarding[0],towards:'Tottenham Court Road or Trafalgar Square'})).toContain('>towards</text>');
 });
 
@@ -90,7 +90,7 @@ it('places the white roundel before National Rail on a station name',()=>{
  expect(paddington).toMatch(/>Paddington Station<.*?transport\/tfl\.svg.*?transport\/rail\.svg/);
  expect(paddington.match(/transport\/tfl\.svg/g)).toHaveLength(1);
  expect(paddington).toContain('London Underground and Elizabeth line, National Rail');
- expect(flag('Woolwich Arsenal Station')).toContain('transport/rail.svg');
+ expect(flag('Woolwich Arsenal Station')).toMatch(/transport\/rail\.svg[\s\S]*font-style="italic"[^>]*>DLR<\/text>/);
  expect(flag('Euston Square Station')).not.toContain('transport/rail.svg');
  expect(flag('Paddington Close')).not.toMatch(/transport\/(tfl|rail)\.svg/);
 });

@@ -46,8 +46,8 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
    const version=click?++clickVersion:++hoverVersion;
    const layers=hoverLayers.filter(id=>map.getLayer(id));
    const rows=layers.length?hoverObjects(map.queryRenderedFeatures([point.x,point.y],{layers}),catalogue):[];
-   const stop=click&&rows.find(row=>row.type==='Bus stop'||row.type==='Bus stand');
-   if(stop){onStop(stop.id);return;}
+   const stop=rows.find(row=>row.type==='Bus stop'||row.type==='Bus stand');
+   if(click&&stop){onStop(stop.id);return;}
    const top=rows[0];
    if(map.getZoom()>=16&&(!top||['County','Borough','Postcode district'].includes(top.type))){
     const {lng,lat}=map.unproject([point.x,point.y]);
@@ -58,13 +58,14 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
     if(hit){
      if(click)onRoad(hit);
      else{
+      canvas.classList.add('is-clickable');
       highlight(hit.road);
       setHover({...point,rows:[{id:String(hit.road.properties.id),name:hit.road.properties.name,colour:'#2779ce',type:'Road'}]});
      }
      return;
     }
    }
-   if(!click){highlight();setHover(rows.length?{...point,rows}:null);}
+   if(!click){canvas.classList.toggle('is-clickable',!!stop);highlight();setHover(rows.length?{...point,rows}:null);}
   };
   const refresh=()=>{frame=0;if(pointer.current&&!map.isMoving())void pick(pointer.current,false);};
   const schedule=()=>{if(pointer.current&&!frame)frame=requestAnimationFrame(refresh);};
@@ -90,7 +91,7 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
   map.on('touchmove',touchMove);
   map.on('touchend',tap);
   map.on('touchcancel',cancelTouch);
-  const hide=()=>{hoverVersion++;pointer.current=null;highlight();setHover(null);};
+  const hide=()=>{hoverVersion++;pointer.current=null;canvas.classList.remove('is-clickable');highlight();setHover(null);};
   const moving=()=>{clickVersion++;hide();};
   map.on('click',click);
   map.on('mousemove',move);
@@ -99,7 +100,7 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
   canvas.addEventListener('mouseleave',hide);
   refresh();
   return ()=>{
-   hoverVersion++;clickVersion++;highlight();
+   hoverVersion++;clickVersion++;canvas.classList.remove('is-clickable');highlight();
    map.off('touchstart',touch);
    map.off('touchmove',touchMove);
    map.off('touchend',tap);

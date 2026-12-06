@@ -11,7 +11,7 @@ export function stopStationSymbols(stop:BusStop,stations?:Stations){
  const parts=(stop.stopName??stop.name).split('/').map(part=>part.trim());
  if(!stations)return [];
  return parts.flatMap((part,partIndex)=>{
-  const base=part.replace(/\s+(?:(?:bus|coach|railway|rail|underground|tube|elizabeth line)\s+)?(?:station|stn)s?\b.*$/i,'');
+  const base=part.replace(/\s+dlr(?:\s+(?:station|stn))?$/i,'').replace(/\s+(?:(?:bus|coach|railway|rail|underground|tube|elizabeth line)\s+)?(?:station|stn)s?\b.*$/i,'');
   const keys=new Set([stationKey(part),stationKey(base)]);
   if(base!==part&&base.includes(' & ')){
    for(const name of base.split(' & '))keys.add(stationKey(name));
@@ -27,6 +27,7 @@ export function stopStationSymbols(stop:BusStop,stations?:Stations){
   const symbols=[];
   if(modes.has('tube')||modes.has('elizabeth'))symbols.push({partIndex,icon:'tfl',label:[modes.has('tube')&&'London Underground',modes.has('elizabeth')&&'Elizabeth line'].filter(Boolean).join(' and ')});
   if(modes.has('rail'))symbols.push({partIndex,icon:'rail',label:'National Rail'});
+  if(modes.has('dlr'))symbols.push({partIndex,icon:'dlr',label:'DLR'});
   return symbols;
  });
 }

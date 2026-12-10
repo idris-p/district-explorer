@@ -106,3 +106,5 @@ aside .panel[hidden]{display:none}
 .bus-stop-flag{overflow:hidden;display:block;width:min(100%,240px);height:auto;flex:none;align-self:center;font-family:Railway,Arial,sans-serif}
 @font-face{font-family:"Sign Ministry";src:url("/fonts/boroughs/Ministry-Medium.ttf") format("truetype");font-display:swap}
 @font-face{font-family:"Canterbury";src:url("/fonts/boroughs/Canterbury.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Sign Helvetica";src:url("/fonts/boroughs/Helvetica.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Sign Times New Roman";src:url("/fonts/boroughs/Times New Roman Bold.ttf") format("truetype");font-weight:700;font-display:swap}

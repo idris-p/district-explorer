@@ -42,12 +42,16 @@ export default function KensingtonChelseaStreetSign({name, postcode}: {name: str
   return <svg className="street-sign" viewBox={`0 0 ${width} ${height}`} style={{width: 100 * width / 380 + '%'}}
     role="img" aria-label={[name, postcode === 'Unavailable' ? '' : postcode, heading.join(' ')].filter(Boolean).join(', ')}>
     <rect x="2" y="2" width={width - 4} height={height - 4} rx="5" fill="white" stroke="black" strokeWidth="4"/>
-    <path fill="black" d={`
-      M3 3 h11 a11 11 0 0 1 -11 11 Z
-      M${width - 3} 3 v11 a11 11 0 0 1 -11 -11 Z
-      M${width - 3} ${height - 3} h-11 a11 11 0 0 1 11 -11 Z
-      M3 ${height - 3} v-11 a11 11 0 0 1 11 11 Z
-    `}/>
+    {[
+      'translate(3 3)',
+      `translate(${width - 3} 3) rotate(90)`,
+      `translate(${width - 3} ${height - 3}) rotate(180)`,
+      `translate(3 ${height - 3}) rotate(270)`,
+    ].map(transform => <g key={transform} transform={transform} fill="black">
+      <path d="M0 0 h11 a11 11 0 0 1 -11 11 Z"/>
+      <rect x="10" y="0" width="3" height="3"/>
+      <rect x="0" y="10" width="3" height="3"/>
+    </g>)}
 
     <g fontFamily={font}>
       {heading.map((line, index) => <text key={line} fontFamily={headingFont} x={width / 2} y={29 + index * 23}

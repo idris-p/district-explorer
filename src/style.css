@@ -104,3 +104,5 @@ aside .panel[hidden]{display:none}
 @font-face{font-family:Railway;src:url("/fonts/transport/Railway.ttf") format("truetype");font-display:swap}
 .stop-details{overflow-y:auto;padding-bottom:16px}
 .bus-stop-flag{overflow:hidden;display:block;width:min(100%,240px);height:auto;flex:none;align-self:center;font-family:Railway,Arial,sans-serif}
+@font-face{font-family:"Sign Ministry";src:url("/fonts/boroughs/Ministry-Medium.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Canterbury";src:url("/fonts/boroughs/Canterbury.ttf") format("truetype");font-display:swap}

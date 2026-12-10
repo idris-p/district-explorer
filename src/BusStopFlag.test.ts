@@ -64,9 +64,9 @@ it.each([['bus:601','bus:602'],['bus:60','bus:601','bus:602','bus:n68']])('group
 
 it('puts a short destination alongside towards and wraps longer directions beneath it',()=>{
  const multiline=render({...boarding[0],towards:'Acton or Northumberland Park'});
- expect(multiline).toContain('font-size="35">towards Acton or</text>');
+ expect(multiline).toContain('font-size="38">towards Acton or</text>');
  expect(multiline).toContain('>Northumberland Park</text>');
- expect(render({...boarding[0],towards:'Acton'})).toContain('font-size="35">towards Acton</text>');
+ expect(render({...boarding[0],towards:'Acton'})).toContain('font-size="38">towards Acton</text>');
  expect(render({...boarding[0],towards:'Tottenham Court Road or Trafalgar Square'})).toContain('>towards</text>');
 });
 

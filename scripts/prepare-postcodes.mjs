@@ -82,27 +82,42 @@ for (const { feature, parts } of districts) {
 // Interior points identify the two requested gaps. A local window limits
 // the overlay work; its edges must never become district boundaries.
 const inferredDistricts = { WC1R: [-0.116, 51.52], WC1A: [-0.12329, 51.51808] };
-const windowRing = [[-0.14,51.51],[-0.10,51.51],[-0.10,51.53],[-0.14,51.53],[-0.14,51.51]];
-const windowGeometry = { type: 'Polygon', coordinates: [windowRing] };
-const windowShape = reader.read(windowGeometry);
-const nearby = features.filter(f => reader.read(f.geometry).getEnvelopeInternal().intersects(windowShape.getEnvelopeInternal()));
-const gaps = await mapshaper.applyCommands(
-  '-i window.json -erase districts.json -o gaps.json format=geojson geojson-type=FeatureCollection',
-  { 'window.json': JSON.stringify(windowGeometry), 'districts.json': JSON.stringify({type:'FeatureCollection', features:nearby}) }
-);
-const gapPolygons = JSON.parse(gaps['gaps.json']).features.flatMap(({geometry}) =>
-  geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates);
+async function enclosedGaps(windowRing) {
+  const windowGeometry = { type: 'Polygon', coordinates: [windowRing] };
+  const windowShape = reader.read(windowGeometry);
+  const nearby = features.filter(f => reader.read(f.geometry).getEnvelopeInternal().intersects(windowShape.getEnvelopeInternal()));
+  const gaps = await mapshaper.applyCommands(
+    '-i window.json -erase districts.json -o gaps.json format=geojson geojson-type=FeatureCollection',
+    { 'window.json': JSON.stringify(windowGeometry), 'districts.json': JSON.stringify({type:'FeatureCollection', features:nearby}) }
+  );
+  const polygons = JSON.parse(gaps['gaps.json']).features.flatMap(({geometry}) =>
+    geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates);
+  return polygons.filter(rings => !RelateOp.intersects(windowShape.getBoundary(), reader.read({type:"Polygon", coordinates:rings})));
+}
+const gapPolygons = await enclosedGaps([[-0.14,51.51],[-0.10,51.51],[-0.10,51.53],[-0.14,51.53],[-0.14,51.51]]);
+const inferredCodes = [];
 for (const [code, coordinates] of Object.entries(inferredDistricts)) {
   if (features.some(f => f.properties.code === code)) continue;
   const point = reader.read({type:'Point', coordinates});
   const matches = gapPolygons.filter(rings => RelateOp.contains(reader.read({type:'Polygon',coordinates:rings}), point));
   if (matches.length !== 1) throw Error(`Cannot locate gap for ${code}`);
   const geometry = {type:'Polygon', coordinates:matches[0]};
-  if (RelateOp.intersects(windowShape.getBoundary(), reader.read(geometry))) throw Error(`Unenclosed gap for ${code}`);
+  inferredCodes.push(code);
   features.push({type:'Feature', properties:{id:`postcode:${code}`,code,area:'WC',category:'postcode'}, geometry});
 }
+// The enclosed Stratford gap surrounds the Wikipedia E20 polygon.
+const stratfordGaps = await enclosedGaps([[-.04,51.52],[.03,51.52],[.03,51.57],[-.04,51.57],[-.04,51.52]]);
+const e20Point = reader.read({type:'Point', coordinates:[-.009,51.545]});
+const surrounding = stratfordGaps.filter(([, ...holes]) => holes.some(hole =>
+  RelateOp.contains(reader.read({type:'Polygon',coordinates:[hole]}), e20Point)));
+if (surrounding.length !== 1) throw Error('Cannot identify the enclosed gap around E20');
+const e15 = features.find(f => f.properties.code === 'E15');
+const merged = await mapshaper.applyCommands('-i parts.json -dissolve2 gap-fill-area=0 -o merged.json format=geojson geojson-type=FeatureCollection', {
+  'parts.json': JSON.stringify({type:'FeatureCollection',features:[e15,{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:surrounding[0]}}]})
+});
+e15.geometry = JSON.parse(merged['merged.json']).features[0].geometry;
 features.sort((a, b) => order.compare(a.properties.code, b.properties.code));
 await writeFile(`${outputDir}/postcodes.geojson`, JSON.stringify({ type: 'FeatureCollection', features }));
 await mapshaper.runCommands("-i public/data/postcodes.geojson -lines where='!!(A && B && A.area != B.area)' each='first=A.id,second=B.id' -filter-fields first,second -o public/data/postcode-borders.geojson format=geojson force");
-const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, inferredCodes: features.filter(f => f.properties.code in inferredDistricts && !nearby.includes(f)).map(f => f.properties.code), excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
+const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, e20Source: 'https://en.wikipedia.org/w/index.php?oldid=1327761907', inferredExtensions: ['E15'], inferredCodes: inferredCodes.sort(), excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
 await writeFile(`${outputDir}/postcodes-sources.json`, JSON.stringify(manifest, null, 2) + '\n');

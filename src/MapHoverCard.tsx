@@ -4,7 +4,7 @@ import type {SearchObject} from './ObjectSearch';
 
 import {emptyRoads,loadRoads,nearestRoad,tileKey,type Road,type RoadHit} from './roads';
 
-const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline','postcode-area-border',
+const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline',
  'bus-lines','bus-endpoints','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
 
 export function hoverObjects(features:{layer:{id:string};properties:Record<string,unknown>}[],catalogue:Map<string,SearchObject>){
@@ -13,14 +13,12 @@ export function hoverObjects(features:{layer:{id:string};properties:Record<strin
  const lines=new Set<string>();
  const polygons=new Set<string>();
  for(const {layer,properties} of features){
-  const ids=layer.id==='postcode-area-border'?[properties.first,properties.second]:[properties.id];
-  for(const id of ids){
-   const object=typeof id==='string'&&catalogue.get(id);
-   if(!object)continue;
-   if(layer.id==='station-points'&&object.interchange)interchanges.add(object.interchange);
-   const group=(layer.id==='bus-stop-points'||layer.id==='station-points')?stations:object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
-   group.add(object.id);
-  }
+  const id=properties.id;
+  const object=typeof id==='string'&&catalogue.get(id);
+  if(!object)continue;
+  if(layer.id==='station-points'&&object.interchange)interchanges.add(object.interchange);
+  const group=(layer.id==='bus-stop-points'||layer.id==='station-points')?stations:object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
+  group.add(object.id);
  }
  const hits=stations.size?stations:lines.size?lines:polygons;
  return hits.size?Array.from(catalogue.values()).filter(object=>hits.has(object.id)||(object.interchange&&interchanges.has(object.interchange))):[];

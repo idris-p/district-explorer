@@ -1,6 +1,10 @@
 {
   "source": "Supplied Google Maps postcode district boundaries",
   "sourceDir": "data-sources/postcodes",
+  "e20Source": "https://en.wikipedia.org/w/index.php?oldid=1327761907",
+  "inferredExtensions": [
+    "E15"
+  ],
   "inferredCodes": [
     "WC1A",
     "WC1R"
@@ -14,7 +18,7 @@
     "KT9",
     "W1F"
   ],
-  "includedDistricts": 295,
+  "includedDistricts": 296,
   "includedAreas": [
     "BR",
     "CM",

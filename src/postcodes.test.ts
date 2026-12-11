@@ -1,3 +1,6 @@
+import GeometryFactory from 'jsts/org/locationtech/jts/geom/GeometryFactory.js';
+import GeoJSONReader from 'jsts/org/locationtech/jts/io/GeoJSONReader.js';
+import OverlayOp from 'jsts/org/locationtech/jts/operation/overlay/OverlayOp.js';
 import {describe,it,expect} from 'vitest';
 import {readFileSync,readdirSync} from 'node:fs';
 import {postcodeOrder,postcodeRenderData,validatePostcodes} from './postcodes';
@@ -29,6 +32,15 @@ describe('postcode districts',()=>{
     continue;
    }
    const source=JSON.parse(readFileSync(`data-sources/postcodes/${area}/${code}.geojson`,'utf8'));
+   if(code==='E15'){
+    const reader=new GeoJSONReader(new GeometryFactory());
+    const extended=reader.read(feature.geometry), old=reader.read(source.geometry);
+    const e20=reader.read(data.features.find(f=>f.properties.code==='E20')!.geometry);
+    expect(OverlayOp.difference(old,extended).getArea()).toBeLessThan(1e-15);
+    expect(extended.getArea()-old.getArea()).toBeCloseTo(0.0002236766,9);
+    expect(OverlayOp.intersection(extended,e20).getArea()).toBe(0);
+    continue;
+   }
    const original=source.geometry.type==='Polygon'?[source.geometry.coordinates]:source.geometry.coordinates;
    const retained=feature.geometry.type==='Polygon'?[feature.geometry.coordinates]:feature.geometry.coordinates;
    const rings=new Set(original.map((part:number[][][])=>JSON.stringify(part)));

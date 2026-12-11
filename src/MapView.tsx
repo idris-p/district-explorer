@@ -17,7 +17,7 @@ import type {RailOperator} from './nationalRail';
 import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
- 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'postcode-area-border', 'borough-outline', 'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
+ 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'borough-outline', 'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'bus-stop-points', 'station-points',
 ];
@@ -79,17 +79,10 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   m.addSource('boroughs',{type:'geojson',data,tolerance:0,attribution:'Counties and boroughs: ONS / Ordnance Survey, 2024 (OGL v3)'});
   addDistrictLayers('borough','boroughs',boroughColour);
  }
- const borderFilter:maplibregl.FilterSpecification=['all',
-  ['in',['get','first'],['literal',overlayIds]],
-  ['in',['get','second'],['literal',overlayIds]]
- ];
  if(postcodes&&!m.getSource('postcodes')){
-  m.addSource('postcodes',{type:'geojson',data:postcodeRenderData(postcodes),tolerance:0,attribution:'Postcode boundaries: Google Maps'});
+  m.addSource('postcodes',{type:'geojson',data:postcodeRenderData(postcodes),tolerance:0,attribution:'Postcode boundaries: Google Maps; E20: <a href="https://en.wikipedia.org/w/index.php?oldid=1327761907">Wikipedia contributors</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)'});
   addDistrictLayers('postcode','postcodes',postcodeColour);
-  m.addSource('postcode-borders',{type:'geojson',data:'/data/postcode-borders.geojson',tolerance:0});
-  addOverlay({id:'postcode-area-border',type:'line',source:'postcode-borders',filter:borderFilter,paint:{'line-color':postcodeColour,'line-width':4}});
  }
- if(m.getLayer('postcode-area-border'))m.setFilter('postcode-area-border',borderFilter);
  for(const [source,prefix,routes] of [['underground','tube',underground],['overground','overground',overground],['tfl-modes','mode',modes],['national-rail','national-rail',selected.some(id=>id.startsWith('national-rail:'))?'/data/national-rail.geojson':undefined]] as const){
   if(!routes||m.getSource(source))continue;
   m.addSource(source,{type:'geojson',data:routes,tolerance:0,attribution:source==='national-rail'?'Rail geometry &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL)':'Route geometry ? <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL); service data ? TfL'});

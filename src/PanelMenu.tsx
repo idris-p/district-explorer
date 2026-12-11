@@ -78,3 +78,14 @@ export default function PanelMenu({groups,onClear,...selection}:Props){
  </div>:page.group&&renderGroup(page.group,page.icon==='cable')}
  </div></>;
 }
+
+const categoryIcons=new Map<string,string>();
+function collectIcons(menu:Menu){
+ if(menu.group&&!categoryIcons.has(menu.group))categoryIcons.set(menu.group,menu.icon);
+ menu.children?.forEach(collectIcons);
+}
+collectIcons(home);
+export function CategoryIcon({group,id}:{group:string;id:string}){
+ const mode=id.startsWith('tfl:')?id.slice(4):id.startsWith('station:')?id.split(':')[1]:undefined;
+ return <Icon icon={mode==='london-cable-car'?'cable':mode??categoryIcons.get(group)??''}/>;
+}

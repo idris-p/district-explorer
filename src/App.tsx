@@ -1,3 +1,6 @@
+import {QuerySession} from './querySession';
+import {Builder,Results} from './CustomQuery';
+import {catalogue,extent,type Box,type Entry,type Result} from './query';
 import BusStopFlag from './BusStopFlag';
 import {streetSignPostcode} from './streetSignPostcode';
 import RedbridgeStreetSign from './RedbridgeStreetSign';
@@ -22,7 +25,7 @@ import GreenwichStreetSign from './GreenwichStreetSign';
 import {areaNames,type RoadHit} from './roads';
 import {validateBusStops,type BusStop} from './busStops';
 import {stationModes,stationSelection,validateStations,type Stations,type StationType} from './stations';
-﻿import {useEffect,useState} from 'react';
+﻿import {useEffect,useMemo,useState} from 'react';
 import MapView from './MapView';
 import ObjectSearch,{type SearchObject} from './ObjectSearch';
 import PanelMenu from './PanelMenu';
@@ -53,7 +56,7 @@ export default function App(){
  const stopObjects:SearchObject[]=(stops.data??[]).map(({id,name,type})=>({id,name,type,colour:busColour,area:name.match(/^[a-z]/i)?.[0].toUpperCase()??'#'}));
  const busObjects:SearchObject[]=(buses.data??[]).map(({id,name})=>({id,name,type:'Bus route',colour:busColour}));
  const modeObjects:SearchObject[]=(modes.data?.features??[]).map(({properties:{id,name,colour}})=>({id,name,colour,type:'TfL mode'}));
- const [selected,setSelected]=useState<string[]>([]),[open,setOpen]=useState(false),[focus,setFocus]=useState<{id:string|null;serial:number}>({id:null,serial:0});
+ const [selected,setSelected]=useState<string[]>([]),[open,setOpen]=useState(false),[focus,setFocus]=useState<{id:string|null;serial:number;box?:Box}>({id:null,serial:0});
  const [road,setRoad]=useState<RoadHit|null>(null);
  const [detailsOpen,setDetailsOpen]=useState(true);
  const [stop,setStop]=useState<BusStop|null>(null);
@@ -68,11 +71,24 @@ export default function App(){
  const stationObjects:SearchObject[]=(stations.data?.features??[]).map(({properties:p})=>({id:p.id,name:p.name,area:stationModeGroups[p.mode],interchange:p.interchange,...stationModes[p.mode]}));
  const stationGroup=(title:string,type:StationType)=>({title,objects:stationObjects.filter(o=>o.type===type),dataset:stations});
  const names=new Map([...tubeObjects,...overgroundObjects,...modeObjects,...railObjects,...busObjects].map(o=>[o.id,o.name]));
- const {visible,forced}=stationSelection(stations.data,selected,names,stops.data);
- const onToggle=(id:string)=>setSelected(ids=>toggle(ids,id));
+ const [builder,setBuilder]=useState(false),[result,setResult]=useState<Result|null>(null),[exact,setExact]=useState(false);
+ const {visible,forced}=exact?{visible:selected,forced:new Map<string,string>()}:stationSelection(stations.data,selected,names,stops.data);
+ const onToggle=(id:string)=>{if(!result)setExact(false);setSelected(ids=>toggle(ids,id));};
  const zoom=(id:string|null)=>{if(id?.startsWith("bus-stop:"))chooseStop(id);setFocus(f=>({id,serial:f.serial+1}));setOpen(false);};
  const focusBusRoute=(id:string)=>{setSelected(ids=>selectGroup(ids,[id]));zoom(id);};
  const groups=[{title:'Counties',objects:countyObjects,dataset:counties},{title:'Boroughs',objects:boroughObjects,dataset:boroughs},{title:'Postcode districts',objects:postcodeObjects,dataset:postcodes},{title:'Underground lines',objects:tubeObjects,dataset:tube},stationGroup('Underground stations','Underground station'),{title:'Overground lines',objects:overgroundObjects,dataset:overground},stationGroup('Overground stations','Overground station'),{title:'TfL modes',objects:modeObjects,dataset:modes},stationGroup('TfL stations','TfL station'),stationGroup('Tram stops','Tram stop'),{title:'National Rail operators',objects:railObjects,dataset:rail},stationGroup('National Rail stations','National Rail station'),{title:'Bus routes',objects:busObjects,dataset:buses},{title:'Bus stops',objects:stopObjects,dataset:stops}].map(group=>({...group,subgroups:objectSubgroups(group.objects)}));
+ const entries=useMemo(()=>builder||result?catalogue(groups,[counties.data,boroughs.data,postcodes.data,tube.data,overground.data,modes.data,stations.data],stops.data??[],[...buses.data??[],...rail.data??[]]):new Map<string,Entry>(),[!!(builder||result),counties.data,boroughs.data,postcodes.data,tube.data,overground.data,modes.data,stations.data,stops.data,buses.data,rail.data]);
+ const session=useMemo(()=>new QuerySession(entries),[entries]);
+ useEffect(()=>()=>session.dispose(),[session]);
+ function fitQuery(r:Result,all=false){
+  const ref=entries.get(r.reference)!;
+  const box=extent((all||ref.kind==='point'?[r.reference,...r.ids]:[r.reference]).map(id=>entries.get(id)!.box));
+  setFocus(f=>({id:null,serial:f.serial+1,box}));
+ }
+ function showResult(r:Result){
+  setExact(true);setResult(r);setBuilder(false);setRoad(null);setStop(null);setOpen(true);
+  setSelected([r.reference,...r.ids]);fitQuery(r);
+ }
  const hasData=groups.some(group=>group.dataset.data);
  const firstError=groups.find(group=>group.dataset.error)?.dataset.error??'';
  const objects=groups.flatMap(group=>group.subgroups.length?group.subgroups.flatMap(([,members])=>members):group.objects);
@@ -85,8 +101,8 @@ export default function App(){
  const signBoroughs=details[0]?.[1].split(', ')??[];
  return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={paneOpen?'open':''}><button className="mobile-toggle" aria-expanded={paneOpen} onClick={()=>road||stop?setDetailsOpen(!detailsOpen):setOpen(!open)}>{road?'Road details':stop?stop.type+' details':'Map objects'} {paneOpen?'−':'+'}</button>{stop&&<section className="panel road-details stop-details"><header><h2>{stop.name}</h2><button aria-label={'Close '+stop.type.toLowerCase()+' details'} onClick={()=>setStop(null)}>&times;</button></header><BusStopFlag stop={stop} names={names} stations={stations.data} onRoute={focusBusRoute}/></section>}{road&&<section className="panel road-details"><header><h2>{road.road.properties.name}</h2><button aria-label="Close road details" onClick={()=>setRoad(null)}>&times;</button></header>{signBoroughs.includes('Hammersmith and Fulham')&&<HammersmithFulhamStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Kensington and Chelsea')&&<KensingtonChelseaStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Islington')&&<IslingtonStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Camden')&&<CamdenStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Redbridge')&&<RedbridgeStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Havering')&&<HaveringStreetSign name={road.road.properties.name}/>} {signBoroughs.includes('Waltham Forest')&&<MertonStreetSign borough="Waltham Forest" name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Merton')&&<MertonStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Croydon')&&<CroydonStreetSign name={road.road.properties.name}/>} {signBoroughs.includes('Newham')&&<NewhamStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Tower Hamlets')&&<TowerHamletsStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Hackney')&&<HackneyStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Westminster')&&<WestminsterStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Greenwich')&&<GreenwichStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Lewisham')&&<LewishamStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Bexley')&&<BexleyStreetSign name={road.road.properties.name}/>} {signBoroughs.includes('Bromley')&&<BromleyStreetSign name={road.road.properties.name}/>} {signBoroughs.includes('Southwark')&&<SouthwarkStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {signBoroughs.includes('Lambeth')&&<LambethStreetSign name={road.road.properties.name} postcode={signPostcode}/>} {details[1][1].split(', ').includes('City of London')&&<CityStreetSign name={road.road.properties.name} postcode={signPostcode}/>}<dl>
  {details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
- </dl></section>}<div className="panel" hidden={!!road||!!stop}>
- <PanelMenu groups={groups} selected={visible} forced={forced} onToggle={onToggle} onClear={()=>setSelected([])} onSelectGroup={(members,checked)=>setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members))} onFocus={zoom}/><footer><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><ObjectSearch onFocus={zoom} objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><MapView onStop={chooseStop} road={road} onRoad={chooseRoad} stops={stops.data} stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
+ </dl></section>}<div className={result?"panel query-results":"panel"} hidden={!!road||!!stop}>
+ {result?<Results key={JSON.stringify(result.query)} result={result} entries={entries} selected={selected} toggle={onToggle} group={(ids,checked)=>setSelected(old=>checked?selectGroup(old,ids):clearGroup(old,ids))} focus={id=>setFocus(f=>({id,serial:f.serial+1}))} edit={()=>setBuilder(true)} close={()=>{setResult(null);setBuilder(false);}} fit={()=>fitQuery(result,true)}/>:<PanelMenu groups={groups} selected={visible} forced={forced} onToggle={onToggle} onClear={()=>{setSelected([]);setExact(false);}} onSelectGroup={(members,checked)=>{setExact(false);setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members));}} onFocus={zoom}/>}<footer><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><>{builder?<Builder datasetError={firstError} session={session} entries={entries} initial={result?.query} onClose={()=>setBuilder(false)} onDone={showResult}/>:result?<button className="query-active" onClick={()=>setBuilder(true)}>Custom Query · Edit</button>:<div className="query-search"><ObjectSearch onFocus={zoom} objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><button className="query-launch" onClick={()=>setBuilder(true)}>Custom Query</button></div>}</><MapView queryActive={!!result} onStop={id=>{if(!result)chooseStop(id);}} road={road} onRoad={hit=>{if(!result)chooseRoad(hit);}} stops={stops.data} stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
 }
 
 

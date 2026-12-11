@@ -34,9 +34,9 @@ The latest pipeline includes both passenger directions, drops only exact whole-p
 
 ## Postcode districts
 
-The Postcode districts group contains 302 selectable districts across all 23 postcode areas with positive-area overlap with Greater London. It starts collapsed with no selections. Districts have natural code order, search results, group-specific bulk actions and full-geometry relocate controls. A translucent area-colour fill with transparent diagonal lines and a solid outline uses a fixed colour per postcode area. The stripes repeat every 16 screen pixels: zoom leaves them unchanged, while panning shifts them with the map. The polygons are bundled and load independently of the borough and Underground datasets.
+The Postcode districts group contains 288 selectable districts across 22 postcode areas. It starts collapsed with no selections. Districts have natural code order, search results, group-specific bulk actions and full-geometry relocate controls. A translucent area-colour fill with transparent diagonal lines and a solid outline uses a fixed colour per postcode area. The stripes repeat every 16 screen pixels: zoom leaves them unchanged, while panning shifts them with the map. The polygons are bundled and load independently of the borough and Underground datasets.
 
-`node scripts/prepare-postcodes.mjs` rebuilds the data from Wikipedia's attached KML pages. Used KML files are archived in `data-sources/postcodes/`; source URLs, revisions, retrieval date, omissions and licence are in `public/data/postcodes-sources.json`. These community-maintained boundaries are approximate. See `public/data/sources.md` for details.
+`node scripts/prepare-postcodes.mjs` rebuilds the polygons, shared borders and source manifest from the supplied GeoJSON in `data-sources/postcodes/`. Districts without boundary files are excluded.
 
 
 ## National Rail

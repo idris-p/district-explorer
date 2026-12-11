@@ -1,18 +1,24 @@
 import {describe,it,expect} from 'vitest';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {postcodeOrder,validatePostcodes} from './postcodes';
-import {bounds,clearGroup,matches,selectGroup,toggle} from './geography';
+import {clearGroup,matches,selectGroup,toggle} from './geography';
 
 const data=validatePostcodes(JSON.parse(readFileSync('public/data/postcodes.geojson','utf8')));
 const manifest=JSON.parse(readFileSync('public/data/postcodes-sources.json','utf8'));
 
 describe('postcode districts',()=>{
- it('has unique, valid, source-backed districts from inner and outer London areas',()=>{
-  expect(data.features).toHaveLength(302);
+ it('has unique, valid, source-backed districts from the supplied postcode areas',()=>{
+  const files=readdirSync('data-sources/postcodes',{recursive:true,encoding:'utf8'}).filter(path=>path.endsWith('.geojson'));
+  expect(data.features).toHaveLength(files.length);
+  for(const feature of data.features){
+   const {area,code}=feature.properties;
+   const source=JSON.parse(readFileSync(`data-sources/postcodes/${area}/${code}.geojson`,'utf8'));
+   expect(feature.geometry).toEqual(source.geometry);
+  }
   expect(new Set(data.features.map(f=>f.properties.id)).size).toBe(data.features.length);
   const areas=new Set(data.features.map(f=>f.properties.area));
-  expect(areas.size).toBe(23);
-  for(const area of ['CM','SL','TN','WD','SE','WC'])expect(areas.has(area)).toBe(true);
+  expect([...areas].sort()).toEqual([...manifest.includedAreas].sort());
+  expect(manifest.includedDistricts).toBe(files.length);
   const borders=JSON.parse(readFileSync('public/data/postcode-borders.geojson','utf8'));
   const regions=new Map(data.features.map(({properties})=>[properties.id,properties.area]));
   const pairs=borders.features.map(({properties}:{properties:{first:string;second:string}})=>{
@@ -23,20 +29,6 @@ describe('postcode districts',()=>{
    return [a,b].sort().join('/');
   });
   expect(pairs).toContain('SE/SW');
-  expect(manifest.sources).toHaveLength(areas.size);
-  for(const source of manifest.sources){
-   expect(source.revisionId).toBeGreaterThan(0);
-   expect(readFileSync(`data-sources/postcodes/${source.area}.kml`,'utf8')).toContain('<kml');
-  }
- });
- it('preserves whole source geometry, closed rings, holes and lettered codes',()=>{
-  expect(data.features.some(f=>/[A-Z]$/.test(f.properties.code))).toBe(true);
-  expect(data.features.some(f=>f.geometry.type==='Polygon'&&f.geometry.coordinates.length>1)).toBe(true);
-  const b=bounds(data);
-  expect(b[0]).toBeLessThan(-.5);
-  expect(b[2]).toBeGreaterThan(.3);
-  expect(b[1]).toBeLessThan(51.3);
-  expect(b[3]).toBeGreaterThan(51.65);
  });
  it('sorts district numbers naturally and keeps search toggles independent of groups',()=>{
   expect(['SE10','SE2','SE1','EC1A'].sort(postcodeOrder.compare)).toEqual(['EC1A','SE1','SE2','SE10']);

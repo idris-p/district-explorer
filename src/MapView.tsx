@@ -21,7 +21,7 @@ const overlayOrder = [
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'bus-stop-points', 'station-points',
 ];
-export default function MapView({road,onStop,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{road:RoadHit|null;onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number}}){
+export default function MapView({queryActive,road,onStop,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{queryActive?:boolean;road:RoadHit|null;onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number;box?:[number,number,number,number]}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
  const initialFit=useRef(false);
@@ -84,7 +84,7 @@ export default function MapView({road,onStop,onRoad,stops,stations,rail,counties
   ['in',['get','second'],['literal',overlayIds]]
  ];
  if(postcodes&&!m.getSource('postcodes')){
-  m.addSource('postcodes',{type:'geojson',data:postcodes,tolerance:0,attribution:'Postcode boundaries: Wikipedia contributors (CC BY-SA 4.0)'});
+  m.addSource('postcodes',{type:'geojson',data:postcodes,tolerance:0,attribution:'Postcode boundaries: Google Maps'});
   addDistrictLayers('postcode','postcodes',postcodeColour);
   m.addSource('postcode-borders',{type:'geojson',data:'/data/postcode-borders.geojson',tolerance:0});
   addOverlay({id:'postcode-area-border',type:'line',source:'postcode-borders',filter:borderFilter,paint:{'line-color':postcodeColour,'line-width':4}});
@@ -119,9 +119,13 @@ export default function MapView({road,onStop,onRoad,stops,stations,rail,counties
    addOverlay({id:'station-points',type:'symbol',source:'stations',minzoom:11,layout:{'icon-image':['get','icon'],'icon-offset':['get','offset'],'icon-size':0.85,'icon-allow-overlap':true,'icon-ignore-placement':true}});
   }
  }
+ for(const [layer,minZoom] of [['station-points',11],['bus-stop-points',12]] as const){
+  const current=m.getLayer(layer),wanted=queryActive?0:minZoom;
+  if(current&&(current.minzoom??0)!==wanted)m.setLayerZoomRange(layer,wanted,24);
+ }
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
- },[stops,stations,counties,data,underground,overground,modes,postcodes,selected,ready]);
- useEffect(()=>{if(ready&&map.current&&focus.serial)fit(map.current,focus.id);},[focus,ready]);
+ },[stops,stations,counties,data,underground,overground,modes,postcodes,selected,ready,queryActive]);
+ useEffect(()=>{if(!ready||!map.current||!focus.serial)return;if(focus.box)map.current.fitBounds(focus.box,{padding:32,maxZoom:16,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:550});else fit(map.current,focus.id);},[focus,ready]);
  useEffect(()=>{const m=map.current;if(!m||!ready)return;
   m.setFilter('road-hover',road?['!=',['get','id'],road.road.properties.id]:null);
   m.getSource<maplibregl.GeoJSONSource>('road-selected')?.setData(road?.road??emptyRoads);},[road,ready]);

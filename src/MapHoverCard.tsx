@@ -56,10 +56,12 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
     if(version!==(click?clickVersion:hoverVersion))return;
     const hit=nearestRoad(map,roads,point);
     if(hit){
-     if(click)onRoad(hit);
-     else{
-      canvas.classList.add('is-clickable');
-      highlight(hit.road);
+     const clickable=hit.road.properties.name.trim().toLowerCase()!=='unnamed road';
+     if(click){
+      if(clickable)onRoad(hit);
+     }else{
+      canvas.classList.toggle('is-clickable',clickable);
+      highlight(clickable ? hit.road : undefined);
       setHover({...point,rows:[{id:String(hit.road.properties.id),name:hit.road.properties.name,colour:'#2779ce',type:'Road'}]});
      }
      return;

@@ -10,6 +10,7 @@
     "test": "vitest run --configLoader native"
   },
   "dependencies": {
+    "jsts": "2.12.1",
     "maplibre-gl": "^6.19.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -22,6 +23,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.0",
     "adm-zip": "0.6.1",
+    "happy-dom": "21.0.4",
     "mapshaper": "^0.8.10",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0",

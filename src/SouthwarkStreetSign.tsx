@@ -32,7 +32,7 @@ export default function SouthwarkStreetSign({name,postcode}:{name:string;postcod
   return {width,font,size,streetCentre:(width-codeSpace)/2};
  },[street,code,loaded]);
  return <svg className="street-sign" viewBox={`0 0 ${width} 75`} style={{width:100*width/380+'%'}} role="img" aria-label={[street,code,borough].filter(Boolean).join(', ')}>
-  <rect x="2" y="2" width={width-4} height="71" rx="8" fill="white" stroke="black" strokeWidth="4"/>
+  <rect x="3" y="3" width={width-6} height="69" rx="8" fill="white" stroke="black" strokeWidth="6"/>
   <g fontFamily={arial} fontWeight="bold">
    <text x={streetCentre} y="39" textAnchor="middle" fontFamily={font} fontSize={size} fill="black">{street}</text>
    {code&&<text x={width-padding} y="39" textAnchor="end" fontSize="17" fill={red}>{code}</text>}

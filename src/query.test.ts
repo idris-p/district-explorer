@@ -1,0 +1,82 @@
+import {describe,it,expect} from 'vitest';
+import {catalogue,memberships,type Entry} from './query';
+import {spatialMatch} from './querySpatial';
+import {execute} from './queryExecute';
+import type {Geometry,Position} from 'geojson';
+import {readFileSync} from 'node:fs';
+const ring=(x:number,y:number,n=1)=>[[x,y],[x+n,y],[x+n,y+n],[x,y+n],[x,y]];
+function entry(id:string,g:Geometry,category=g.type):Entry {
+ return {id,name:id,category,type:'Borough',colour:'black',box:[-10,-10,10,10],kind:g.type.includes('Polygon')?'polygon':g.type.includes('Line')?'line':'point',parts:[g],services:[]};
+}
+const poly=(x:number,y:number)=>entry('area',{type:'Polygon',coordinates:[ring(x,y)]});
+const point=(x:number,y:number)=>entry('point',{type:'Point',coordinates:[x,y]});
+const line=(...coords:Position[])=>entry('line',{type:'LineString',coordinates:coords});
+const area=poly(0,0);
+describe('spatial relationships',()=>{
+ it('includes boundary points and excludes polygon holes',()=>{
+  const hole=entry('hole',{type:'Polygon',coordinates:[ring(0,0),ring(.2,.2,.2).reverse()]});
+  for(const [x,y,inside] of [[0,0,true],[.1,.1,true],[.3,.3,false],[2,2,false]] as const)expect(spatialMatch(point(x,y),hole,'within')).toBe(inside);
+ });
+ it('requires line interior inside the polygon in either direction',()=>{
+  for(const [route,inside] of [[line([-.1,.2],[2,.2]),true],[line([.2,.2],[.3,.3]),true],[line([-1,0],[1,0]),false]] as const){
+   expect(spatialMatch(route,area,'passes')).toBe(inside);expect(spatialMatch(area,route,'traversed')).toBe(inside);
+  }
+ });
+ it('distinguishes crossings, shared routes, boundaries and containment',()=>{
+  const route=line([0,0],[1,1]);expect(spatialMatch(route,line([0,1],[1,0]),'intersects')).toBe(true);
+  expect(spatialMatch(route,line([0,1],[1,0]),'route')).toBe(false);expect(spatialMatch(route,route,'route')).toBe(true);
+  expect(spatialMatch(area,poly(1,0),'border')).toBe(true);expect(spatialMatch(area,poly(1,1),'border')).toBe(false);
+  expect(spatialMatch(area,poly(.5,.5),'overlap')).toBe(true);
+  const small=entry('small',{type:'MultiPolygon',coordinates:[[ring(.1,.1,.1)],[ring(.4,.4,.1)]]});
+  for(const rel of ['contains','overlap'])expect(spatialMatch(area,small,rel)).toBe(true);
+  expect(spatialMatch(entry('multi',{type:'MultiLineString',coordinates:[[[2,2],[3,3]],[[0,.2],[1,.2]]]}),small,'passes')).toBe(false);
+ });
+});
+describe('query execution',()=>{
+ const route=line([0,0],[1,1]),station=point(.2,.2),near={...station,id:'unserved'},other={...route,id:'other'};
+ station.services=[route.id,other.id];
+ const entries=new Map([station,near,route,other,area].map(o=>[o.id,o])),index=memberships(entries);
+ const run=(category:string,relation:string,reference:string)=>execute({category,relation,reference},entries,index);
+ it('uses official membership in both directions and excludes self',async()=>{
+  expect((await run(station.category,'served',route.id)).ids).toEqual([station.id]);
+  expect((await run(route.category,'serve',station.id)).ids).toEqual([route.id,other.id]);
+  expect((await run(route.category,'stops',route.id)).ids).toEqual([other.id]);
+  expect((await run(area.category,'overlap',area.id)).ids).toEqual([]);
+  await expect(run(route.category,'serve',near.id)).rejects.toThrow(/unavailable/);
+ });
+ it('uses the bundled station and bus-stop membership IDs',async()=>{
+  const data=(name:string)=>JSON.parse(readFileSync('public/data/'+name,'utf8'));
+  const stations=data('stations.geojson'),stops=data('bus-stops.json');
+  const served=stations.features.filter((f:any)=>f.properties.services.includes('tube:victoria'));
+  const bus=stops.find((s:any)=>s.services.includes('bus:36'));
+  const samples=[{...route,id:'tube:victoria',category:'Underground lines'},{...route,id:'bus:36',category:'Bus routes'}];
+  const groups=[{title:'Underground lines',objects:[{...samples[0],type:'Underground line' as const}]},{title:'Bus routes',objects:[{...samples[1],type:'Bus route' as const}]},{title:'Stations',objects:stations.features.map((f:any)=>({...f.properties,type:'Underground station'}))},{title:'Bus stops',objects:[bus]}];
+  const map=catalogue(groups,[stations],[bus],[]);
+  expect((await execute({category:'Stations',relation:'served',reference:'tube:victoria'},map)).ids).toEqual(served.map((f:any)=>f.properties.id));
+  expect((await execute({category:'Bus routes',relation:'serve',reference:bus.id},map)).ids).toEqual(['bus:36']);
+ });
+});
+it('finds London station, borough and postcode relationships in bundled geometries',async()=>{
+ const load=(file:string)=>JSON.parse(readFileSync('public/data/'+file+'.geojson','utf8'));
+ const polygons=load('boroughs'),points=load('stations'),districts=load('postcodes'),routes=load('tfl-modes');
+ const groups=[
+  [polygons,'Boroughs','Borough'],[points,'Stations','Underground station'],[districts,'Postcodes','Postcode district'],[routes,'TfL modes','TfL mode']
+ ].map(([dataset,title,type])=>({title,objects:dataset.features.filter((f:any)=>title!=='Stations'||f.properties.mode==='tube').map((f:any)=>({...f.properties,type}))}));
+ const map=catalogue(groups,[polygons,points,districts,routes],[],[]);
+ const named=(name:string)=>[...map.values()].find(e=>e.name===name)!.id;
+ const run=async(category:string,relation:string,reference:string)=>(await execute({category,relation,reference},map)).ids;
+ expect(await run('Stations','within',named('Newham'))).toContain(named('Plaistow'));
+ expect(await run('Boroughs','border',named('Lewisham'))).toContain(named('Greenwich'));
+ expect(await run('Boroughs','traversed','tfl:elizabeth')).toContain(named('Newham'));
+ expect(await run('Postcodes','overlap',named('Greenwich'))).toContain('postcode:SE10');
+},30000);
+it('uses the bundled route 108 and 36 alignments',async()=>{
+ const data=(file:string)=>JSON.parse(readFileSync('public/data/'+file,'utf8'));
+ const routes=data('bus-routes.geojson');
+ const ids=['bus:36','bus:436','bus:108'];
+ const boroughs=data('boroughs.geojson');
+ const groups=[{title:'Routes',objects:ids.map(id=>({id,name:id,type:'Bus route' as const,colour:'red'}))},{title:'Boroughs',objects:boroughs.features.map((f:any)=>({...f.properties,type:'Borough'}))}];
+ const entries=catalogue(groups,[{...routes,features:routes.features.filter((f:any)=>ids.includes(f.properties.id))},boroughs],[],[]);
+ expect((await execute({category:'Boroughs',relation:'traversed',reference:'bus:108'},entries)).ids).toContain('E09000011');
+ expect((await execute({category:'Routes',relation:'route',reference:'bus:36'},entries)).ids).toContain('bus:436');
+},30000);

@@ -2,6 +2,16 @@ import type {FeatureCollection,Polygon,MultiPolygon} from 'geojson';
 
 export type PostcodeData=FeatureCollection<Polygon|MultiPolygon,{id:string;code:string;area:string;category:'postcode'}>;
 export const postcodeOrder=new Intl.Collator('en',{numeric:true});
+// Tile each component independently so tiny rings rounding to tile pixels
+// cannot affect how the renderer groups the other polygons in a district.
+export function postcodeRenderData(data:PostcodeData):PostcodeData {
+ return {type:'FeatureCollection',features:data.features.flatMap(feature=>{
+  if(feature.geometry.type==='Polygon')return [feature];
+  return feature.geometry.coordinates.map(coordinates=>({
+   ...feature,geometry:{type:'Polygon' as const,coordinates}
+  }));
+ })};
+}
 const supportedAreas = new Set('BR CM CR DA E EC EN HA IG KT N NW RM SE SL SM SW TN TW UB W WC WD'.split(' '));
 export function validatePostcodes(data:PostcodeData){
  if(data.type!=='FeatureCollection'||!Array.isArray(data.features)||!data.features.length)throw Error('Invalid postcode collection');

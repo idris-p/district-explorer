@@ -1,24 +1,42 @@
 import {describe,it,expect} from 'vitest';
 import {readFileSync,readdirSync} from 'node:fs';
-import {postcodeOrder,validatePostcodes} from './postcodes';
+import {postcodeOrder,postcodeRenderData,validatePostcodes} from './postcodes';
 import {clearGroup,matches,selectGroup,toggle} from './geography';
 
 const data=validatePostcodes(JSON.parse(readFileSync('public/data/postcodes.geojson','utf8')));
 const manifest=JSON.parse(readFileSync('public/data/postcodes-sources.json','utf8'));
 
 describe('postcode districts',()=>{
+ it('tiles each SW15 polygon independently under the same selectable district ID',()=>{
+  const district=data.features.find(f=>f.properties.code==='SW15')!;
+  if(district.geometry.type!=='MultiPolygon')throw Error('Expected multipart SW15');
+  const rendered=postcodeRenderData({type:'FeatureCollection',features:[district]});
+  expect(rendered.features.map(f=>f.geometry)).toEqual(district.geometry.coordinates.map(coordinates=>({type:'Polygon',coordinates})));
+  expect(rendered.features.every(f=>f.properties.id==='postcode:SW15')).toBe(true);
+ });
  it('has unique, valid, source-backed districts from the supplied postcode areas',()=>{
   const files=readdirSync('data-sources/postcodes',{recursive:true,encoding:'utf8'}).filter(path=>path.endsWith('.geojson'));
-  expect(data.features).toHaveLength(files.length);
+  expect(data.features).toHaveLength(files.length-2);
+  const codes=data.features.map(f=>f.properties.code);
+  for(const code of ['SE1','NW1'])expect(codes).toContain(code);
+  for(const code of ['SE1P','NW1W'])expect(codes).not.toContain(code);
+  let removed=0;
   for(const feature of data.features){
    const {area,code}=feature.properties;
    const source=JSON.parse(readFileSync(`data-sources/postcodes/${area}/${code}.geojson`,'utf8'));
-   expect(feature.geometry).toEqual(source.geometry);
+   const original=source.geometry.type==='Polygon'?[source.geometry.coordinates]:source.geometry.coordinates;
+   const retained=feature.geometry.type==='Polygon'?[feature.geometry.coordinates]:feature.geometry.coordinates;
+   const rings=new Set(original.map((part:number[][][])=>JSON.stringify(part)));
+   for(const part of retained)expect(rings.delete(JSON.stringify(part))).toBe(true);
+   removed+=original.length-retained.length;
   }
   expect(new Set(data.features.map(f=>f.properties.id)).size).toBe(data.features.length);
   const areas=new Set(data.features.map(f=>f.properties.area));
   expect([...areas].sort()).toEqual([...manifest.includedAreas].sort());
-  expect(manifest.includedDistricts).toBe(files.length);
+  expect(manifest.removedRectangles).toEqual(['KT9','W1F']);
+  expect(removed).toBe(118);
+  expect(manifest.removedPieces).toBe(removed);
+  expect(manifest.includedDistricts).toBe(data.features.length);
   const borders=JSON.parse(readFileSync('public/data/postcode-borders.geojson','utf8'));
   const regions=new Map(data.features.map(({properties})=>[properties.id,properties.area]));
   const pairs=borders.features.map(({properties}:{properties:{first:string;second:string}})=>{

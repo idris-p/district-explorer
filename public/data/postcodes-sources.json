@@ -1,7 +1,16 @@
 {
   "source": "Supplied Google Maps postcode district boundaries",
   "sourceDir": "data-sources/postcodes",
-  "includedDistricts": 288,
+  "excludedCodes": [
+    "NW1W",
+    "SE1P"
+  ],
+  "removedPieces": 118,
+  "removedRectangles": [
+    "KT9",
+    "W1F"
+  ],
+  "includedDistricts": 286,
   "includedAreas": [
     "BR",
     "CM",

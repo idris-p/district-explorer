@@ -12,7 +12,7 @@ import type {ModeData} from './tflModes';
 import type {UndergroundData} from './underground';
 import {countyColour,boroughColour,postcodeColour} from './boroughColours';
 import {withoutBasemapBoundaries} from './basemap';
-import {type PostcodeData} from './postcodes';
+import {postcodeRenderData,type PostcodeData} from './postcodes';
 import type {RailOperator} from './nationalRail';
 import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
@@ -84,7 +84,7 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   ['in',['get','second'],['literal',overlayIds]]
  ];
  if(postcodes&&!m.getSource('postcodes')){
-  m.addSource('postcodes',{type:'geojson',data:postcodes,tolerance:0,attribution:'Postcode boundaries: Google Maps'});
+  m.addSource('postcodes',{type:'geojson',data:postcodeRenderData(postcodes),tolerance:0,attribution:'Postcode boundaries: Google Maps'});
   addDistrictLayers('postcode','postcodes',postcodeColour);
   m.addSource('postcode-borders',{type:'geojson',data:'/data/postcode-borders.geojson',tolerance:0});
   addOverlay({id:'postcode-area-border',type:'line',source:'postcode-borders',filter:borderFilter,paint:{'line-color':postcodeColour,'line-width':4}});

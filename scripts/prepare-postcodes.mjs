@@ -79,7 +79,30 @@ for (const { feature, parts } of districts) {
     ? { type: 'Polygon', coordinates: retained[0].rings }
     : { type: 'MultiPolygon', coordinates: retained.map(part => part.rings) };
 }
+// Interior points identify the two requested gaps. A local window limits
+// the overlay work; its edges must never become district boundaries.
+const inferredDistricts = { WC1R: [-0.116, 51.52], WC1A: [-0.12329, 51.51808] };
+const windowRing = [[-0.14,51.51],[-0.10,51.51],[-0.10,51.53],[-0.14,51.53],[-0.14,51.51]];
+const windowGeometry = { type: 'Polygon', coordinates: [windowRing] };
+const windowShape = reader.read(windowGeometry);
+const nearby = features.filter(f => reader.read(f.geometry).getEnvelopeInternal().intersects(windowShape.getEnvelopeInternal()));
+const gaps = await mapshaper.applyCommands(
+  '-i window.json -erase districts.json -o gaps.json format=geojson geojson-type=FeatureCollection',
+  { 'window.json': JSON.stringify(windowGeometry), 'districts.json': JSON.stringify({type:'FeatureCollection', features:nearby}) }
+);
+const gapPolygons = JSON.parse(gaps['gaps.json']).features.flatMap(({geometry}) =>
+  geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates);
+for (const [code, coordinates] of Object.entries(inferredDistricts)) {
+  if (features.some(f => f.properties.code === code)) continue;
+  const point = reader.read({type:'Point', coordinates});
+  const matches = gapPolygons.filter(rings => RelateOp.contains(reader.read({type:'Polygon',coordinates:rings}), point));
+  if (matches.length !== 1) throw Error(`Cannot locate gap for ${code}`);
+  const geometry = {type:'Polygon', coordinates:matches[0]};
+  if (RelateOp.intersects(windowShape.getBoundary(), reader.read(geometry))) throw Error(`Unenclosed gap for ${code}`);
+  features.push({type:'Feature', properties:{id:`postcode:${code}`,code,area:'WC',category:'postcode'}, geometry});
+}
+features.sort((a, b) => order.compare(a.properties.code, b.properties.code));
 await writeFile(`${outputDir}/postcodes.geojson`, JSON.stringify({ type: 'FeatureCollection', features }));
 await mapshaper.runCommands("-i public/data/postcodes.geojson -lines where='!!(A && B && A.area != B.area)' each='first=A.id,second=B.id' -filter-fields first,second -o public/data/postcode-borders.geojson format=geojson force");
-const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
+const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, inferredCodes: features.filter(f => f.properties.code in inferredDistricts && !nearby.includes(f)).map(f => f.properties.code), excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
 await writeFile(`${outputDir}/postcodes-sources.json`, JSON.stringify(manifest, null, 2) + '\n');

@@ -40,7 +40,7 @@ Only whole-path exact duplicates (including the same geometry reversed) are merg
 
 ## Postcode districts
 
-The supplied Google Maps boundary export is archived in `data-sources/postcodes/`, with one GeoJSON file per available district. The importer excludes duplicate codes SE1P and NW1W. It removes solid rectangular components and otherwise preserves each district’s largest polygon and removes detached polygons fully covered by a single polygon of another district. Partially overlapping pieces retain their original coordinates. The original download report is retained for reference.
+The supplied Google Maps boundary export is archived in `data-sources/postcodes/`, with one GeoJSON file per available district. The importer excludes duplicate codes SE1P and NW1W. It removes solid rectangular components and otherwise preserves each district’s largest polygon and removes detached polygons fully covered by a single polygon of another district. Partially overlapping pieces retain their original coordinates. WC1A and WC1R are inferred from the enclosed gaps between the surrounding supplied districts. The original download report is retained for reference.
 
 Run `node scripts/prepare-postcodes.mjs` to regenerate the postcode polygons, shared borders between postcode areas and [coverage manifest](postcodes-sources.json).
 

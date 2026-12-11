@@ -16,13 +16,18 @@ describe('postcode districts',()=>{
  });
  it('has unique, valid, source-backed districts from the supplied postcode areas',()=>{
   const files=readdirSync('data-sources/postcodes',{recursive:true,encoding:'utf8'}).filter(path=>path.endsWith('.geojson'));
-  expect(data.features).toHaveLength(files.length-2);
+  expect(manifest.inferredCodes).toEqual(['WC1A','WC1R']);
+  expect(data.features).toHaveLength(files.length-2+manifest.inferredCodes.length);
   const codes=data.features.map(f=>f.properties.code);
   for(const code of ['SE1','NW1'])expect(codes).toContain(code);
   for(const code of ['SE1P','NW1W'])expect(codes).not.toContain(code);
   let removed=0;
   for(const feature of data.features){
    const {area,code}=feature.properties;
+   if(manifest.inferredCodes.includes(code)){
+    expect(feature.geometry.type).toBe('Polygon');
+    continue;
+   }
    const source=JSON.parse(readFileSync(`data-sources/postcodes/${area}/${code}.geojson`,'utf8'));
    const original=source.geometry.type==='Polygon'?[source.geometry.coordinates]:source.geometry.coordinates;
    const retained=feature.geometry.type==='Polygon'?[feature.geometry.coordinates]:feature.geometry.coordinates;
@@ -34,7 +39,7 @@ describe('postcode districts',()=>{
   const areas=new Set(data.features.map(f=>f.properties.area));
   expect([...areas].sort()).toEqual([...manifest.includedAreas].sort());
   expect(manifest.removedRectangles).toEqual(['KT9','W1F']);
-  expect(removed).toBe(118);
+  expect(removed).toBe(120);
   expect(manifest.removedPieces).toBe(removed);
   expect(manifest.includedDistricts).toBe(data.features.length);
   const borders=JSON.parse(readFileSync('public/data/postcode-borders.geojson','utf8'));

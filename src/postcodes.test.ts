@@ -77,6 +77,13 @@ describe('postcode districts',()=>{
   expect(areaNames([-.12159330,51.50946655],data)).toBe('Unavailable'); // Irregular gap
   expect(areaNames([-.12928164,51.44965459],data)).toBe('Unavailable'); // Protected gap
  });
+ it('fills smaller and irregular-edged gaps around W1F and W1B by nearest boundary',()=>{
+  expect(areaNames([-.13313071,51.51262743],data)).toBe('W1D');
+  expect(areaNames([-.13313071,51.51267100],data)).toBe('W1F');
+  expect(areaNames([-.13404836,51.51220515],data)).toBe('W1D');
+  expect(areaNames([-.14249481,51.51505880],data)).toBe('W1B');
+  expect(areaNames([-.14181483,51.51637416],data)).toBe('W1W');
+ });
  it('sorts district numbers naturally and keeps search toggles independent of groups',()=>{
   expect(['SE10','SE2','SE1','EC1A'].sort(postcodeOrder.compare)).toEqual(['EC1A','SE1','SE2','SE10']);
   expect(matches('SE10',' se1 ')).toBe(true);

@@ -22,6 +22,26 @@ regions = [sh.make_valid(shape(f["geometry"])) for f in features]
 index = sh.STRtree(regions)
 gaps = []
 corners = []
+def visible_square(ring):
+    """Fit to a surviving side instead of letting a thin spur set the bounds."""
+    points = list(ring.simplify(.25).exterior.coords)
+    vertices = MultiPoint(points)
+    for a,b in zip(points,points[1:]):
+        dx,dy = b[0]-a[0],b[1]-a[1]
+        side = math.hypot(dx,dy)
+        if not 4 <= side <= 16:
+            continue
+        for sign in (-1,1):
+            ox,oy = -dy*sign,dx*sign
+            proposed = [a,b,(b[0]+ox,b[1]+oy),(a[0]+ox,a[1]+oy)]
+            n = sum(vertices.distance(Point(p)) <= .65 for p in proposed)
+            if n < 3:
+                continue
+            shared = Polygon(proposed).intersection(ring).area
+            if shared >= .65*side**2 and shared >= .85*ring.area:
+                return n
+    return 0
+
 # Small Web Mercator squares may be rotated; use local ground metres.
 for polygon in sh.get_parts(shape(json.loads(Path(coverage).read_bytes())["features"][0]["geometry"])):
     for ring in polygon.interiors:
@@ -34,12 +54,13 @@ for polygon in sh.get_parts(shape(json.loads(Path(coverage).read_bytes())["featu
         rect = local.minimum_rotated_rectangle
         pts = list(rect.exterior.coords)
         sides = [math.dist(pts[i],pts[i+1]) for i in range(2)]
-        if min(sides) < 6 or max(sides) > 16 or min(sides)/max(sides) < .90:
-            continue
         # Require actual vertices at three corners and substantial square occupancy.
         vertices = MultiPoint(local.exterior.coords)
         n = sum(vertices.distance(Point(p)) < .55 for p in pts[:4])
-        if n >= 3 and local.area / rect.area >= .48:
+        regular = min(sides) >= 6 and max(sides) <= 16 and min(sides)/max(sides) >= .90
+        if not (regular and n >= 3 and local.area / rect.area >= .48):
+            n = visible_square(local)
+        if n >= 3:
             gaps.append(gap)
             corners.append(n)
 tree = sh.STRtree(gaps)

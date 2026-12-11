@@ -1,4 +1,5 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import mapshaper from 'mapshaper';
 import GeoJSONReader from 'jsts/org/locationtech/jts/io/GeoJSONReader.js';
 import RelateOp from 'jsts/org/locationtech/jts/operation/relate/RelateOp.js';
@@ -117,7 +118,29 @@ const merged = await mapshaper.applyCommands('-i parts.json -dissolve2 gap-fill-
 });
 e15.geometry = JSON.parse(merged['merged.json']).features[0].geometry;
 features.sort((a, b) => order.compare(a.properties.code, b.properties.code));
-await writeFile(`${outputDir}/postcodes.geojson`, JSON.stringify({ type: 'FeatureCollection', features }));
-await mapshaper.runCommands("-i public/data/postcodes.geojson -lines where='!!(A && B && A.area != B.area)' each='first=A.id,second=B.id' -filter-fields first,second -o public/data/postcode-borders.geojson format=geojson force");
-const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, e20Source: 'https://en.wikipedia.org/w/index.php?oldid=1327761907', inferredExtensions: ['E15'], inferredCodes: inferredCodes.sort(), excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
-await writeFile(`${outputDir}/postcodes-sources.json`, JSON.stringify(manifest, null, 2) + '\n');
+const base = JSON.stringify({type:'FeatureCollection', features});
+if (process.argv.includes('--base-stdout')) {
+  process.stdout.write(base);
+} else if (process.argv.includes('--gap-inputs')) {
+  await mkdir('.data-temp', {recursive:true});
+  await writeFile('.data-temp/postcodes-base.geojson', base);
+  await mapshaper.runCommands('-i .data-temp/postcodes-base.geojson -dissolve2 gap-fill-area=0 -o .data-temp/coverage.json format=geojson geojson-type=FeatureCollection force');
+} else {
+  const repairs = JSON.parse(await readFile('data-sources/postcode-gap-repairs.geojson','utf8'));
+  if (repairs.baseHash !== createHash('sha256').update(base).digest('hex')) {
+    throw Error('District boundaries have changed. Regenerate the gap repairs as described in public/data/sources.md.');
+  }
+  const byCode = Map.groupBy(repairs.features, patch => patch.properties.code);
+  for (const feature of features) {
+    const patches = byCode.get(feature.properties.code);
+    if (!patches) continue;
+    const union = await mapshaper.applyCommands('-i parts.json -dissolve2 gap-fill-area=0 -o merged.json format=geojson geojson-type=FeatureCollection', {
+      'parts.json': JSON.stringify({type:'FeatureCollection',features:[feature,...patches]})
+    });
+    feature.geometry = JSON.parse(union['merged.json']).features[0].geometry;
+  }
+  await writeFile(`${outputDir}/postcodes.geojson`, JSON.stringify({ type: 'FeatureCollection', features }));
+  await mapshaper.runCommands("-i public/data/postcodes.geojson -lines where='!!(A && B && A.area != B.area)' each='first=A.id,second=B.id' -filter-fields first,second -o public/data/postcode-borders.geojson format=geojson force");
+  const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, repairedSquareGaps: new Set(repairs.features.map(patch => patch.properties.gap)).size, e20Source: 'https://en.wikipedia.org/w/index.php?oldid=1327761907', inferredExtensions: ['E15'], inferredCodes: inferredCodes.sort(), excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
+  await writeFile(`${outputDir}/postcodes-sources.json`, JSON.stringify(manifest, null, 2) + '\n');
+}

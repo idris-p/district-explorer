@@ -3,6 +3,8 @@ import GeoJSONReader from 'jsts/org/locationtech/jts/io/GeoJSONReader.js';
 import OverlayOp from 'jsts/org/locationtech/jts/operation/overlay/OverlayOp.js';
 import {describe,it,expect} from 'vitest';
 import {readFileSync,readdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {areaNames} from './roads';
 import {postcodeOrder,postcodeRenderData,validatePostcodes} from './postcodes';
 import {clearGroup,matches,selectGroup,toggle} from './geography';
 
@@ -18,6 +20,8 @@ describe('postcode districts',()=>{
   expect(rendered.features.every(f=>f.properties.id==='postcode:SW15')).toBe(true);
  });
  it('has unique, valid, source-backed districts from the supplied postcode areas',()=>{
+  const base=validatePostcodes(JSON.parse(execFileSync(process.execPath,['scripts/prepare-postcodes.mjs','--base-stdout'],{encoding:'utf8',maxBuffer:64*1024*1024})));
+  expect(base.features.map(f=>f.properties)).toEqual(data.features.map(f=>f.properties));
   const files=readdirSync('data-sources/postcodes',{recursive:true,encoding:'utf8'}).filter(path=>path.endsWith('.geojson'));
   expect(manifest.inferredCodes).toEqual(['WC1A','WC1R']);
   expect(data.features).toHaveLength(files.length-2+manifest.inferredCodes.length);
@@ -25,7 +29,7 @@ describe('postcode districts',()=>{
   for(const code of ['SE1','NW1'])expect(codes).toContain(code);
   for(const code of ['SE1P','NW1W'])expect(codes).not.toContain(code);
   let removed=0;
-  for(const feature of data.features){
+  for(const feature of base.features){
    const {area,code}=feature.properties;
    if(manifest.inferredCodes.includes(code)){
     expect(feature.geometry.type).toBe('Polygon');
@@ -64,6 +68,14 @@ describe('postcode districts',()=>{
    return [a,b].sort().join('/');
   });
   expect(pairs).toContain('SE/SW');
+ },30000);
+ it('partitions the formerly empty gap south of WC2E between three surrounding districts',()=>{
+  expect(areaNames([-.12290049,51.51046080],data)).toBe('WC2E');
+  expect(areaNames([-.12288678,51.51043628],data)).toBe('WC2N');
+  expect(areaNames([-.12284350,51.51043060],data)).toBe('WC2R');
+  expect(areaNames([-.06380575,51.49208804],data)).toBe('SE1'); // Three visible corners
+  expect(areaNames([-.12159330,51.50946655],data)).toBe('Unavailable'); // Irregular gap
+  expect(areaNames([-.12928164,51.44965459],data)).toBe('Unavailable'); // Protected gap
  });
  it('sorts district numbers naturally and keeps search toggles independent of groups',()=>{
   expect(['SE10','SE2','SE1','EC1A'].sort(postcodeOrder.compare)).toEqual(['EC1A','SE1','SE2','SE10']);

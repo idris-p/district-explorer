@@ -44,6 +44,10 @@ The supplied Google Maps boundary export is archived in `data-sources/postcodes/
 
 Run `node scripts/prepare-postcodes.mjs` to regenerate the postcode polygons, shared borders between postcode areas and [coverage manifest](postcodes-sources.json).
 
+Small enclosed square gaps are split between the surrounding postcode boundaries. The detector uses local ground metres, a 6–16 metre side range and at least three visible corners. It skips candidates intersecting mapped water, waterways or natural terrain in the regional OpenStreetMap extracts. The repair and exclusion GeoJSON files are archived in `data-sources/`. Terrain checks use data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+After changing district boundaries, run `node scripts/prepare-postcodes.mjs --gap-inputs`. Then run `python scripts/prepare-postcode-gaps.py .data-temp/postcodes-base.geojson .data-temp/coverage.json <regional PBF files>` with Shapely 2.1+, GEOS 3.12+ and pyosmium. Supply the extracts for Greater London, Berkshire, Buckinghamshire, Essex, Hertfordshire, Kent, Surrey and West Sussex. Finally run the normal postcode build. The nearest-boundary partition samples segments at intervals of at most 25 cm.
+
 ## TfL modes
 
 [Download the bundled route geometry](tfl-modes.geojson). Track and cableway geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under ODbL 1.0. The three rail networks use the OSM geometry exported by tfl-components at the revision in the [source manifest](tfl-modes-sources.json). The cableway uses archived OSM way 731763350, version 24, with its original nodes. Contains public sector information supplied by Transport for London under the Open Government Licence v3.0.

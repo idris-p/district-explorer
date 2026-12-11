@@ -1,6 +1,7 @@
 {
   "source": "Supplied Google Maps postcode district boundaries",
   "sourceDir": "data-sources/postcodes",
+  "repairedSquareGaps": 300,
   "e20Source": "https://en.wikipedia.org/w/index.php?oldid=1327761907",
   "inferredExtensions": [
     "E15"

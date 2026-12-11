@@ -82,6 +82,7 @@ it('finds London station, borough and postcode relationships in bundled geometri
  expect(await run('Postcodes','overlap',named('Greenwich'))).toContain('postcode:SE10');
  expect(await run('Postcodes','border','postcode:E20')).toEqual(['postcode:E15']);
  expect(await run('Postcodes','border','postcode:SE15')).toContain('postcode:SE22');
+ expect(await run('Postcodes','border','postcode:WC2E')).toEqual(expect.arrayContaining(['postcode:WC2N','postcode:WC2R']));
 },30000);
 it('uses the bundled route 108 and 36 alignments',async()=>{
  const data=(file:string)=>JSON.parse(readFileSync('public/data/'+file,'utf8'));

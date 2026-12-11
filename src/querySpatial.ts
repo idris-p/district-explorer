@@ -1,5 +1,5 @@
 import GeometryFactory from 'jsts/org/locationtech/jts/geom/GeometryFactory.js';
-import {sharesRoute,routeTolerance} from './queryRoute';
+import {sharesDistrictBorder,sharesRoute,routeTolerance} from './queryRoute';
 import BufferOp from 'jsts/org/locationtech/jts/operation/buffer/BufferOp.js';
 import GeoJSONReader from 'jsts/org/locationtech/jts/io/GeoJSONReader.js';
 import RelateOp from 'jsts/org/locationtech/jts/operation/relate/RelateOp.js';
@@ -14,11 +14,13 @@ function shape(g:Geometry){if(!cache.has(g)&&'coordinates' in g)cache.set(g,read
 export const thresholds={containmentMetres:2,borderMetres:1,overlapSquareMetres:1};
 export function spatialMatch(t:Entry,r:Entry,rel:string){
  const [a,b,c,d]=t.box,[w,s,e,n]=r.box;
- const pad=rel==='route'?routeTolerance.offsetMetres/69000:0;
+ const districtBorder=rel==='border'&&(t.type==='Postcode district'||r.type==='Postcode district');
+ const pad=rel==='route'||districtBorder?routeTolerance.offsetMetres/69000:0;
  if(a>e+pad||b>n+pad||c<w-pad||d<s-pad)return false;
  if(!t.parts.length||!r.parts.length)throw Error('Geometry unavailable for this query.');
  return t.parts.some(g=>r.parts.some(h=>{
   if(rel==='route')return sharesRoute(g,h);
+  if(districtBorder)return sharesDistrictBorder(g,h);
   const x=shape(g),y=shape(h);
   if(!x.getEnvelopeInternal().intersects(y.getEnvelopeInternal()))return false;
   if(rel==='within')return covered(x,y,t.kind==='polygon');

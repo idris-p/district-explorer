@@ -13,6 +13,17 @@ const point=(x:number,y:number)=>entry('point',{type:'Point',coordinates:[x,y]})
 const line=(...coords:Position[])=>entry('line',{type:'LineString',coordinates:coords});
 const area=poly(0,0);
 describe('spatial relationships',()=>{
+ it('recognises facing postcode edges across narrow gaps and overlaps',()=>{
+  const district:Entry={...area,type:'Postcode district'};
+  for(const offset of [-1,0,1]){
+   const neighbour=poly(1+offset/69000,0);
+   expect(spatialMatch(district,neighbour,'border')).toBe(true);
+   expect(spatialMatch(neighbour,district,'border')).toBe(true);
+  }
+  for(const other of [poly(1,1),poly(1+4/69000,0),poly(.5,.5),poly(0,0)]){
+   expect(spatialMatch(district,other,'border')).toBe(false);
+  }
+ });
  it('includes boundary points and excludes polygon holes',()=>{
   const hole=entry('hole',{type:'Polygon',coordinates:[ring(0,0),ring(.2,.2,.2).reverse()]});
   for(const [x,y,inside] of [[0,0,true],[.1,.1,true],[.3,.3,false],[2,2,false]] as const)expect(spatialMatch(point(x,y),hole,'within')).toBe(inside);
@@ -69,6 +80,8 @@ it('finds London station, borough and postcode relationships in bundled geometri
  expect(await run('Boroughs','border',named('Lewisham'))).toContain(named('Greenwich'));
  expect(await run('Boroughs','traversed','tfl:elizabeth')).toContain(named('Newham'));
  expect(await run('Postcodes','overlap',named('Greenwich'))).toContain('postcode:SE10');
+ expect(await run('Postcodes','border','postcode:E20')).toEqual(['postcode:E15']);
+ expect(await run('Postcodes','border','postcode:SE15')).toContain('postcode:SE22');
 },30000);
 it('uses the bundled route 108 and 36 alignments',async()=>{
  const data=(file:string)=>JSON.parse(readFileSync('public/data/'+file,'utf8'));

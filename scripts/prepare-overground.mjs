@@ -48,3 +48,5 @@ const features=data.lines.map(({id,name,colour,relations})=>{
  return {type:'Feature',properties:{id:'overground:'+id,name,category:'overground',colour},geometry:{type:'MultiLineString',coordinates}};
 });
 await writeFile('public/data/overground.geojson',JSON.stringify({type:'FeatureCollection',features}));
+
+await import('./prepare-rail-corridors.mjs');

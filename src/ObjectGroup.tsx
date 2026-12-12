@@ -26,7 +26,7 @@ export default function ObjectGroup({title,objects,subgroups,selected,forced,onT
  </div></section>;
 }
 type SelectGroup = (ids:string[], checked:boolean)=>void;
-function SelectAll({label,objects,selected,onChange}:{
+export function SelectAll({label,objects,selected,onChange}:{
  label:string; objects:SearchObject[]; selected:Set<string>; onChange:SelectGroup
 }){
  const checkbox=useRef<HTMLInputElement>(null);

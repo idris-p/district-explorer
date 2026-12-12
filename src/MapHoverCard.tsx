@@ -5,7 +5,7 @@ import type {SearchObject} from './ObjectSearch';
 import {emptyRoads,loadRoads,nearestRoad,tileKey,type Road,type RoadHit} from './roads';
 
 const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline',
- 'bus-lines','bus-endpoints','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
+ 'rail-high-lines','rail-high-casing','bus-lines','bus-endpoints','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
 
 export function hoverObjects(features:{layer:{id:string};properties:Record<string,unknown>}[],catalogue:Map<string,SearchObject>){
  const stations=new Set<string>();

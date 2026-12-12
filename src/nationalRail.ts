@@ -1,3 +1,5 @@
+import type {FeatureCollection,MultiLineString} from 'geojson';
+export type NationalRailData=FeatureCollection<MultiLineString,Pick<RailOperator,'id'|'name'|'colour'>>;
 export type RailOperator={
  id:string;
  name:string;

@@ -35,3 +35,5 @@ writeFileSync('public/data/underground.geojson',JSON.stringify({type:'FeatureCol
 writeFileSync('public/data/underground-provenance.json',JSON.stringify({revision,geometryUrl:base+'tube-geometry.json',metadataUrl:base+'osm-cache/tube-route-stops.json',memberArchive,method:'One path per mapped track way per line, bounded 5m smoothing within each way',excluded,audit},null,2));
 console.log(`${audit.length} relations -> ${features.length} unique paths; ${excluded.length} exclusions; ${features.reduce((n,f)=>n+f.geometry.coordinates.length,0)} vertices`);
 
+
+await import('./prepare-rail-corridors.mjs');

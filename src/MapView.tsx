@@ -1,7 +1,9 @@
+import {railLayers} from './railLayers';
 import {emptyRoads,type RoadHit} from './roads';
+import {railDisplay} from './railDisplay';
 import {busStopIcon,busStopMarkers,type BusStop} from './busStops';
 import {registerStationIcons,stationMarkers,type Stations} from './stations';
-﻿import {useEffect,useRef,useState} from 'react';
+﻿import {useEffect,useMemo,useRef,useState} from 'react';
 import * as maplibregl from 'maplibre-gl';
 import MapHoverCard from './MapHoverCard';
 import type {SearchObject} from './ObjectSearch';
@@ -13,17 +15,32 @@ import type {UndergroundData} from './underground';
 import {countyColour,boroughColour,postcodeColour} from './boroughColours';
 import {withoutBasemapBoundaries} from './basemap';
 import {postcodeRenderData,type PostcodeData} from './postcodes';
-import type {RailOperator} from './nationalRail';
+import type {NationalRailData,RailOperator} from './nationalRail';
 import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
  'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'borough-outline', 'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
- 'bus-stop-points', 'station-points',
+ 'rail-low-casing','rail-high-casing','rail-low-lines','rail-high-lines','bus-stop-points', 'station-points',
 ];
 export default function MapView({queryActive,road,onStop,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{queryActive?:boolean;road:RoadHit|null;onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number;box?:[number,number,number,number]}}){
  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
+ const [nationalRail,setNationalRail]=useState<NationalRailData>();
+ const needsNationalRail=selected.some(id=>id.startsWith('national-rail:'));
+ useEffect(()=>{
+  if(!needsNationalRail||nationalRail)return;
+  const controller=new AbortController();
+  fetch('/data/national-rail.geojson',{signal:controller.signal}).then(response=>{
+   if(!response.ok)throw Error();
+   return response.json();
+  }).then(data=>{if(!controller.signal.aborted)setNationalRail(data);})
+   .catch(()=>{if(!controller.signal.aborted)setStatus('National Rail geometry could not load. Retry map.');});
+  return ()=>controller.abort();
+ },[needsNationalRail,nationalRail,attempt]);
+ const railIds=selected.filter(id=>/^(tube|overground|tfl|national-rail):/.test(id)).sort().join("|");
+ const display=useMemo(()=>railDisplay(underground,overground,modes,railIds.split("|"),nationalRail),[underground,overground,modes,railIds,nationalRail]);
+ const lastDisplay=useRef<typeof display|null>(null);
  const initialFit=useRef(false);
  const fit=(m:maplibregl.Map,id:string|null)=>{
   if(id?.startsWith('station:')||id?.startsWith('bus-stop:')){
@@ -35,11 +52,11 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   const indexedBounds=id?.startsWith('national-rail:')?rail?.find(o=>o.id===id)?.bounds:id?.startsWith('bus:')?buses?.find(route=>route.id===id)?.bounds:undefined;
   m.fitBounds(indexedBounds??(features?.length?bounds({features}):[-.51,51.28,.34,51.7]),{padding:40,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500});
  };
- useEffect(()=>{let m:maplibregl.Map;let observer:ResizeObserver;let disposed=false;setReady(false);setStatus('Loading London…');initialFit.current=false;
+ useEffect(()=>{let m:maplibregl.Map;let observer:ResizeObserver;let disposed=false,styleLoaded=false;setReady(false);setStatus('Loading London…');initialFit.current=false;
  try{m=new maplibregl.Map({container:host.current!,style:'https://tiles.openfreemap.org/styles/positron',transformStyle:withoutBasemapBoundaries,center:[-.1276,51.5072],zoom:9.5,dragRotate:false,touchPitch:false,pitchWithRotate:false,attributionControl:{compact:false}});map.current=m;
  m.on('dragstart',()=>m.getCanvas().classList.add('is-dragging'));
  m.on('dragend',()=>m.getCanvas().classList.remove('is-dragging'));
- m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}));m.on('error',e=>{if(!m.isStyleLoaded()&&!('tile' in e))setStatus('Map unavailable. Check your connection and retry.');});m.on('style.load',async ()=>{try{const [icon]=await Promise.all([busStopIcon(),registerStationIcons(m,()=>!disposed)]);if(!disposed){m.addImage('bus-stop',icon,{pixelRatio:2});setReady(true);setStatus('');}}catch{if(!disposed)setStatus('Station artwork could not load. Retry map.');}});observer=new ResizeObserver(()=>m.resize());observer.observe(host.current!);}catch{setStatus('This browser could not start the map. Enable WebGL or try another browser.');}
+ m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}));m.on('error',e=>{if(!disposed&&!styleLoaded&&!('tile' in e))setStatus('Map unavailable. Check your connection and retry.');});m.on('style.load',async ()=>{styleLoaded=true;try{const [icon]=await Promise.all([busStopIcon(),registerStationIcons(m,()=>!disposed)]);if(!disposed){m.addImage('bus-stop',icon,{pixelRatio:2});setReady(true);setStatus('');}}catch{if(!disposed)setStatus('Station artwork could not load. Retry map.');}});observer=new ResizeObserver(()=>m.resize());observer.observe(host.current!);}catch{setStatus('This browser could not start the map. Enable WebGL or try another browser.');}
  return()=>{disposed=true;observer?.disconnect();m?.remove();map.current=null;};},[attempt]);
  useEffect(()=>{const m=map.current;if(!m||!ready)return;
  const before=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])?.id;
@@ -83,15 +100,23 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   m.addSource('postcodes',{type:'geojson',data:postcodeRenderData(postcodes),tolerance:0,attribution:'Postcode boundaries: Google Maps; E20: <a href="https://en.wikipedia.org/w/index.php?oldid=1327761907">Wikipedia contributors</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)'});
   addDistrictLayers('postcode','postcodes',postcodeColour);
  }
- for(const [source,prefix,routes] of [['underground','tube',underground],['overground','overground',overground],['tfl-modes','mode',modes],['national-rail','national-rail',selected.some(id=>id.startsWith('national-rail:'))?'/data/national-rail.geojson':undefined]] as const){
+ for(const [source,prefix,routes] of [['underground','tube',underground],['overground','overground',overground],['tfl-modes','mode',modes],['national-rail','national-rail',nationalRail]] as const){
   if(!routes||m.getSource(source))continue;
   m.addSource(source,{type:'geojson',data:routes,tolerance:0,attribution:source==='national-rail'?'Rail geometry &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL)':'Route geometry ? <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL); service data ? TfL'});
   for(const casing of [true,false])addOverlay({
    id:prefix+(casing?'-casing':'-lines'),type:'line',source,filter,
    layout:{'line-cap':'round','line-join':'round'},
-   paint:{'line-color':casing?'#ffffff':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],8,casing?4:2,14,casing?7:4],'line-opacity':casing?.85:1}
+   paint:{'line-color':casing?'#ffffff':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],8,casing?4:2,14,casing?7:4],'line-opacity':0}
   });
  }
+
+ const railSource=m.getSource<maplibregl.GeoJSONSource>('rail-display');
+ if(railSource){if(lastDisplay.current!==display)railSource.setData(display);}
+ else{
+  m.addSource('rail-display',{type:'geojson',data:display,tolerance:0});
+  for(const layer of railLayers())addOverlay(layer);
+ }
+ lastDisplay.current=display;
  for(const id of ['national-rail-lines','national-rail-casing','county-fill','county-outline','bus-lines','bus-endpoints','borough-fill','borough-outline','postcode-fill','postcode-outline','tube-casing','tube-lines','overground-casing','overground-lines','mode-casing','mode-lines'])if(m.getLayer(id))m.setFilter(id,filter);
  if(stops){
   const markers=busStopMarkers(stops,new Set(selected));
@@ -117,7 +142,7 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   if(current&&(current.minzoom??0)!==wanted)m.setLayerZoomRange(layer,wanted,24);
  }
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
- },[stops,stations,counties,data,underground,overground,modes,postcodes,selected,ready,queryActive]);
+ },[stops,stations,counties,data,underground,overground,modes,nationalRail,display,postcodes,selected,ready,queryActive]);
  useEffect(()=>{if(!ready||!map.current||!focus.serial)return;if(focus.box)map.current.fitBounds(focus.box,{padding:32,maxZoom:16,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:550});else fit(map.current,focus.id);},[focus,ready]);
  useEffect(()=>{const m=map.current;if(!m||!ready)return;
   m.setFilter('road-hover',road?['!=',['get','id'],road.road.properties.id]:null);

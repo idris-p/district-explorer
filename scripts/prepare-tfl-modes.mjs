@@ -62,3 +62,5 @@ for(const [id,name,colour] of modes){
 }
 await writeFile('public/data/tfl-modes.geojson',JSON.stringify({type:'FeatureCollection',features}));
 await writeFile('public/data/tfl-modes-sources.json',JSON.stringify({revision,memberArchive,retrievedAt:new Date().toISOString(),sources},null,2));
+
+await import('./prepare-rail-corridors.mjs');

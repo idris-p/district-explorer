@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 import osmium
 
@@ -64,3 +65,5 @@ write("national-rail-index.json",index)
 with args.pbf.open("rb") as f:
     digest = hashlib.file_digest(f,"sha256").hexdigest()
 write("national-rail-sources.json",{"scope":"full","sourceUrl":"https://download.geofabrik.de/europe/great-britain-261130.osm.pbf","sha256":digest,"input":args.pbf.name,"relations":audit})
+if args.output.resolve() == Path("public/data").resolve():
+    subprocess.run(["node", "scripts/prepare-rail-corridors.mjs"], check=True)

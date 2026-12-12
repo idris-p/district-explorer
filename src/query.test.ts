@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {catalogue,memberships,type Entry} from './query';
+import {sharedStopMarkers,catalogue,memberships,referenceFilter,targetCategories,type Entry} from './query';
 import {spatialMatch} from './querySpatial';
 import {execute} from './queryExecute';
 import type {Geometry,Position} from 'geojson';
@@ -12,6 +12,20 @@ const poly=(x:number,y:number)=>entry('area',{type:'Polygon',coordinates:[ring(x
 const point=(x:number,y:number)=>entry('point',{type:'Point',coordinates:[x,y]});
 const line=(...coords:Position[])=>entry('line',{type:'LineString',coordinates:coords});
 const area=poly(0,0);
+it('offers the requested polygon reference combinations',()=>{
+ const types=['County','Borough','Postcode district'] as const;
+ const refs=types.map(type=>({...area,type}));
+ const allowed=[
+  [[],[1,2],[0,1],[1,2]],
+  [[0,2],[2],[0,1],[2]],
+  [[0,1,2],[0,1],[2],[0,1]]
+ ];
+ const index=memberships(new Map());
+ refs.forEach((target,i)=>['within','overlap','border','contains'].forEach((relation,j)=>{
+  const matches=refs.filter(referenceFilter([target],relation,index,target.category));
+  expect(matches).toEqual(allowed[i][j].map(k=>refs[k]));
+ }));
+});
 describe('spatial relationships',()=>{
  it('recognises facing postcode edges across narrow gaps and overlaps',()=>{
   const district:Entry={...area,type:'Postcode district'};
@@ -52,7 +66,7 @@ describe('query execution',()=>{
   expect((await run(station.category,'served',route.id)).ids).toEqual([station.id]);
   expect((await run(route.category,'serve',station.id)).ids).toEqual([route.id,other.id]);
   expect((await run(route.category,'stops',route.id)).ids).toEqual([other.id]);
-  expect((await run(area.category,'overlap',area.id)).ids).toEqual([]);
+  await expect(run(area.category,'overlap',area.id)).rejects.toThrow(/unavailable/);
   await expect(run(route.category,'serve',near.id)).rejects.toThrow(/unavailable/);
  });
  it('uses the bundled station and bus-stop membership IDs',async()=>{
@@ -66,6 +80,28 @@ describe('query execution',()=>{
   expect((await execute({category:'Stations',relation:'served',reference:'tube:victoria'},map)).ids).toEqual(served.map((f:any)=>f.properties.id));
   expect((await execute({category:'Bus routes',relation:'serve',reference:bus.id},map)).ids).toEqual(['bus:36']);
  });
+});
+it('matches distinct services at an interchange or individual bus stop',async()=>{
+ const tube:Entry={...line([0,0],[1,1]),type:'Underground line',category:'Underground lines'};
+ const rail:Entry={...tube,id:'rail',type:'National Rail operator',category:'National Rail operators'};
+ const station:Entry={...point(0,0),type:'Underground station',interchange:'hub',services:[tube.id]};
+ const railStation:Entry={...station,id:'platform',type:'National Rail station',services:[rail.id]};
+ const bus:Entry={...tube,id:'bus1',type:'Bus route',category:'Bus routes'};
+ const next={...bus,id:'bus2'};
+ const stop:Entry={...station,id:'stop',interchange:undefined,type:'Bus stop',services:[bus.id,next.id]};
+ const single={...stop,id:'single',services:[bus.id,bus.id]};
+ const map=new Map([tube,rail,station,railStation,bus,next,stop,single].map(o=>[o.id,o]));
+ const run=(category:string,reference:string)=>execute({category,relation:'stops',reference},map);
+ await expect(run(tube.category,railStation.id)).rejects.toThrow(/unavailable/);
+ expect((await run(tube.category,rail.id)).ids).toEqual([tube.id]);
+ expect(sharedStopMarkers(map,rail.id,[rail.id,tube.id])).toEqual([station.id,railStation.id]);
+ await expect(run(bus.category,stop.id)).rejects.toThrow(/unavailable/);
+ expect((await run(bus.category,bus.id)).ids).toEqual([next.id]);
+ expect(sharedStopMarkers(map,bus.id,[bus.id,next.id])).toEqual([stop.id]);
+ expect(sharedStopMarkers(map,bus.id,[bus.id])).toEqual([]);
+ await expect(run(bus.category,single.id)).rejects.toThrow(/unavailable/);
+ expect(targetCategories(tube)).toContain('TfL modes');
+ expect(targetCategories(station)).toEqual([station.category]);
 });
 it('finds London station, borough and postcode relationships in bundled geometries',async()=>{
  const load=(file:string)=>JSON.parse(readFileSync('public/data/'+file+'.geojson','utf8'));

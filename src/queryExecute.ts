@@ -15,7 +15,7 @@ async function routeParts(file:string){
 }
 export async function execute(query:Query,entries:Map<string,Entry>,index=memberships(entries)):Promise<Result>{
  const start=performance.now(),ref=entries.get(query.reference),targets=[...entries.values()].filter(t=>targetCategories(t).includes(query.category));
- if(!ref||!referenceFilter(targets,query.relation,index)(ref))throw Error('This relationship is unavailable for the selected objects.');
+ if(!ref||!referenceFilter(targets,query.relation,index,query.category)(ref))throw Error('This relationship is unavailable for the selected objects.');
  const service=relations.find(rule=>rule[0]===query.relation)?.[4]==='membership';
  if(!service){
   for(const o of [ref,...targets])if(!o.parts.length){

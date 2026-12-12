@@ -74,7 +74,7 @@ export default function PanelMenu({groups,onClear,...selection}:Props){
  {item.icon&&<Icon icon={item.icon}/>}<span>{item.label}</span></button>)}</div>:
  page.group==='TfL modes'&&page.icon!=='cable'?<div key={page.mode}>
   {renderGroup('TfL modes',true)}
-  <Region area={page.mode==='tram'?'Stops':'Stations'}>{()=>renderGroup(page.mode==='tram'?'Tram stops':'TfL stations')}</Region>
+  <Region area={page.mode==='tram'?'Stops':'Stations'}>{()=>renderGroup(page.mode==='tram'?'Tram stops':page.label+' stations')}</Region>
  </div>:page.group&&renderGroup(page.group,page.icon==='cable')}
  </div></>;
 }

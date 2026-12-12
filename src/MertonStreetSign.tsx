@@ -39,7 +39,7 @@ export default function MertonStreetSign({name,postcode,borough='Merton'}:{name:
   const scale=Math.min(1,available/Math.max(1,widest),(textRoom-nameGap)/Math.max(1,finalTextWidth));
   const rowWidth=finalTextWidth*scale+nameGap+emblemGap+emblemWidth;
   const width=Math.ceil(Math.max(widest*scale,rowWidth))+2*padding;
-  const logoX=separateRow?width-padding-emblemWidth:padding+rowWidth-emblemWidth;
+  const logoX=separateRow||!code?width-padding-emblemWidth:padding+rowWidth-emblemWidth;
   const codeX=logoX-emblemGap-codeWidth*scale;
   return {lines,size:36*scale,codeSize:postcodeSize*scale,width,logoX,codeX};
  },[name,code,gap,loaded,hasLogo,borough]);

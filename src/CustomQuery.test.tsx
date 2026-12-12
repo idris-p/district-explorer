@@ -6,8 +6,9 @@ import {readFileSync} from 'node:fs';
 import App from './App';
 import {execute} from './queryExecute';
 import type {Entry} from './query';
-const state=vi.hoisted(()=>({selected:[] as string[],focus:null as unknown}));
-vi.mock('./MapView',()=>({default:(props:typeof state)=>{state.selected=props.selected;state.focus=props.focus;return null;}}));
+import type {RoadHit} from './roads';
+const state=vi.hoisted(()=>({selected:[] as string[],focus:null as unknown,onRoad:(_hit:RoadHit)=>{}}));
+vi.mock('./MapView',()=>({default:(props:typeof state)=>{state.selected=props.selected;state.focus=props.focus;state.onRoad=props.onRoad;return null;}}));
 afterEach(()=>vi.unstubAllGlobals());
 it('builds, edits and closes a query while applying only successful selections',async()=>{
  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
@@ -32,7 +33,39 @@ it('builds, edits and closes a query while applying only successful selections',
  try{
   await act(async()=>root.render(<App/>));await click('Custom Query');await click('Close');
   expect(host.querySelector('[aria-label="Search map objects"]')).toBeTruthy();
-  await click('Custom Query');await select(0,'Underground stations');
+  await click('Custom Query');
+  const categories=Array.from(host.querySelectorAll('select')[0].options,o=>o.text);
+  expect(categories[1]).toBe('TfL stations');
+  for(const name of ['DLR','Elizabeth line','Trams','Cable Car'])expect(categories).not.toContain(name);
+  for(const name of ['DLR stations','Elizabeth line stations','Tram stops'])expect(categories).toContain(name);
+  await select(0,'TfL modes');await select(1,'serve');
+  await act(()=>(host.querySelector('[role=combobox]') as HTMLInputElement).focus());
+  expect(host.querySelector('[role=option]')?.getAttribute('data-id')).toMatch(/^station:tfl:/);
+  const input=host.querySelector('[role=combobox]') as HTMLInputElement;
+  await act(()=>{
+   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'HUBSRA');
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  expect(Array.from(host.querySelectorAll('[role=option]'),o=>o.getAttribute('data-id'))).toEqual(['station:tfl:HUBSRA']);
+  await pick('station:tfl:HUBSRA');await click('Run query');
+  expect(host.textContent).toContain('5 matching objects');
+  const selectionBeforeRoad=[...state.selected];
+  await act(()=>state.onRoad({location:[0,52],road:{type:'Feature',properties:{id:1,name:'Station Road'},geometry:{type:'MultiLineString',coordinates:[[[0,52],[0.001,52]]]}}}));
+  expect(host.querySelector('aside .road-details h2')?.textContent).toBe('Station Road');
+  expect(host.querySelector('.query-active')).toBeTruthy();
+  await act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Close road details"]')!.click());
+  expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(false);
+  expect(state.selected).toEqual(selectionBeforeRoad);
+  expect(state.selected).toEqual(expect.arrayContaining(['tube:central','tube:jubilee','overground:mildmay','tfl:dlr','tfl:elizabeth',
+   'station:tube:HUBSRA','station:overground:HUBSRA','station:dlr:HUBSRA','station:elizabeth:HUBSRA']));
+  expect(state.selected).not.toContain('station:rail:HUBSRA');
+  await click('Close');await click('Custom Query');
+  await select(0,'TfL modes');await select(1,'serve');
+  await act(()=>(host.querySelector('[role=combobox]') as HTMLInputElement).focus());
+  const tubeStation=host.querySelector<HTMLButtonElement>('[role=option][data-id*="tube"]')!;
+  await act(()=>tubeStation.click());await click('Run query');
+  expect(state.selected.some(id=>id.startsWith('tube:'))).toBe(true);expect(state.focus).toHaveProperty('box');
+  await click('Close');await click('Custom Query');await select(0,'Underground stations');
   expect(host.querySelectorAll('select')[1].textContent).not.toContain('share stops');
   await select(1,'served');await act(()=>(host.querySelector('[role=combobox]') as HTMLInputElement).focus());expect(host.querySelector('[role=listbox]')?.textContent).not.toContain('Bus route');
   await pick('tube:victoria');await click('Run query');

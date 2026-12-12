@@ -4,8 +4,8 @@ import type {Map as RailMap} from 'maplibre-gl';
 export const stationModes={
  tube:{type:'Underground station',colour:'#E32017'},
  overground:{type:'Overground station',colour:'#EE7C0E'},
- dlr:{type:'TfL station',colour:'#00A4A7'},
- elizabeth:{type:'TfL station',colour:'#6950A1'},
+ dlr:{type:'DLR station',colour:'#00A4A7'},
+ elizabeth:{type:'Elizabeth line station',colour:'#6950A1'},
  tram:{type:'Tram stop',colour:'#84B817'},
  rail:{type:'National Rail station',colour:'#ED1C24'},
 } as const;

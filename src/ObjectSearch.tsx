@@ -10,7 +10,7 @@ export interface SearchObject {
  area?:string;
  id:string;
  name:string;
- type:BusStopType|StationType|'National Rail operator'|'County'|'Borough'|'Underground line'|'Postcode district'|'TfL mode'|'Overground line'|'Bus route';
+ type:BusStopType|StationType|'TfL station'|'National Rail operator'|'County'|'Borough'|'Underground line'|'Postcode district'|'TfL mode'|'Overground line'|'Bus route';
  colour:string;
 }
 function isBusPoint(object:SearchObject){return object.type==='Bus stop'||object.type==='Bus stand';}

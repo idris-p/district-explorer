@@ -7,11 +7,12 @@ import ObjectGroup from './ObjectGroup';
 export function Builder({entries,session,datasetError,initial,onClose,onDone}:{entries:Map<string,Entry>;session:QuerySession;datasetError:string;initial?:Query;onClose:()=>void;onDone:(r:Result)=>void}){
  const [category,setCategory]=useState(initial?.category??''),[relation,setRelation]=useState(initial?.relation??''),[reference,setReference]=useState(initial?.reference??''),[filter,setFilter]=useState(initial?entries.get(initial.reference)?.name??'':''),[expanded,setExpanded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  useEffect(()=>{setBusy(false);return()=>session.cancel();},[session]);
- const all=useMemo(()=>[...entries.values()],[entries]),index=useMemo(()=>memberships(entries),[entries]);
+ const all=useMemo(()=>[...entries.values()].sort((a,b)=>Number(b.type==='TfL station')-Number(a.type==='TfL station')),[entries]);
+ const index=useMemo(()=>memberships(entries),[entries]);
  const targets=useMemo(()=>all.filter(e=>targetCategories(e).includes(category)),[all,category]);
  const refs=useMemo(()=>{
-  return relations.map(rule=>({rule,options:all.filter(referenceFilter(targets,rule[0],index))})).filter(r=>r.options.length);
- },[all,targets,index]);
+  return relations.map(rule=>({rule,options:all.filter(referenceFilter(targets,rule[0],index,category))})).filter(r=>r.options.length);
+ },[all,targets,index,category]);
  const options=refs.find(r=>r.rule[0]===relation)?.options??[],valid=options.some(o=>o.id===reference);
  const filtered=options.filter(o=>(o.name+' '+o.id).toLowerCase().includes(filter.toLowerCase())).slice(0,150);
  if(valid&&!filtered.some(o=>o.id===reference))filtered.unshift(entries.get(reference)!);

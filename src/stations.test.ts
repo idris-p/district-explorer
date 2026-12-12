@@ -40,7 +40,7 @@ it('shows the station card above a rail line',()=>{
 });
 it('includes enabled stations from the hovered interchange in panel order',()=>{
  const underground:SearchObject={...tube,type:'Underground station',colour:'#E32017'};
- const dlr:SearchObject={...stratford.find(f=>f.properties.mode==='dlr')!.properties,type:'TfL station',colour:'#00A4A7'};
+ const dlr:SearchObject={...stratford.find(f=>f.properties.mode==='dlr')!.properties,type:'DLR station',colour:'#00A4A7'};
  const hit=[{layer:{id:'station-points'},properties:{id:dlr.id}}];
  expect(hoverObjects(hit,new Map([underground,dlr].map(o=>[o.id,o])))).toEqual([underground,dlr]);
  expect(hoverObjects(hit,new Map([[dlr.id,dlr]]))).toEqual([dlr]);

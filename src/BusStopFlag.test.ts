@@ -64,10 +64,21 @@ it.each([['bus:601','bus:602'],['bus:60','bus:601','bus:602','bus:n68']])('group
 
 it('puts a short destination alongside towards and wraps longer directions beneath it',()=>{
  const multiline=render({...boarding[0],towards:'Acton or Northumberland Park'});
- expect(multiline).toContain('font-size="38">towards Acton or</text>');
+ expect(multiline).toContain('>towards Acton or</text>');
  expect(multiline).toContain('>Northumberland Park</text>');
- expect(render({...boarding[0],towards:'Acton'})).toContain('font-size="38">towards Acton</text>');
- expect(render({...boarding[0],towards:'Tottenham Court Road or Trafalgar Square'})).toContain('>towards</text>');
+ expect(render({...boarding[0],towards:'Acton'})).toContain('>towards Acton</text>');
+ const stop={...boarding[0],towards:'Tottenham Court Road or Trafalgar Square'};
+ expect(render(stop)).toContain('>towards Tottenham</text>');
+ expect(renderToStaticMarkup(createElement(BusStopFlag,{stop,names,towardsLayout:'header'}))).toContain('>towards</text>');
+});
+
+it('keeps Horn Park together when it fits alongside the remaining destinations',()=>{
+ const fits=render({...boarding[0],towards:'Lee or Horn Park'});
+ expect(fits).toContain('>towards Lee</text>');
+ expect(fits).toContain('>or Horn Park</text>');
+ const crowded=render({...boarding[0],towards:'Lee, Horn Park or Abbey Wood'});
+ expect(crowded).toContain('>towards Lee, Horn</text>');
+ expect(crowded).toContain('>Park or Abbey Wood</text>');
 });
 
 it('gives each Superloop route a red tile with white lettering and an Express caption',()=>{

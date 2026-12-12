@@ -16,12 +16,12 @@ function expressColour(name:string){
 }
 const night=(name:string)=>/^N\d/i.test(name);
 
-function panelLines(text:string,size:number,context:CanvasRenderingContext2D|null,maxWidth=panelTextWidth){
+function panelLines(text:string,size:number,context:CanvasRenderingContext2D|null,maxWidth=panelTextWidth,firstWordPrefix=''){
  const lines:string[]=[];
  let line='';
  if(context)context.font=`${size}px Railway, Arial`;
  for(const word of text.split(/\s+/)){
-  const next=line?line+' '+word:word;
+  const next=line?line+' '+word:firstWordPrefix+word;
   if(line&&(context?.measureText(next).width??next.length*size*.55)>maxWidth){
    lines.push(line);
    line=word;
@@ -31,7 +31,35 @@ function panelLines(text:string,size:number,context:CanvasRenderingContext2D|nul
  return lines;
 }
 
-export default function BusStopFlag({stop,names,stations,onRoute}:{stop:BusStop;names:Map<string,string>;stations?:Stations;onRoute?:(id:string)=>void}){
+function destinationLines(text:string,size:number,context:CanvasRenderingContext2D|null,maxWidth:number,prefix:string){
+ const rows=panelLines(text,size,context,maxWidth,prefix);
+ const fits=(line:string)=>(context?.measureText(line).width??line.length*size*.55)<=maxWidth;
+ // Work from the bottom so each move can use space freed on the following row.
+ for(let i=rows.length-2;i>=0;i--){
+  const left=rows[i];
+  const right=rows[i+1];
+  const split=left.match(/^(.*(?:,|\bor))\s+(.+)$/);
+  if(!split||/^(?:or\b|,)/.test(right)||/(?:,|\bor)$/.test(left))continue;
+  // A name spanning another row still wouldn't be whole after this move.
+  if(i+2<rows.length&&!/(?:,|\bor\b)/.test(right)&&!/^or\b/.test(rows[i+2]))continue;
+  const joined=split[2]+' '+right;
+  if(fits(joined)){
+   rows[i]=split[1];
+   rows[i+1]=joined;
+  }
+ }
+ for(let i=rows.length-2;i>=0;i--){
+  if(!rows[i].endsWith(' or'))continue;
+  const next='or '+rows[i+1];
+  if(fits(next)){
+   rows[i]=rows[i].slice(0,-3);
+   rows[i+1]=next;
+  }
+ }
+ return rows;
+}
+
+export default function BusStopFlag({stop,names,stations,onRoute,towardsLayout='inline'}:{stop:BusStop;names:Map<string,string>;stations?:Stations;onRoute?:(id:string)=>void;towardsLayout?:'inline'|'header'}){
  const [,setFontReady]=useState(false);
  useEffect(()=>{let mounted=true;document.fonts.load('40px Railway').then(()=>{if(mounted)setFontReady(true);});return()=>{mounted=false;};},[]);
  const context=typeof document==='undefined'?null:document.createElement('canvas').getContext('2d');
@@ -79,7 +107,9 @@ export default function BusStopFlag({stop,names,stations,onRoute}:{stop:BusStop;
  const towards=stop.towards?.replace(/\bor\b/gi,'or');
  const destinationSize=38;
  const towardsSize=31;
- const directions=panelLines(towards??'',destinationSize,context);
+ const directionTextWidth=width-2*12;
+ const header=towardsLayout==='header';
+ const directions=towards?.trim()?destinationLines(towards.trim(),destinationSize,context,directionTextWidth,header?'':'towards '):[];
  const routes=Array.from(new Set(stop.services)).map(id=>({id,name:names.get(id)??id.slice(4)}))
  const services=routes.filter(route=>!/^6\d{2}$/.test(route.name))
   .sort((a,b)=>Number(night(a.name))-Number(night(b.name))||routeOrder.compare(a.name,b.name));
@@ -91,23 +121,15 @@ export default function BusStopFlag({stop,names,stations,onRoute}:{stop:BusStop;
  const directionY=nameY+nameHeight;
  const directionLineSpacing=43;
  const directionHeight=directions.length?Math.max(125,55+directions.length*directionLineSpacing):0;
-
- const phrase='towards '+(directions[0]??'');
- if(context)context.font=`${destinationSize}px Railway, Arial`;
- const phraseMetrics=context?.measureText(phrase);
- const inlineDirection=directions.length>0&&(phraseMetrics?.width??phrase.length*destinationSize*.55)<=panelTextWidth;
- let headingAscent=inlineDirection?28:23;
+ let headingAscent=header?23:28;
  let lastDescent=8;
- if(inlineDirection&&phraseMetrics&&context){
-  headingAscent=phraseMetrics.actualBoundingBoxAscent;
-  lastDescent=directions.length===1?phraseMetrics.actualBoundingBoxDescent:
-   context.measureText(directions[directions.length-1]).actualBoundingBoxDescent;
- }else if(context&&directions.length){
+ if(context&&directions.length){
+  context.font=`${destinationSize}px Railway, Arial`;
   lastDescent=context.measureText(directions[directions.length-1]).actualBoundingBoxDescent;
-  context.font=`${towardsSize}px Railway, Arial`;
-  headingAscent=context.measureText('towards').actualBoundingBoxAscent;
+  context.font=`${header?towardsSize:destinationSize}px Railway, Arial`;
+  headingAscent=context.measureText(header?'towards':directions[0]).actualBoundingBoxAscent;
  }
- const destinationBaselineOffset=inlineDirection?0:directionLineSpacing;
+ const destinationBaselineOffset=header?directionLineSpacing:0;
  const baselineSpan=destinationBaselineOffset+directionLineSpacing*(directions.length-1);
  const headingY=directionY+(directionHeight+headingAscent-baselineSpan-lastDescent)/2;
  const tilesY=directionY+directionHeight;
@@ -116,16 +138,17 @@ export default function BusStopFlag({stop,names,stations,onRoute}:{stop:BusStop;
  const horizontalDividers=[nameY,...(directionHeight?[directionY]:[]),...Array.from({length:rowCount},(_,row)=>tilesY+row*rowHeight)];
  const lines=(rows:string[],y:number,size:number,step:number)=>rows.map((line,index)=>{
   if(context)context.font=`${size}px Railway, Arial`;
-  const fit=context&&context.measureText(line).width>panelTextWidth?panelTextWidth:undefined;
+  const measured=context?.measureText(line).width??line.length*size*.55;
+  const fit=measured>directionTextWidth?directionTextWidth:undefined;
   return <text key={index} x={width/2} y={y+step*index} fontSize={size} textLength={fit} lengthAdjust="spacingAndGlyphs">{line}</text>;
  });
  return <svg className="bus-stop-flag" preserveAspectRatio="none" viewBox={`0 0 ${width} ${height}`} textAnchor="middle" role={onRoute?'group':'img'} aria-label={[...nameParts,...symbols.map(symbol=>symbol.label),stop.pointLetter&&'Stop '+stop.pointLetter,towards&&'towards '+towards,...tiles.map(s=>s==='school'?'School Buses stop here':[expressColour(s.name)&&'Express',s.name,stop.serviceHours?.[s.id]&&'24 hours '+stop.serviceHours[s.id]].filter(Boolean).join(' '))].filter(Boolean).join(', ')}>
   <rect width={width} height={height} fill="white"/>
   <image href="/icons/transport/bus_stop_roundel.svg" x="43.5" y="49.5" width="370" height="301"/>
   {namePanel}
-  {directions.length>0&&<g><rect y={directionY} width={width} height={directionHeight} fill="#e4e3df"/>{inlineDirection
-   ?<><text x={width/2} y={headingY} fontSize={destinationSize}>{phrase}</text>{lines(directions.slice(1),headingY+directionLineSpacing,destinationSize,directionLineSpacing)}</>
-   :<><text x={width/2} y={headingY} fontSize={towardsSize}>towards</text>{lines(directions,headingY+destinationBaselineOffset,destinationSize,directionLineSpacing)}</>}</g>}
+  {directions.length>0&&<g><rect y={directionY} width={width} height={directionHeight} fill="#e4e3df"/>
+   {header&&<text x={width/2} y={headingY} fontSize={towardsSize}>towards</text>}
+   {lines(directions,headingY+destinationBaselineOffset,destinationSize,directionLineSpacing)}</g>}
   {Array.from({length:rowCount*3},(_,index)=>{
    const tile=tiles[index];
    const route=tile==='school'?undefined:tile;

@@ -7,9 +7,35 @@ import App from './App';
 import {execute} from './queryExecute';
 import type {Entry} from './query';
 import type {RoadHit} from './roads';
-const state=vi.hoisted(()=>({selected:[] as string[],focus:null as unknown,onRoad:(_hit:RoadHit)=>{}}));
-vi.mock('./MapView',()=>({default:(props:typeof state)=>{state.selected=props.selected;state.focus=props.focus;state.onRoad=props.onRoad;return null;}}));
+const state=vi.hoisted(()=>({selected:[] as string[],focus:null as unknown,onRoad:(_hit:RoadHit)=>{},onStop:(_id:string)=>{}}));
+vi.mock('./MapView',()=>({default:(props:typeof state)=>{state.selected=props.selected;state.focus=props.focus;state.onRoad=props.onRoad;state.onStop=props.onStop;return null;}}));
 afterEach(()=>vi.unstubAllGlobals());
+it('adds every school route serving Ashcroft Court to the existing map selection',async()=>{
+ vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+ vi.stubGlobal('fetch',async(url:string)=>({ok:true,json:async()=>JSON.parse(readFileSync('public'+url,'utf8'))}));
+ const host=document.createElement('div');
+ const root=createRoot(host);
+ Object.defineProperty(document,'fonts',{configurable:true,value:{load:async()=>[]}});
+ try{
+  await act(async()=>root.render(<App/>));
+  await act(async()=>state.onStop('bus-stop:490003425E'));
+  const panel=host.querySelector('.object-details')!;
+  expect(panel.querySelector('h2')).toBeNull();
+  const details=panel.querySelector('dl')!;
+  expect(Array.from(details.children,field=>field.textContent)).toEqual([
+   'Name','Ashcroft Court','Stop letter','—','Stop ID','490003425E','Routes','125, 251, 34, 628, 688',
+  ]);
+  const route=host.querySelector('[aria-label="Show route 34 on the map"]')!;
+  await act(()=>{route.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+  const selectedRoutes=()=>state.selected.filter(id=>id.startsWith('bus:'));
+  expect(selectedRoutes()).toEqual(['bus:34']);
+  const school=host.querySelector('[aria-label="Show all school routes serving this stop on the map"]')!;
+  await act(()=>{school.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));});
+  expect(selectedRoutes()).toEqual(['bus:34','bus:628','bus:688']);
+  await act(()=>{school.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+  expect(selectedRoutes()).toEqual(['bus:34','bus:628','bus:688']);
+ }finally{await act(()=>root.unmount());Reflect.deleteProperty(document,'fonts');}
+});
 it('builds, edits and closes a query while applying only successful selections',async()=>{
  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
  vi.stubGlobal('fetch',async(url:string)=>({ok:true,json:async()=>JSON.parse(readFileSync('public'+url,'utf8'))}));
@@ -19,6 +45,7 @@ it('builds, edits and closes a query while applying only successful selections',
   async postMessage(data:any){if(data.entries)this.entries=data.entries;if(data.query)this.onmessage({data:{serial:data.serial,...(fail?{error:'Geometry unavailable'}:{result:await execute(data.query,this.entries)})}});}
  }
  vi.stubGlobal('Worker',WorkerStub);
+ Object.defineProperty(document,'fonts',{configurable:true,value:{load:async()=>[]}});
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
  const find=(label:string)=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===label)!;
  const click=async(label:string)=>{await act(()=>find(label).click());};
@@ -53,8 +80,15 @@ it('builds, edits and closes a query while applying only successful selections',
   await pick('station:tfl:HUBSRA');await click('Run query');
   expect(host.textContent).toContain('5 matching objects');
   const selectionBeforeRoad=[...state.selected];
+  await act(()=>state.onStop('bus-stop:490003425E'));
+  const stopPanel=host.querySelector('.object-details')!;
+  expect(stopPanel.querySelector('dd')?.textContent).toBe('Ashcroft Court');
+  expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(true);
+  await act(()=>stopPanel.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')!.click());
+  expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(false);
+  expect(state.selected).toEqual(selectionBeforeRoad);
   await act(()=>state.onRoad({location:[0,52],road:{type:'Feature',properties:{id:1,name:'Station Road'},geometry:{type:'MultiLineString',coordinates:[[[0,52],[0.001,52]]]}}}));
-  expect(host.querySelector('aside .road-details h2')?.textContent).toBe('Station Road');
+  expect(host.querySelector('[aria-label="Road details"] dd')?.textContent).toBe('Station Road');
   expect(host.querySelector('.query-active')).toBeTruthy();
   await act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Close road details"]')!.click());
   expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(false);
@@ -87,5 +121,5 @@ it('builds, edits and closes a query while applying only successful selections',
   expect(state.selected).toEqual(['tube:northern']);
   await click('Fit all results');await click('Close');expect(state.selected).toEqual(['tube:northern']);
   expect(host.querySelector('[aria-label="Search map objects"]')).toBeTruthy();
- }finally{await act(()=>root.unmount());host.remove();}
+ }finally{await act(()=>root.unmount());host.remove();Reflect.deleteProperty(document,'fonts');}
 },30000);

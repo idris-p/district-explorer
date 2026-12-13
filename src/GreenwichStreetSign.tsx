@@ -17,24 +17,25 @@ export default function GreenwichStreetSign({name,postcode}:{name:string;postcod
   ctx.font='bold 16px '+family;
   const hasCode=postcode!=='Unavailable';
   const codeWidth=hasCode?Math.max(...postcode.split(', ').map(measure)):0;
-  const margin=hasCode?31-codeWidth/2:3;
-  const crestX=6+margin;
-  const rightInset=crestX;
+  const crestGap=4;
+  const crestX=6+7;
+  const rightInset=hasCode?11:9;
   const codeSpace=hasCode?codeWidth+9:0;
   ctx.font='bold 34px '+family;
-  const maxWidth=380-(crestX+62+margin)-codeSpace-rightInset;
-  const {lines,width,size}=streetSignLayout(name.toUpperCase(),maxWidth,34,measure);
+  const crestWidth=56;
+  const nameLeft=crestX+crestWidth+crestGap;
+  const maxWidth=380-nameLeft-codeSpace-rightInset;
+  const {lines,width,size}=streetSignLayout(name.toUpperCase(),maxWidth,34,measure,maxWidth);
   const extraHeight=(lines.length-1)*36;
-  const plateHeight=86+extraHeight;
-  const crestHeight=83;
-  const crestWidth=62;
-  const nameLeft=crestX+crestWidth+margin;
+  const lastBaseline=42+extraHeight;
+  const plateHeight=lastBaseline+34;
+  const crestHeight=63;
   ctx.font='italic 16px "Greenwich Georgia", Georgia, serif';
   const captionWidth=measure('Royal Borough of Greenwich');
   const plateWidth=Math.ceil(nameLeft+Math.max(width+codeSpace,captionWidth)+rightInset);
   const centre=Math.max(nameLeft+width/2,nameLeft+captionWidth/2);
   return {lines,size,plateWidth,plateHeight,crestWidth,crestHeight,crestX,nameLeft,
-   lastBaseline:46+extraHeight,centre,postcodeCentre:plateWidth-rightInset-codeWidth/2};
+   lastBaseline,centre,postcodeCentre:plateWidth-rightInset-codeWidth/2};
  },[name,postcode,loaded]);
  return <svg className="greenwich-sign" viewBox={`0 0 ${plateWidth} ${plateHeight}`} style={{width:(100*plateWidth/380)+'%',maxWidth:'100%'}} role="img" aria-label={[name,'Royal Borough of Greenwich',...codes].join(', ')}>
   <title>{name} — Royal Borough of Greenwich {codes.join(', ')}</title>

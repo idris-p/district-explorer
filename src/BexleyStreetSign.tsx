@@ -4,11 +4,13 @@ import {streetSignLayout} from './streetSignLayout';
 const streetFont='"Bexley Kindersley", serif';
 const boroughFont='"Bexley Optima", sans-serif';
 const borough='London Borough of Bexley';
-const textLeft=12; // Six units inside the black frame.
-const logoWidth=56,logoRight=16,textGap=12;
-const textRightInset=logoRight+logoWidth+textGap;
+const suttonInset=18; // Twelve units inside the six-unit frame.
+const logoWidth=44,logoRight=16,textGap=12;
 
-export default function BexleyStreetSign({name}:{name:string}){
+
+export default function BexleyStreetSign({name,sutton=false}:{name:string,sutton?:boolean}){
+ const textLeft=sutton?suttonInset:12;
+ const textRightInset=sutton?textLeft:logoRight+logoWidth+textGap;
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{
   let active=true;
@@ -25,25 +27,27 @@ export default function BexleyStreetSign({name}:{name:string}){
   ctx.font='36px '+streetFont;
 
   const maxWidth=380-textLeft-textRightInset;
-  const street=streetSignLayout(name.toUpperCase(),maxWidth,36,measure,maxWidth);
+  // Prefer one line while the name fits at 30 units or larger.
+  const street=streetSignLayout(name.toUpperCase(),maxWidth,36,measure,maxWidth*36/30);
   ctx.font=street.size+'px '+streetFont;
   const glyphs=street.lines.map(line=>ctx.measureText(line));
   const headingBaseline=10+heading.actualBoundingBoxAscent;
-  let top=headingBaseline+heading.actualBoundingBoxDescent+4;
+  let top=sutton?suttonInset:headingBaseline+heading.actualBoundingBoxDescent+4;
   const baselines=glyphs.map(metrics=>{
    const baseline=top+metrics.actualBoundingBoxAscent;
    top=baseline+metrics.actualBoundingBoxDescent+4;
    return baseline;
   });
-  const height=Math.ceil(Math.max(top+6,logoWidth+16));
-  const offset=(height-(top+6))/2;
-  return {...street,headingBaseline:headingBaseline+offset,baselines:baselines.map(y=>y+offset),height,width:textLeft+Math.ceil(Math.max(heading.width,street.width))+textRightInset};
- },[name,loaded]);
+  const contentHeight=top+(sutton?suttonInset-4:6);
+  const height=Math.ceil(Math.max(contentHeight,sutton?0:logoWidth+16));
+  const offset=(height-contentHeight)/2;
+  return {...street,headingBaseline:headingBaseline+offset,baselines:baselines.map(y=>y+offset),height,width:textLeft+Math.ceil(Math.max(sutton?0:heading.width,street.width))+textRightInset};
+ },[name,loaded,sutton,textLeft,textRightInset]);
  const textCentre=(textLeft+width-textRightInset)/2;
- return <svg className="street-sign" viewBox={`0 0 ${width} ${height}`} style={{width:Math.min(100,100*width/380)+'%'}} role="img" aria-label={[name,borough].join(', ')}>
+ return <svg className="street-sign" viewBox={`0 0 ${width} ${height}`} style={{width:Math.min(100,100*width/380)+'%'}} role="img" aria-label={sutton?name:[name,borough].join(', ')}>
   <rect x="3" y="3" width={width-6} height={height-6} fill="#fff" stroke="#000" strokeWidth="6"/>
-  <text x={textCentre} y={headingBaseline} textAnchor="middle" fontFamily={boroughFont} fontSize="16" fill="#0c3274">{borough.toUpperCase()}</text>
+  {!sutton&&<text x={textCentre} y={headingBaseline} textAnchor="middle" fontFamily={boroughFont} fontSize="16" fill="#0c3274">{borough.toUpperCase()}</text>}
   {lines.map((line,i)=><text key={i} x={textCentre} y={baselines[i]} textAnchor="middle" fontSize={size} fontFamily={streetFont} fill="#000">{line}</text>)}
-  <image href="/icons/boroughs/bexley_ciu.png" x={width-logoRight-logoWidth} y={(height-logoWidth)/2} width={logoWidth} height={logoWidth}/>
+  {!sutton&&<image href="/icons/boroughs/bexley_ciu.png" x={width-logoRight-logoWidth} y={(height-logoWidth)/2} width={logoWidth} height={logoWidth}/>}
  </svg>;
 }

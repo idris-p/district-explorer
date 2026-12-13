@@ -12,6 +12,16 @@ const poly=(x:number,y:number)=>entry('area',{type:'Polygon',coordinates:[ring(x
 const point=(x:number,y:number)=>entry('point',{type:'Point',coordinates:[x,y]});
 const line=(...coords:Position[])=>entry('line',{type:'LineString',coordinates:coords});
 const area=poly(0,0);
+it('intersects verified service memberships before combining OR branches',async()=>{
+ const routes=['a','b','c'].map(id=>({...line([0,0],[1,1]),id}));
+ const stations=[['a'],['b'],['b','c'],['a','b','c'],['c']].map((services,i)=>({
+  ...point(0,0),id:'station'+i,category:'stations',services
+ }));
+ const entries=new Map([...routes,...stations].map(o=>[o.id,o]));
+ const result=await execute({category:'stations',relation:'served',reference:'a',
+  conditions:[{operator:'OR',reference:'b'},{operator:'AND',reference:'c'}]},entries);
+ expect(result.ids).toEqual(['station0','station2','station3']);
+});
 it('offers the requested polygon reference combinations',()=>{
  const types=['County','Borough','Postcode district'] as const;
  const refs=types.map(type=>({...area,type}));

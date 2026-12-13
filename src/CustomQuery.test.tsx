@@ -50,8 +50,8 @@ it('builds, edits and closes a query while applying only successful selections',
  const find=(label:string)=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===label)!;
  const click=async(label:string)=>{await act(()=>find(label).click());};
  const select=async(index:number,value:string)=>{if(index===0){await act(()=>host.querySelector<HTMLButtonElement>('#find-all-category')!.click());for(const name of ['Transport','TfL',...(value.startsWith('Underground')?['Underground']:[]),value])await act(()=>Array.from(host.querySelectorAll<HTMLButtonElement>('[data-choice]')).find(b=>b.firstChild?.textContent===name)!.click());return;}const el=host.querySelector('select')!;await act(()=>{el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));});};
- const pick=async(id:string)=>{
-  const input=host.querySelector('[role=combobox]') as HTMLInputElement;
+ const pick=async(id:string,index=0)=>{
+  const input=host.querySelectorAll<HTMLInputElement>('input[role=combobox]')[index];
   await act(()=>input.focus());
   const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!;
   await act(()=>{setter.call(input,id);input.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -119,7 +119,22 @@ it('builds, edits and closes a query while applying only successful selections',
   expect(selectAll.checked).toBe(true);
   await act(()=>selectAll.click());
   expect(state.selected).toEqual(['tube:northern']);
-  await click('Fit all results');await click('Close');expect(state.selected).toEqual(['tube:northern']);
+  await click('Fit all results');
+  await act(()=>host.querySelector<HTMLButtonElement>('.query-active')!.click());
+  await click('+ AND');expect(find('Run query').disabled).toBe(true);
+  await pick('tube:jubilee',1);
+  const operator=host.querySelector<HTMLSelectElement>('[aria-label="Operator before object 2"]')!;
+  await act(()=>{operator.value='OR';operator.dispatchEvent(new Event('change',{bubbles:true}));});
+  await click('+ AND');await pick('tube:victoria',2);
+  await click('+ OR');await act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Remove object 4"]')!.click());
+  await click('Run query');
+  const summary=host.querySelector('.query-results p')!;
+  expect(summary.textContent).toMatch(/Northern.* OR \(Jubilee.* AND Victoria.*\)/i);
+  expect(state.selected).toEqual(expect.arrayContaining(['tube:northern','tube:jubilee','tube:victoria']));
+  await act(()=>host.querySelector<HTMLButtonElement>('.query-active')!.click());
+  expect(host.querySelectorAll('input[role=combobox]')).toHaveLength(3);
+  await act(()=>host.querySelector<HTMLButtonElement>('.query-builder header button')!.click());
+  await click('Close');
   expect(host.querySelector('[aria-label="Search map objects"]')).toBeTruthy();
  }finally{await act(()=>root.unmount());host.remove();Reflect.deleteProperty(document,'fonts');}
 },30000);

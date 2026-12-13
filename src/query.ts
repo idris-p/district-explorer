@@ -5,7 +5,17 @@ import type {BusStop} from './busStops';
 export type Kind='point'|'line'|'polygon';
 export type Box=[number,number,number,number];
 export interface Entry extends SearchObject {category:string;kind:Kind;box:Box;services:string[];parts:Geometry[];members?:string[];tflStationId?:string}
-export type Query={category:string;relation:string;reference:string};
+export type Operator='AND'|'OR';
+export type Condition={operator:Operator;reference:string};
+export type Query={category:string;relation:string;reference:string;conditions?:Condition[]};
+export function referenceGroups(query:Query){
+ const groups=[[query.reference]];
+ for(const condition of query.conditions??[]){
+  if(condition.operator==='OR')groups.push([]);
+  groups[groups.length-1].push(condition.reference);
+ }
+ return groups;
+}
 export type Result={query:Query;reference:string;ids:string[];status:'success';duration:number};
 const kinds:Partial<Record<SearchObject['type'],Kind>>={County:'polygon',Borough:'polygon','Postcode district':'polygon','Bus route':'line','National Rail operator':'line','TfL mode':'line','Underground line':'line','Overground line':'line'};
 export function extent(boxes:Box[]):Box {

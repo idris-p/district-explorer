@@ -1,5 +1,5 @@
 import type {Entry, Query, Result} from './query';
-import {relations,targetCategories,referenceFilter,memberships,serviceMatch} from './query';
+import {relations,targetCategories,referenceFilter,referenceGroups,memberships,serviceMatch} from './query';
 import {spatialMatch} from './querySpatial';
 import type {FeatureCollection,Geometry} from 'geojson';
 
@@ -14,17 +14,25 @@ async function routeParts(file:string){
  return routeFiles.get(file)!;
 }
 export async function execute(query:Query,entries:Map<string,Entry>,index=memberships(entries)):Promise<Result>{
- const start=performance.now(),ref=entries.get(query.reference),targets=[...entries.values()].filter(t=>targetCategories(t).includes(query.category));
- if(!ref||!referenceFilter(targets,query.relation,index,query.category)(ref))throw Error('This relationship is unavailable for the selected objects.');
+ const start=performance.now(),targets=[...entries.values()].filter(t=>targetCategories(t).includes(query.category));
+ const groups=referenceGroups(query);
+ const compatible=referenceFilter(targets,query.relation,index,query.category);
+ const references=[...new Set(groups.flat())].map(id=>{
+  const ref=entries.get(id);
+  if(!ref||!compatible(ref))throw Error('This relationship is unavailable for the selected objects.');
+  return ref;
+ });
  const service=relations.find(rule=>rule[0]===query.relation)?.[4]==='membership';
  if(!service){
-  for(const o of [ref,...targets])if(!o.parts.length){
+  for(const o of [...references,...targets])if(!o.parts.length){
    const file=o.type==='Bus route'?'bus-routes':o.type==='National Rail operator'?'national-rail':'';
    if(!file)throw Error('Missing geometry for '+o.name);
    o.parts=(await routeParts(file)).get(o.id)??[];
    if(!o.parts.length)throw Error('Missing geometry for '+o.name);
   }
  }
- const ids=targets.filter(t=>t.id!==ref.id&&(service?serviceMatch(t,ref,query.relation,index):spatialMatch(t,ref,query.relation))).map(t=>t.id);
- return {query,reference:ref.id,ids,status:'success',duration:performance.now()-start};
+ const matches=new Map(references.map(ref=>[ref.id,new Set(targets.filter(t=>t.id!==ref.id&&
+  (service?serviceMatch(t,ref,query.relation,index):spatialMatch(t,ref,query.relation))).map(t=>t.id))]));
+ const ids=targets.filter(t=>groups.some(group=>group.every(id=>matches.get(id)!.has(t.id)))).map(t=>t.id);
+ return {query,reference:query.reference,ids,status:'success',duration:performance.now()-start};
 }

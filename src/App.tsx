@@ -1,6 +1,6 @@
 import {QuerySession} from './querySession';
 import {Builder,Results} from './CustomQuery';
-import {sharedStopMarkers,catalogue,extent,type Box,type Entry,type Result} from './query';
+import {sharedStopMarkers,referenceGroups,catalogue,extent,type Box,type Entry,type Result} from './query';
 import BusStopFlag from './BusStopFlag';
 import {streetSignPostcode} from './streetSignPostcode';
 import RedbridgeStreetSign from './RedbridgeStreetSign';
@@ -82,7 +82,12 @@ export default function App(){
  const entries=useMemo(()=>builder||result?catalogue(groups,[counties.data,boroughs.data,postcodes.data,tube.data,overground.data,modes.data,stations.data],stops.data??[],[...buses.data??[],...rail.data??[]]):new Map<string,Entry>(),[!!(builder||result),counties.data,boroughs.data,postcodes.data,tube.data,overground.data,modes.data,stations.data,stops.data,buses.data,rail.data]);
  const mapSelection=useMemo(()=>{
   if(!result)return selected;
-  if(result.query.relation==='stops')return [...selected,...sharedStopMarkers(entries,result.reference,selected)];
+  if(result.query.relation==='stops'){
+   const enabled=new Set(selected);
+   const matches=result.ids.filter(id=>enabled.has(id));
+   const references=new Set(referenceGroups(result.query).flat());
+   return [...new Set([...selected,...[...references].flatMap(ref=>sharedStopMarkers(entries,ref,matches))])];
+  }
   return [...new Set(selected.flatMap(id=>entries.get(id)?.members??[id]))];
  },[entries,result,selected]);
  const {visible,forced}=exact?{visible:mapSelection,forced:new Map<string,string>()}:stationSelection(stations.data,mapSelection,names,stops.data);
@@ -90,12 +95,13 @@ export default function App(){
  useEffect(()=>()=>session.dispose(),[session]);
  function fitQuery(r:Result,all=false){
   const ref=entries.get(r.reference)!;
-  const box=extent((all||ref.kind==='point'?[r.reference,...r.ids]:[r.reference]).map(id=>entries.get(id)!.box));
+  const references=referenceGroups(r.query).flat();
+  const box=extent((all||references.length>1||ref.kind==='point'?[...references,...r.ids]:references).map(id=>entries.get(id)!.box));
   setFocus(f=>({id:null,serial:f.serial+1,box}));
  }
  function showResult(r:Result){
   setExact(true);setResult(r);setBuilder(false);setRoad(null);setStop(null);setOpen(true);
-  setSelected([r.reference,...r.ids]);fitQuery(r);
+  setSelected([...new Set([...referenceGroups(r.query).flat(),...r.ids])]);fitQuery(r);
  }
  const hasData=groups.some(group=>group.dataset.data);
  const firstError=groups.find(group=>group.dataset.error)?.dataset.error??'';

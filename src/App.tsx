@@ -5,6 +5,11 @@ import BusStopFlag from './BusStopFlag';
 import {streetSignPostcode} from './streetSignPostcode';
 import RedbridgeStreetSign from './RedbridgeStreetSign';
 import HaveringStreetSign from './HaveringStreetSign';
+import EnfieldStreetSign from './EnfieldStreetSign';
+import HarrowStreetSign from './HarrowStreetSign';
+import BarnetStreetSign from './BarnetStreetSign';
+import HaringeyStreetSign from './HaringeyStreetSign';
+import BarkingDagenhamStreetSign from './BarkingDagenhamStreetSign';
 import MertonStreetSign from './MertonStreetSign';
 import CroydonStreetSign from './CroydonStreetSign';
 import WandsworthStreetSign from './WandsworthStreetSign';
@@ -130,9 +135,15 @@ export default function App(){
     {signBoroughs.includes('Hammersmith and Fulham')&&<HammersmithFulhamStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Kensington and Chelsea')&&<KensingtonChelseaStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Islington')&&<IslingtonStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
+    {signBoroughs.includes('Brent')&&<IslingtonStreetSign borough="Brent" name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Camden')&&<CamdenStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Redbridge')&&<RedbridgeStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Havering')&&<HaveringStreetSign name={road.road.properties.name}/>}
+    {signBoroughs.includes('Enfield')&&<EnfieldStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
+    {signBoroughs.includes('Harrow')&&<HarrowStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
+    {signBoroughs.includes('Barnet')&&<BarnetStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
+    {signBoroughs.includes('Haringey')&&<HaringeyStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
+    {signBoroughs.includes('Barking and Dagenham')&&<BarkingDagenhamStreetSign name={road.road.properties.name}/>}
     {signBoroughs.includes('Waltham Forest')&&<MertonStreetSign borough="Waltham Forest" name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Merton')&&<MertonStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Croydon')&&<CroydonStreetSign name={road.road.properties.name}/>}

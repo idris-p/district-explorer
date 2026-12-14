@@ -1,0 +1,1156 @@
+Greater London localities by borough
+
+Numbers count distinct named or numbered roads with at least one sample in that locality.
+A road may span multiple localities. Check small counts for potential boundary spillover.
+
+Barking and Dagenham (14)
+--------------------
+Barking — 408
+Dagenham — 367
+Becontree — 219
+Chadwell Heath — 130
+Becontree Heath — 106
+Marks Gate — 46
+Goodmayes — 29
+Romford — 24
+Creekmouth — 20
+Rush Green — 14
+South Hornchurch — 9
+Loxford — 6
+Rainham — 2
+Elm Park — 1
+
+Barnet (54)
+------
+Finchley — 464
+Barnet — 403
+Hendon — 290
+Edgware — 271
+Friern Barnet — 209
+Mill Hill — 177
+Colindale — 159
+Burnt Oak — 150
+Golders Green — 104
+Whetstone — 83
+Cricklewood — 80
+West Finchley — 78
+Hampstead — 77
+Temple Fortune — 74
+Chipping Barnet — 64
+East Finchley — 64
+North Finchley — 55
+Woodside Park — 53
+Childs Hill — 48
+East Barnet — 47
+Hampstead Garden Suburb — 46
+Osidge — 44
+Totteridge — 44
+Brent Cross — 41
+Arkley — 39
+West Hendon — 39
+The Hyde — 38
+Barnet Gate — 35
+Cockfosters — 35
+New Barnet — 35
+Brunswick Park — 34
+Hadley — 31
+Oakleigh Park — 29
+New Southgate — 27
+Staples Corner — 22
+Southgate — 19
+Colney Hatch — 15
+North End — 14
+Little Stanmore — 13
+Rowley Green — 10
+Fallow Corner — 8
+Stanmore — 8
+Dollis Hill — 7
+Borehamwood — 6
+Kingsbury — 6
+Monken Hadley — 6
+Church End — 5
+Coldfall — 5
+Underhill — 4
+Ducks Island — 3
+Canons Park — 2
+Fortis Green — 2
+Hadley Wood — 1
+Muswell Hill — 1
+
+Bexley (34)
+------
+Sidcup — 246
+Bexleyheath — 232
+Erith — 170
+Bexley — 151
+Lower Belvedere — 127
+West Heath — 109
+Crayford — 105
+Welling — 104
+East Wickham — 103
+Barnehurst — 98
+Thamesmead — 96
+Northumberland Heath — 94
+Blackfen — 76
+Slade Green — 69
+Blendon — 62
+North End — 61
+Lessness Heath — 56
+Falconwood — 55
+Longlands — 53
+Upper Belvedere — 49
+Foots Cray — 47
+Barnes Cray — 42
+Ruxley — 30
+Coldblow — 22
+Abbey Wood — 20
+Avery Hill — 17
+North Cray — 16
+Old Bexley — 16
+Albany Park — 8
+Joyden's Wood — 8
+Dartford — 5
+New Eltham — 5
+St Paul's Cray — 4
+Eltham — 2
+
+Brent (48)
+-----
+Wembley — 360
+Willesden — 141
+Kingsbury — 137
+Church End — 118
+Kenton — 114
+Neasden — 109
+Tokyngton — 97
+Alperton — 94
+Dollis Hill — 94
+Sudbury — 84
+Kilburn — 82
+Harlesden — 81
+Preston — 63
+Queensbury — 56
+Brondesbury — 45
+Kensal Green — 43
+Cricklewood — 42
+Lower Place — 32
+Kensal Rise — 31
+Queen's Park — 30
+Brondesbury Park — 26
+Stonebridge — 25
+Twyford — 25
+College Park — 24
+North Wembley — 24
+Wembley Park — 23
+Colindale — 22
+Sudbury Hill — 21
+Mapesbury — 20
+Burnt Oak — 19
+The Hyde — 19
+Dudden Hill — 18
+Maida Hill — 18
+Staples Corner — 17
+Park Royal — 16
+Kensal Town — 13
+Willesden Green — 12
+Hampstead — 10
+West Hendon — 7
+Perivale — 6
+Ealing — 5
+Little Stanmore — 4
+Maida Vale — 4
+West Kilburn — 4
+Greenhill — 3
+Westminster — 2
+Acton — 1
+Harrow — 1
+
+Bromley (70)
+-------
+Orpington — 566
+Beckenham — 363
+Bromley — 262
+Chislehurst — 254
+Penge — 159
+Biggin Hill — 132
+Elmers End — 128
+Hayes — 118
+Bickley — 106
+Southborough — 106
+Crofton — 103
+Widmore — 102
+Locksbottom — 96
+Green Street Green — 81
+West Wickham — 80
+Anerley — 77
+Petts Wood — 73
+Mottingham — 70
+Farnborough — 69
+Chelsfield — 66
+Plaistow — 62
+Coney Hall — 59
+Shortlands — 58
+Sundridge — 58
+St Mary Cray — 56
+Elmstead — 51
+Bromley Common — 48
+Keston Mark — 47
+St Paul's Cray — 46
+Park Langley — 44
+Keston — 41
+Poverest — 36
+Ramsden — 34
+Goddington — 33
+Pratt's Bottom — 31
+Downe — 25
+Eden Park — 21
+Maypole — 19
+Crystal Palace — 17
+Leaves Green — 17
+New Beckenham — 12
+Ruxley — 12
+Foots Cray — 10
+South Street — 10
+Cudham — 9
+Broom Hill — 8
+Chinbrook — 8
+Horns Green — 8
+Berry's Green — 6
+Coldharbour — 6
+Downham — 6
+Sidcup — 6
+Sydenham — 6
+Grove Park — 5
+Longlands — 5
+Luxted — 5
+New Addington — 5
+Derry Downs — 4
+Monks Orchard — 4
+New Eltham — 4
+Single Street — 4
+Addington — 3
+Eltham — 3
+Bellingham — 2
+Hockenden — 2
+Horn Park — 2
+Middle Park — 2
+Norwood New Town — 2
+Upper Sydenham — 2
+Spring Park — 1
+
+Camden (38)
+------
+Hampstead — 415
+Camden Town — 216
+Kentish Town — 171
+Somers Town — 114
+Holborn — 109
+Fitzrovia — 100
+Bloomsbury — 85
+King's Cross — 83
+St Giles — 74
+St Pancras — 61
+Dartmouth Park — 54
+South Hampstead — 50
+West Hampstead — 48
+Primrose Hill — 45
+Gospel Oak — 39
+Kilburn — 25
+Clerkenwell — 21
+Lower Holloway — 20
+Finsbury — 19
+Parliament Hill — 17
+Westminster — 15
+Highgate — 13
+Archway — 11
+Soho — 9
+North End — 8
+Farringdon — 7
+Strand — 7
+Cricklewood — 6
+Swiss Cottage — 6
+Belsize Park — 5
+Chalk Farm — 5
+Tufnell Park — 5
+Brondesbury — 3
+St John's Wood — 3
+Childs Hill — 2
+City of London — 1
+Maida Vale — 1
+Mapesbury — 1
+
+City of London (7)
+--------------
+City of London — 478
+Holborn — 42
+Finsbury — 7
+Whitechapel — 5
+St Luke's — 4
+Shoreditch — 2
+Wapping — 2
+
+Croydon (39)
+-------
+Croydon — 443
+Thornton Heath — 294
+Coulsdon — 255
+Purley — 198
+Broad Green — 161
+South Norwood — 153
+Kenley — 136
+Addiscombe — 115
+Waddon — 113
+Upper Norwood — 112
+Woodside — 111
+Norbury — 103
+Sanderstead — 100
+Selhurst — 99
+New Addington — 92
+Forestdale — 89
+Shirley — 86
+Monks Orchard — 84
+Selsdon — 76
+Spring Park — 62
+South Croydon — 58
+Norwood New Town — 54
+Addington — 50
+Old Coulsdon — 34
+Hamsey Green — 28
+Upper Shirley — 28
+Elmers End — 19
+West Norwood — 16
+Woodcote — 14
+Anerley — 13
+Beddington — 12
+Crystal Palace — 11
+Beddington Corner — 9
+Roundshaw — 5
+Russell Hill — 4
+Penge — 3
+Warlingham — 3
+Woodcote Green — 3
+Little Woodcote — 1
+
+Ealing (35)
+------
+Ealing — 589
+Acton — 448
+Southall — 323
+Greenford — 280
+Northolt — 245
+Hanwell — 152
+Yeading — 113
+Perivale — 62
+Dormer's Wells — 51
+Bedford Park — 45
+West Ealing — 44
+Norwood Green — 39
+Brentford — 23
+Sudbury — 17
+West Acton — 14
+East Acton — 12
+Park Royal — 12
+North Acton — 11
+Sudbury Hill — 11
+Twyford — 10
+Alperton — 8
+Lower Place — 8
+North Hyde — 8
+Chiswick — 7
+Old Oak Common — 7
+Harlesden — 6
+South Acton — 6
+Southall Green — 6
+South Ruislip — 3
+Harrow — 2
+South Harrow — 2
+Acton Green — 1
+Hayes — 1
+Osterley — 1
+Strand on the Green — 1
+
+Enfield (34)
+-------
+Edmonton — 633
+Southgate — 212
+Enfield — 129
+Palmers Green — 121
+Forty Hill — 115
+Bush Hill Park — 112
+World's End — 111
+Winchmore Hill — 108
+Oakwood — 103
+Ponders End — 103
+Enfield Highway — 94
+Enfield Lock — 78
+Enfield Town — 77
+Freezy Water — 76
+Southbury — 76
+Grange Park — 69
+Enfield Wash — 63
+Bowes — 57
+Bullsmoor — 57
+Cockfosters — 53
+Bowes Park — 50
+New Southgate — 44
+Bulls Cross — 41
+Hadley Wood — 41
+Brimsdown — 34
+Crews Hill — 24
+Bounds Green — 19
+Upper Edmonton — 15
+Botany Bay — 11
+Lower Edmonton — 8
+South Chingford — 7
+Chingford Mount — 4
+Monken Hadley — 2
+Chingford Green — 1
+
+Greenwich (32)
+---------
+Eltham — 305
+Woolwich — 260
+Plumstead — 241
+Kidbrooke — 183
+East Greenwich — 154
+Charlton — 149
+Greenwich — 143
+West Thamesmead — 115
+Abbey Wood — 114
+Thamesmead — 114
+Shooters Hill — 95
+Well Hall — 60
+Blackheath — 51
+Deptford — 51
+New Charlton — 46
+Lee — 37
+New Eltham — 37
+Greenwich Peninsula — 32
+Blackheath Park — 29
+Charlton Riverside — 28
+Horn Park — 28
+East Wickham — 26
+St John's — 25
+Avery Hill — 23
+North Greenwich — 22
+Falconwood — 14
+West Heath — 14
+Middle Park — 12
+Mottingham — 12
+Coldharbour — 9
+Sidcup — 6
+Chislehurst — 5
+
+Hackney (29)
+-------
+Hackney — 325
+Stoke Newington — 202
+Haggerston — 129
+Shoreditch — 126
+Dalston — 106
+Hoxton — 106
+Shacklewell — 93
+Stamford Hill — 75
+Lower Clapton — 56
+Homerton — 54
+Hackney Wick — 53
+Upper Clapton — 53
+Clapton — 49
+Clapton Park — 48
+Lea Bridge — 46
+De Beauvoir Town — 43
+Brownswood Park — 42
+West Hackney — 37
+Kingsland — 32
+Temple Mills — 16
+Manor House — 14
+Newington Green — 14
+South Tottenham — 13
+Finsbury Park — 9
+St Luke's — 9
+Bethnal Green — 3
+City of London — 1
+Islington — 1
+South Hackney — 1
+
+Hammersmith and Fulham (20)
+----------------------
+Fulham — 363
+Shepherd's Bush — 230
+Hammersmith — 226
+Kensington — 100
+Walham Green — 72
+Sands End — 61
+West Kensington — 58
+Bedford Park — 34
+East Acton — 34
+College Park — 19
+Brook Green — 15
+North Kensington — 13
+Acton — 11
+Parsons Green — 6
+Kensal Green — 4
+Harlesden — 3
+Chiswick — 2
+Old Oak Common — 2
+Chelsea — 1
+West Brompton — 1
+
+Haringey (36)
+--------
+Tottenham — 295
+Wood Green — 188
+Hornsey — 130
+West Green — 100
+Crouch End — 96
+Harringay — 96
+South Tottenham — 95
+Highgate — 92
+Noel Park — 85
+Tottenham Hale — 78
+Seven Sisters — 76
+Muswell Hill — 71
+Stroud Green — 67
+Bounds Green — 65
+Upper Edmonton — 56
+Bowes — 35
+Bowes Park — 35
+Fortis Green — 34
+Alexandra Park — 26
+Coldfall — 26
+Cranley Gardens — 23
+Manor House — 21
+Upper Holloway — 21
+Friern Barnet — 13
+East Finchley — 12
+Colney Hatch — 11
+Stamford Hill — 7
+Finsbury Park — 6
+Edmonton — 4
+Parliament Hill — 4
+Stoke Newington — 4
+Archway — 2
+New Southgate — 2
+North End — 2
+Hampstead Garden Suburb — 1
+Higham Hill — 1
+
+Harrow (28)
+------
+Harrow — 478
+Stanmore — 409
+Harrow Weald — 138
+Pinner — 127
+Wealdstone — 118
+Hatch End — 98
+Kenton — 96
+Headstone — 89
+Rayners Lane — 79
+Queensbury — 70
+Belmont — 61
+Pinner Green — 52
+Pinnerwood Park — 44
+North Harrow — 36
+Little Stanmore — 20
+West Harrow — 18
+Eastcote — 17
+Sudbury Hill — 16
+South Harrow — 14
+Burnt Oak — 13
+Bushey — 11
+Canons Park — 10
+Edgware — 9
+Greenhill — 6
+Harrow on the Hill — 5
+Roxeth — 3
+Ruislip — 2
+Northolt — 1
+
+Havering (27)
+--------
+Romford — 425
+Hornchurch — 295
+Harold Hill — 232
+South Hornchurch — 195
+Rainham — 162
+Harold Wood — 157
+Collier Row — 150
+Elm Park — 120
+Gidea Park — 107
+Upminster — 106
+Ardleigh Green — 101
+Cranham — 95
+Emerson Park — 95
+Harold Park — 81
+Rise Park — 74
+Chase Cross — 50
+Corbets Tey — 45
+Noak Hill — 25
+Rush Green — 22
+Wennington — 18
+North Ockendon — 15
+Dagenham — 12
+Becontree Heath — 8
+Havering-atte-Bower — 8
+Chadwell Heath — 5
+Marks Gate — 3
+Coldharbour — 1
+
+Hillingdon (42)
+----------
+Ruislip — 555
+Hayes — 473
+Hillingdon — 230
+Uxbridge — 194
+Northwood — 162
+Yeading — 158
+West Drayton — 152
+Ickenham — 142
+Harlington — 125
+Yiewsley — 108
+Longford — 83
+Cowley — 76
+Harefield — 68
+East Bedfont — 59
+Sipson — 48
+Colham Green — 43
+Harmondsworth — 38
+Hatton — 38
+Uxbridge Moor — 38
+Cowley Peachey — 36
+Hayes End — 34
+Eastcote — 31
+South Harefield — 31
+Stockley — 26
+Pield Heath — 23
+Cranford — 20
+South Ruislip — 18
+North Hillingdon — 14
+Southall — 12
+Hill End — 9
+Pinner Green — 7
+Northolt — 6
+Pinner — 6
+South Harrow — 6
+Ruislip Manor — 5
+Hillingdon Heath — 4
+Northwood Hills — 4
+Stanwell Moor — 4
+Harrow — 3
+Little Britain — 3
+West Harefield — 3
+West Bedfont — 1
+
+Hounslow (34)
+--------
+Feltham — 289
+Brentford — 198
+Chiswick — 187
+Hounslow West — 183
+Hounslow — 177
+Isleworth — 165
+Hanworth — 147
+East Bedfont — 93
+Heston — 93
+Cranford — 89
+Spring Grove — 76
+Lampton — 60
+Worton — 51
+Grove Park — 47
+Gunnersbury — 47
+Strand on the Green — 45
+Brentford End — 39
+Osterley — 35
+North Hyde — 34
+Whitton — 28
+Hatton — 23
+Bedford Park — 20
+Norwood Green — 18
+Acton Green — 9
+Ashford — 7
+Hayes — 7
+Hammersmith — 6
+Hampton Hill — 4
+South Acton — 3
+Ealing — 2
+Twickenham — 2
+Hampton — 1
+St Margarets — 1
+West Bedfont — 1
+
+Islington (30)
+---------
+Islington — 357
+Highbury — 130
+Finsbury — 113
+Upper Holloway — 102
+Canonbury — 100
+Clerkenwell — 99
+Holloway — 95
+St Luke's — 87
+Finsbury Park — 85
+Tufnell Park — 76
+Lower Holloway — 72
+Newington Green — 62
+King's Cross — 60
+Barnsbury — 54
+Archway — 51
+Pentonville — 38
+Stroud Green — 36
+Farringdon — 33
+Shoreditch — 27
+Brownswood Park — 26
+De Beauvoir Town — 22
+Hoxton — 15
+Dartmouth Park — 14
+Dalston — 13
+Kentish Town — 9
+St Pancras — 7
+Crouch End — 6
+Stoke Newington — 4
+City of London — 3
+Highgate — 2
+
+Kensington and Chelsea (19)
+----------------------
+Kensington — 568
+Chelsea — 282
+North Kensington — 69
+Notting Hill — 65
+Brompton — 61
+South Kensington — 56
+Kensal Town — 43
+Knightsbridge — 35
+West Brompton — 26
+Shepherd's Bush — 22
+Belgravia — 21
+Westminster — 13
+Bayswater — 9
+Kensal Green — 6
+Walham Green — 4
+Pimlico — 3
+West Kensington — 3
+Westbourne — 3
+Sands End — 1
+
+Kingston upon Thames (22)
+--------------------
+Kingston upon Thames — 302
+Surbiton — 239
+New Malden — 232
+Tolworth — 109
+Hook — 105
+Chessington — 97
+Coombe — 84
+Norbiton — 75
+Old Malden — 68
+Southborough — 47
+Motspur Park — 41
+Berrylands — 39
+Kingston Hill — 35
+Kingston Vale — 30
+Worcester Park — 29
+Malden Rushett — 11
+Ham — 8
+Seething Wells — 4
+Putney Vale — 3
+Hampton Wick — 2
+Long Ditton — 2
+Copse Hill — 1
+
+Lambeth (28)
+-------
+Streatham — 330
+Clapham — 208
+West Norwood — 203
+Brixton — 175
+Stockwell — 152
+Kennington — 145
+Streatham Hill — 134
+Loughborough Junction — 116
+Clapham Park — 115
+South Lambeth — 90
+Waterloo — 77
+Tulse Hill — 76
+Herne Hill — 69
+Vauxhall — 59
+Norwood New Town — 58
+Oval — 54
+Lambeth — 52
+West Dulwich — 36
+Balham — 33
+Camberwell — 24
+North Southwark — 24
+Elephant and Castle — 12
+Streatham Vale — 6
+Norbury — 5
+Nine Elms — 4
+Crystal Palace — 2
+Newington — 1
+Southwark — 1
+
+Lewisham (39)
+--------
+Lewisham — 200
+Catford — 199
+New Cross — 155
+Deptford — 130
+Lee — 117
+Forest Hill — 103
+Honor Oak — 92
+Downham — 90
+Grove Park — 88
+Blackheath — 83
+Brockley — 81
+Upper Sydenham — 78
+New Cross Gate — 76
+Rotherhithe — 75
+St John's — 71
+Perry Vale — 69
+Telegraph Hill — 57
+Ladywell — 56
+Hither Green — 54
+Sydenham — 53
+Bellingham — 51
+Southend — 51
+Lower Sydenham — 47
+Horn Park — 35
+Blackheath Park — 34
+Bell Green — 25
+Chinbrook — 24
+Crofton Park — 22
+Honor Oak Park — 19
+New Beckenham — 14
+Plaistow — 10
+Dulwich — 7
+Greenwich — 7
+Nunhead — 6
+Mottingham — 4
+Beckenham — 3
+Shortlands — 3
+Crystal Palace — 2
+Eltham — 1
+
+Merton (29)
+------
+Wimbledon — 427
+Mitcham — 272
+Morden — 194
+Merton — 104
+Collier's Wood — 93
+Raynes Park — 76
+Streatham Vale — 76
+Furzedown — 69
+Merton Park — 57
+West Barnes — 52
+Beddington Corner — 49
+Bushey Mead — 44
+Copse Hill — 37
+Norbury — 36
+Tooting Graveney — 36
+St Helier — 35
+Thornton Heath — 32
+Rosehill — 28
+Cottenham Park — 22
+Lower Morden — 21
+Morden Park — 14
+Wimbledon Park — 13
+Summerstown — 11
+Motspur Park — 9
+Streatham — 7
+Crooked Billet — 6
+South Wimbledon — 3
+Southfields — 3
+Earlsfield — 1
+
+Newham (32)
+------
+East Ham — 249
+Plaistow — 212
+Canning Town — 205
+Stratford — 201
+West Ham — 169
+Custom House — 159
+Beckton — 139
+Docklands — 138
+Manor Park — 131
+Forest Gate — 120
+Maryland — 106
+Upton — 94
+Upton Park — 83
+Silvertown — 64
+Cyprus — 60
+Little Ilford — 59
+Plashet — 59
+North Woolwich — 39
+Gallions Reach — 25
+Wallend — 23
+Woolwich — 22
+Bromley — 21
+Temple Mills — 14
+Barking — 9
+Cranbrook — 9
+Hackney Wick — 8
+Old Ford — 5
+Creekmouth — 4
+Ilford — 4
+Bow — 3
+Leyton — 3
+Blackwall — 2
+
+Redbridge (33)
+---------
+Woodford — 339
+Ilford — 218
+Hainault — 145
+Wanstead — 142
+Barkingside — 107
+Seven Kings — 99
+Chadwell Heath — 94
+Gants Hill — 93
+Redbridge — 87
+Fairlop — 83
+Loxford — 83
+Clayhall — 82
+Goodmayes — 77
+South Woodford — 76
+Newbury Park — 69
+Little Heath — 65
+Woodford Bridge — 51
+Cranbrook — 46
+Snaresbrook — 44
+Woodford Wells — 37
+Aldersbrook — 28
+Aldborough Hatch — 23
+Fullwell Cross — 22
+Marks Gate — 21
+Little Ilford — 20
+Woodford Green — 15
+Buckhurst Hill — 10
+Collier Row — 7
+Barking — 6
+Leytonstone — 5
+Manor Park — 3
+Forest Gate — 2
+Monkhams — 2
+
+Richmond upon Thames (27)
+--------------------
+Twickenham — 406
+Richmond upon Thames — 239
+Teddington — 236
+Hampton — 231
+Barnes — 166
+Whitton — 96
+Ham — 88
+Mortlake — 85
+Kew — 80
+East Sheen — 75
+Hampton Hill — 64
+Hampton Wick — 61
+North Sheen — 59
+St Margarets — 53
+Petersham — 33
+Isleworth — 21
+Kingston Hill — 11
+Hanworth — 9
+East Twickenham — 8
+Strawberry Hill — 8
+Kingston upon Thames — 3
+Kingston Vale — 3
+Coombe — 2
+Hammersmith — 2
+Putney — 2
+Seething Wells — 1
+Worton — 1
+
+Southwark (31)
+---------
+Bermondsey — 394
+Southwark — 273
+Peckham — 269
+Camberwell — 261
+Rotherhithe — 236
+East Dulwich — 190
+Walworth — 119
+Nunhead — 106
+Newington — 101
+Old Kent Road — 86
+Dulwich — 60
+Herne Hill — 45
+New Cross Gate — 41
+Dulwich Village — 39
+Kennington — 38
+Elephant and Castle — 33
+Telegraph Hill — 27
+Honor Oak — 26
+Crystal Palace — 21
+The Borough — 19
+Norwood New Town — 15
+West Dulwich — 15
+Forest Hill — 8
+Brockley — 5
+Upper Sydenham — 4
+Crofton Park — 2
+Loughborough Junction — 2
+Tulse Hill — 2
+Honor Oak Park — 1
+North Southwark — 1
+West Norwood — 1
+
+Sutton (29)
+------
+Sutton — 333
+Carshalton — 208
+Wallington — 189
+North Cheam — 150
+Cheam — 114
+Belmont — 85
+Beddington — 82
+Worcester Park — 81
+Roundshaw — 69
+Hackbridge — 66
+St Helier — 65
+Beddington Corner — 64
+Carshalton on the Hill — 63
+The Wrythe — 61
+Carshalton Beeches — 54
+South Beddington — 53
+Rosehill — 52
+Benhilton — 41
+Morden — 40
+Woodcote Green — 29
+Bandonhill — 28
+Lower Morden — 22
+Coulsdon — 18
+Waddon — 18
+Little Woodcote — 16
+Russell Hill — 9
+Morden Park — 6
+Motspur Park — 5
+Purley — 5
+
+Tower Hamlets (30)
+-------------
+Bethnal Green — 325
+Stepney — 195
+Poplar — 171
+Bow — 161
+Whitechapel — 154
+Limehouse — 122
+Wapping — 112
+Bromley — 99
+Blackwall — 96
+Bow Common — 89
+Millwall — 82
+Mile End — 81
+St George in the East — 73
+Cubitt Town — 67
+Spitalfields — 66
+Canary Wharf — 61
+Ratcliff — 59
+Old Ford — 53
+Isle of Dogs — 50
+Shadwell — 41
+Hackney Wick — 38
+Canning Town — 27
+Hackney — 25
+Globe Town — 23
+City of London — 22
+Shoreditch — 14
+Haggerston — 11
+South Hackney — 4
+Homerton — 3
+Docklands — 2
+
+Waltham Forest (26)
+--------------
+Walthamstow — 677
+Leyton — 462
+Chingford — 380
+Leytonstone — 143
+Highams Park — 62
+Hale End — 55
+South Chingford — 34
+Woodford — 21
+Temple Mills — 13
+Upper Walthamstow — 12
+Chingford Mount — 10
+Friday Hill — 10
+Lea Bridge — 9
+Maryland — 8
+Chingford Hatch — 7
+Forest Gate — 7
+Chingford Green — 5
+Aldersbrook — 4
+Higham Hill — 4
+South Woodford — 4
+Tottenham Hale — 4
+Woodford Green — 4
+Snaresbrook — 3
+Upper Clapton — 2
+Brimsdown — 1
+Stamford Hill — 1
+
+Wandsworth (26)
+----------
+Putney — 264
+Clapham Junction — 217
+Battersea — 191
+Wandsworth — 191
+Earlsfield — 135
+Balham — 134
+Roehampton — 127
+Upper Tooting — 127
+Nine Elms — 119
+Wimbledon — 89
+Furzedown — 87
+Southfields — 87
+Tooting — 81
+Summerstown — 60
+Streatham — 49
+Tooting Graveney — 36
+Clapham Park — 33
+Streatham Park — 32
+Clapham — 29
+Wimbledon Park — 28
+Putney Vale — 18
+Barnes — 17
+South Lambeth — 10
+East Sheen — 5
+Vauxhall — 2
+Streatham Hill — 1
+
+Westminster (31)
+-----------
+Westminster — 1306
+Paddington — 202
+Marylebone — 113
+Mayfair — 109
+Soho — 108
+Belgravia — 90
+Bayswater — 70
+St John's Wood — 61
+Knightsbridge — 55
+Pimlico — 55
+Fitzrovia — 39
+Victoria — 34
+Maida Vale — 31
+Holborn — 20
+Westbourne Green — 14
+Kensal Town — 13
+Westbourne — 9
+South Hampstead — 8
+Lisson Grove — 7
+Kilburn — 5
+Hampstead — 4
+Kensington — 4
+Maida Hill — 3
+St James's — 3
+West Kilburn — 3
+Covent Garden — 2
+Millbank — 2
+Whitehall — 2
+Chelsea — 1
+Primrose Hill — 1
+South Kensington — 1

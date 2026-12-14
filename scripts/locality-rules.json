@@ -1,0 +1,40 @@
+{
+  "whitelist": [
+    "Canary Wharf", "Harrow on the Hill", "Seven Sisters", "Swiss Cottage",
+    "Telegraph Hill", "Eastcote", "Crofton Park", "Farringdon", "Chinatown", "Manor House",
+    "Newington Green", "South Chingford", "East Twickenham", "Chingford Mount", "Lampton",
+    "City of London", "Westminster", "Ashford", "Borehamwood", "Buckhurst Hill", "Bushey",
+    "Dartford", "Joyden's Wood", "Long Ditton", "Stanwell Moor", "Warlingham", "West Bedfont"
+  ],
+  "exclude": [
+    "London", "Greater London", "Unavailable", "Brockwell Park",
+    "Wimbledon Common", "Wandsworth Common", "Tooting Bec Common", "Hackney Marsh", "Leyton Marshes",
+    "Walthamstow Forest", "Wanstead Flats", "Welsh Harp", "Hampstead Heath", "Putney Heath",
+    "Wormwood Scrubs", "Regent's Park", "Hyde Park Corner", "Grahame Park", "Repton Park",
+    "Elstree Park", "Maitland Park", "Enfield Island Village", "Highlands Village", "Waddon Marsh",
+    "Springfield Village", "Scrattons Farm", "Thames View", "Ruislip Common", "Barking Riverside",
+    "Royal Arsenal West", "Craven Walk", "Hallsville Quarter", "Lesnes Abbey", "Clapham Common",
+    "Stratford Marsh", "Mill Meads", "Bromley Park", "Elstree Park", "Hampton Court"
+  ],
+  "aliases": {
+    "City of Westminster": "Westminster",
+    "Carshalton-on-the-Hill": "Carshalton on the Hill",
+    "St. John's Wood": "St John's Wood",
+    "Havering-Atte-Bower": "Havering-atte-Bower",
+    "Richmond": "Richmond upon Thames",
+    "High Barnet": "Chipping Barnet",
+    "Bedfont": "East Bedfont",
+    "Harlington Corner": "Harlington",
+    "Cranford Cross": "Cranford",
+    "Catford South": "Catford",
+    "Hendon Central": "Hendon",
+    "Stratford New Town": "Stratford",
+    "West Ruislip": "Ruislip",
+    "Chislehurst West": "Chislehurst",
+    "Lower Feltham": "Feltham",
+    "North Feltham": "Feltham",
+    "Upper Elmers End": "Elmers End",
+    "Upper Ruxley": "Ruxley",
+    "Wimbledon Village": "Wimbledon"
+  }
+}

@@ -1,0 +1,229 @@
+diff --git a/src/MapHoverCard.tsx b/src/MapHoverCard.tsx
+index 4d9ea62..ed5b7d2 100644
+--- a/src/MapHoverCard.tsx
++++ b/src/MapHoverCard.tsx
+@@ -47,10 +47,21 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
+    const stop=rows.find(row=>row.type==='Bus stop'||row.type==='Bus stand');
+    if(click&&stop){onStop(stop.id);return;}
+    const top=rows[0];
+-   if(map.getZoom()>=16&&(!top||['County','Borough','Postcode district'].includes(top.type))){
++   const wide=import.meta.env.DEV&&map.getZoom()<16;
++   if(map.getZoom()>=(import.meta.env.DEV?12:16)&&(!top||['County','Borough','Postcode district'].includes(top.type))){
+     const {lng,lat}=map.unproject([point.x,point.y]);
+     let roads:Road[]=[];
+-    try{roads=await loadRoads(tileKey(lng,lat));}catch{/* Retain area hover when a tile request fails. */}
++    try{
++     if(wide){
++      // Tiles are padded for zoom 16. At lower zooms the pick radius can cross a seam.
++      const keys=new Set<string>();
++      for(const dx of [-6,6])for(const dy of [-6,6]){
++       const p=map.unproject([point.x+dx,point.y+dy]);
++       keys.add(tileKey(p.lng,p.lat));
++      }
++      roads=(await Promise.all([...keys].map(loadRoads))).flat().filter(r=>r.properties.name!=='Unnamed road');
++     }else roads=await loadRoads(tileKey(lng,lat));
++    }catch{/* Retain area hover when a tile request fails. */}
+     if(version!==(click?clickVersion:hoverVersion))return;
+     const hit=nearestRoad(map,roads,point);
+     if(hit){
+diff --git a/src/MapView.tsx b/src/MapView.tsx
+index d9808f1..1253071 100644
+--- a/src/MapView.tsx
++++ b/src/MapView.tsx
+@@ -19,11 +19,12 @@ import type {NationalRailData,RailOperator} from './nationalRail';
+ import {busColour,type BusRoute} from './buses';
+ maplibregl.setWorkerUrl(workerUrl);
+ const overlayOrder = [
+- 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'borough-outline', 'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
++ 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'borough-outline',
++ ...(import.meta.env.DEV?['locality-casing','locality-roads']:[]),'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
+  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
+  'rail-low-casing','rail-high-casing','rail-low-lines','rail-high-lines','bus-stop-points', 'station-points',
+ ];
+-export default function MapView({queryActive,road,onStop,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{queryActive?:boolean;road:RoadHit|null;onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number;box?:[number,number,number,number]}}){
++export default function MapView({queryActive,locality,road,onStop,onRoad,stops,stations,rail,counties,objects,data,underground,overground,modes,postcodes,buses,selected,focus}:{queryActive?:boolean;locality?:string;road:RoadHit|null;onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;stops?:BusStop[];stations?:Stations;rail?:RailOperator[];counties?:CountyData;objects:SearchObject[];data?:BoroughData;underground?:UndergroundData;modes?:ModeData;overground?:ModeData;postcodes?:PostcodeData;buses?:BusRoute[];selected:string[];focus:{id:string|null;serial:number;box?:[number,number,number,number]}}){
+  const host=useRef<HTMLDivElement>(null),map=useRef<maplibregl.Map|null>(null);
+  const [status,setStatus]=useState('Loading London…'),[attempt,setAttempt]=useState(0),[ready,setReady]=useState(false);
+  const [nationalRail,setNationalRail]=useState<NationalRailData>();
+@@ -66,12 +67,23 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
+   const higherLayers=overlayOrder.slice(overlayOrder.indexOf(layer.id)+1);
+   m.addLayer(layer,higherLayers.find(id=>m.getLayer(id)) ?? before);
+  };
++ if(import.meta.env.DEV&&!m.getSource('locality-roads')){
++  m.addSource('locality-roads',{type:'geojson',data:emptyRoads,tolerance:0});
++  for(const casing of [true,false]){
++   addOverlay({id:casing?'locality-casing':'locality-roads',type:'line',source:'locality-roads',
++    layout:{'line-cap':'round','line-join':'round'},paint:{
++     'line-color':casing?'#535800':'#f5ff00',
++     'line-opacity':casing?0.65:1,
++     'line-width':['interpolate',['linear'],['zoom'],10,casing?2:1,14,casing?4:3,18,casing?8:6]
++    }});
++  }
++ }
+  for(const id of ['road-hover','road-selected']){
+   if(m.getSource(id))continue;
+   m.addSource(id,{type:'geojson',data:emptyRoads,tolerance:0,attribution:'Roads &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
+   addOverlay({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{
+    'line-color':'#2779ce',
+-   'line-width':['interpolate',['exponential',1.25],['zoom'],0,(id==='road-hover'?4:5)/1.25**16,22,(id==='road-hover'?4:5)*1.25**6],
++   'line-width':['interpolate',['exponential',1.25],['zoom'],0,import.meta.env.DEV?3:(id==='road-hover'?4:5)/1.25**16,22,(id==='road-hover'?4:5)*1.25**6],
+    'line-layer-opacity':id==='road-hover'?.3:.8,
+ 
+   }});
+@@ -143,6 +155,23 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
+  }
+  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
+  },[stops,stations,counties,data,underground,overground,modes,nationalRail,display,postcodes,selected,ready,queryActive]);
++ useEffect(()=>{
++  if(!import.meta.env.DEV||!ready)return;
++  const source=map.current?.getSource<maplibregl.GeoJSONSource>('locality-roads');
++  if(!source)return;
++  source.setData(emptyRoads);
++  if(!locality)return;
++  const controller=new AbortController();
++  const get=async(file:string)=>{
++   const response=await fetch('/.data-dev/localities/'+file,{signal:controller.signal});
++   if(!response.ok)throw Error('Missing development overlay. Run node scripts/dev-localities.mjs');
++   return response.json();
++  };
++  void get('index.json').then(index=>get(index[locality])).then(geometry=>{
++   if(!controller.signal.aborted)source.setData({type:'Feature',properties:{},geometry});
++  }).catch(error=>{if(!controller.signal.aborted)console.error(error);});
++  return ()=>controller.abort();
++ },[ready,locality]);
+  useEffect(()=>{if(!ready||!map.current||!focus.serial)return;if(focus.box)map.current.fitBounds(focus.box,{padding:32,maxZoom:16,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:550});else fit(map.current,focus.id);},[focus,ready]);
+  useEffect(()=>{const m=map.current;if(!m||!ready)return;
+   m.setFilter('road-hover',road?['!=',['get','id'],road.road.properties.id]:null);
+diff --git a/src/App.tsx b/src/App.tsx
+index 703b1ee..e962391 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -182,7 +182,7 @@ export default function App(){
+    <div><dt>Name</dt><dd>{road.road.properties.name}</dd></div>
+  {details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+  </dl></section>}<div className={result?"panel query-results":"panel"} hidden={!!road||!!stop}>
+- {result?<Results key={JSON.stringify(result.query)} result={result} entries={entries} selected={selected} toggle={onToggle} group={(ids,checked)=>setSelected(old=>checked?selectGroup(old,ids):clearGroup(old,ids))} focus={id=>setFocus(f=>({id,serial:f.serial+1,box:entries.get(id)?.members?entries.get(id)!.box:undefined}))} close={()=>{setSelected(mapSelection);setResult(null);setBuilder(false);}} fit={()=>fitQuery(result,true)}/>:<PanelMenu groups={groups} selected={visible} forced={forced} onToggle={onToggle} onClear={()=>{setSelected([]);setExact(false);}} onSelectGroup={(members,checked)=>{setExact(false);setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members));}} onFocus={zoom}/>}<footer><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><>{builder?<Builder datasetError={firstError} session={session} entries={entries} initial={result?.query} onClose={()=>setBuilder(false)} onDone={showResult}/>:result?<button className="query-active" onClick={()=>setBuilder(true)}>Custom Query · Edit</button>:<div className="query-search"><ObjectSearch onFocus={zoom} objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><button className="query-launch" onClick={()=>setBuilder(true)}>Custom Query</button></div>}</><MapView queryActive={!!result} onStop={chooseStop} road={road} onRoad={chooseRoad} stops={stops.data} stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
++ {result?<Results key={JSON.stringify(result.query)} result={result} entries={entries} selected={selected} toggle={onToggle} group={(ids,checked)=>setSelected(old=>checked?selectGroup(old,ids):clearGroup(old,ids))} focus={id=>setFocus(f=>({id,serial:f.serial+1,box:entries.get(id)?.members?entries.get(id)!.box:undefined}))} close={()=>{setSelected(mapSelection);setResult(null);setBuilder(false);}} fit={()=>fitQuery(result,true)}/>:<PanelMenu groups={groups} selected={visible} forced={forced} onToggle={onToggle} onClear={()=>{setSelected([]);setExact(false);}} onSelectGroup={(members,checked)=>{setExact(false);setSelected(ids=>checked?selectGroup(ids,members):clearGroup(ids,members));}} onFocus={zoom}/>}<footer><a href="/data/sources.md">Data sources & licence</a></footer></div></aside><div className="map-area"><>{builder?<Builder datasetError={firstError} session={session} entries={entries} initial={result?.query} onClose={()=>setBuilder(false)} onDone={showResult}/>:result?<button className="query-active" onClick={()=>setBuilder(true)}>Custom Query · Edit</button>:<div className="query-search"><ObjectSearch onFocus={zoom} objects={[...objects].sort((a,b)=>postcodeOrder.compare(a.name,b.name))} selectedIds={visible} forced={forced} onToggle={onToggle} loading={!hasData&&!firstError} error={hasData?'':firstError}/><button className="query-launch" onClick={()=>setBuilder(true)}>Custom Query</button></div>}</><MapView locality={import.meta.env.DEV?signLocality?.place:undefined} queryActive={!!result} onStop={chooseStop} road={road} onRoad={chooseRoad} stops={stops.data} stations={stations.data} rail={rail.data} counties={counties.data} objects={objects} data={boroughs.data} underground={tube.data} modes={modes.data} overground={overground.data} buses={buses.data} postcodes={postcodes.data} selected={visible} focus={focus}/><button className="reset" aria-label="Reset to London" title="Reset to London" onClick={()=>zoom(null)}><LocationIcon/></button></div></main></>;
+ }
+ 
+ 
+diff --git a/package.json b/package.json
+index a3f8e3e..4788c30 100644
+--- a/package.json
++++ b/package.json
+@@ -4,6 +4,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
++    "predev": "node scripts/dev-localities.mjs",
+     "dev": "vite --configLoader native",
+     "build": "tsc --noEmit && vite build --configLoader native",
+     "preview": "vite preview --configLoader native",
+diff --git a/scripts/dev-localities.mjs b/scripts/dev-localities.mjs
+new file mode 100644
+index 0000000..d143eb3
+--- /dev/null
++++ b/scripts/dev-localities.mjs
+@@ -0,0 +1,55 @@
++import {readFileSync,writeFileSync,mkdirSync,statSync,existsSync} from 'node:fs';
++import {gunzipSync} from 'node:zlib';
++import GeoJSONReader from 'jsts/org/locationtech/jts/io/GeoJSONReader.js';
++import IndexedPointInAreaLocator from 'jsts/org/locationtech/jts/algorithm/locate/IndexedPointInAreaLocator.js';
++import Coordinate from 'jsts/org/locationtech/jts/geom/Coordinate.js';
++import {localityIndex} from '../src/roadLocalities.ts';
++import {splitByLocality} from './locality-segments.mjs';
++
++const dir='.data-dev/localities';
++const index=dir+'/index.json';
++const data='public/data/';
++const inputs=['scripts/dev-localities.mjs','scripts/locality-segments.mjs','src/roadLocalities.ts','src/settlements.ts',
++ ...['road-localities.json.gz','settlements.json.gz','boroughs.geojson','counties.geojson','roads/index.json'].map(f=>data+f)];
++if(existsSync(index)&&inputs.every(f=>statSync(f).mtimeMs<statSync(index).mtimeMs))process.exit(0);
++
++function read(file){
++ const bytes=readFileSync(data+file);
++ return JSON.parse(file.endsWith('.gz')?gunzipSync(bytes):bytes);
++}
++const lookup=localityIndex(read('road-localities.json.gz'),read('settlements.json.gz'));
++const reader=new GeoJSONReader();
++const districts=[...read('boroughs.geojson').features,...read('counties.geojson').features.filter(f=>f.properties.name==='City of London')].map(f=>{
++ const geometry=reader.read(f.geometry);
++ const envelope=geometry.getEnvelopeInternal();
++ const locator=new IndexedPointInAreaLocator(geometry);
++ return {name:f.properties.name,contains:p=>envelope.contains(p)&&locator.locate(p)!==2};
++});
++
++const seen=new Set(),groups=new Map();
++for(const key of read('roads/index.json')){
++ for(const road of read('roads/'+key+'.json.gz').features){
++  const {id,name}=road.properties;
++  if(seen.has(id)||name==='Unnamed road')continue;
++  seen.add(id);
++  for(const line of road.geometry.coordinates){
++   splitByLocality(line,location=>{
++    const p=new Coordinate(...location);
++    const boroughs=districts.filter(d=>d.contains(p)).map(d=>d.name);
++    return lookup({road,location},boroughs)?.place;
++   },(place,part)=>{
++    if(!groups.has(place))groups.set(place,[]);
++    groups.get(place).push(part);
++   });
++  }
++ }
++}
++mkdirSync(dir,{recursive:true});
++const files=new Map();
++for(const [name,coordinates] of groups){
++ const file=files.size+'.json';
++ writeFileSync(dir+'/'+file,JSON.stringify({type:'MultiLineString',coordinates}));
++ files.set(name,file);
++}
++writeFileSync(index,JSON.stringify(Object.fromEntries(files)));
++console.log('Development locality overlay:',seen.size,'roads in',groups.size,'localities');
+diff --git a/scripts/locality-segments.mjs b/scripts/locality-segments.mjs
+new file mode 100644
+index 0000000..e677222
+--- /dev/null
++++ b/scripts/locality-segments.mjs
+@@ -0,0 +1,22 @@
++// Keep the original vertices, splitting long edges for a locality check at
++// least every 30 metres. Merge adjacent pieces with the same label.
++export function splitByLocality(line,lookup,emit){
++ let label,part=[];
++ for(let i=1;i<line.length;i++){
++  const a=line[i-1],b=line[i],dx=b[0]-a[0],dy=b[1]-a[1];
++  const steps=Math.ceil(Math.hypot(dx*69400,dy*111250)/30);
++  let start=a;
++  for(let j=1;j<=steps;j++){
++   const end=j===steps?b:[a[0]+dx*j/steps,a[1]+dy*j/steps];
++   const place=lookup([(start[0]+end[0])/2,(start[1]+end[1])/2]);
++   if(label!==place){
++    if(label)emit(label,part);
++    label=place;
++    part=[start];
++   }
++   if(place)part.push(end);
++   start=end;
++  }
++ }
++ if(label)emit(label,part);
++}
+diff --git a/scripts/locality-segments.test.mjs b/scripts/locality-segments.test.mjs
+new file mode 100644
+index 0000000..6a861ca
+--- /dev/null
++++ b/scripts/locality-segments.test.mjs
+@@ -0,0 +1,13 @@
++import {expect,it} from 'vitest';
++import {splitByLocality} from './locality-segments.mjs';
++
++it('splits a long road across localities while preserving bends and endpoints',()=>{
++ const line=[[0,51.5],[0.0001,51.5001],[0.0018,51.5001]];
++ const pieces=[];
++ splitByLocality(line,([x])=>x<0.001?'West':'East',(name,points)=>pieces.push({name,points}));
++ expect(pieces.map(p=>p.name)).toEqual(['West','East']);
++ expect(pieces[0].points.slice(0,2)).toEqual(line.slice(0,2));
++ expect(pieces[0].points.at(-1)).toEqual(pieces[1].points[0]);
++ expect(pieces[1].points.at(-1)).toEqual(line.at(-1));
++ expect(Math.abs(pieces[1].points[0][0]-0.001)*69400).toBeLessThanOrEqual(15);
++});

@@ -4,7 +4,7 @@ import {streetSignLayout} from './streetSignLayout';
 const streetFont='"Bexley Kindersley", serif';
 const boroughFont='"Bexley Optima", sans-serif';
 const borough='London Borough of Bexley';
-const suttonInset=18; // Twelve units inside the six-unit frame.
+const suttonInset=18;
 const logoWidth=44,logoRight=16,textGap=12;
 
 
@@ -45,7 +45,7 @@ export default function BexleyStreetSign({name,sutton=false}:{name:string,sutton
  },[name,loaded,sutton,textLeft,textRightInset]);
  const textCentre=(textLeft+width-textRightInset)/2;
  return <svg className="street-sign" viewBox={`0 0 ${width} ${height}`} style={{width:Math.min(100,100*width/380)+'%'}} role="img" aria-label={sutton?name:[name,borough].join(', ')}>
-  <rect x="3" y="3" width={width-6} height={height-6} fill="#fff" stroke="#000" strokeWidth="6"/>
+  <rect x="2" y="2" width={width-4} height={height-4} fill="#fff" stroke="#000" strokeWidth="4"/>
   {!sutton&&<text x={textCentre} y={headingBaseline} textAnchor="middle" fontFamily={boroughFont} fontSize="16" fill="#0c3274">{borough.toUpperCase()}</text>}
   {lines.map((line,i)=><text key={i} x={textCentre} y={baselines[i]} textAnchor="middle" fontSize={size} fontFamily={streetFont} fill="#000">{line}</text>)}
   {!sutton&&<image href="/icons/boroughs/bexley_ciu.png" x={width-logoRight-logoWidth} y={(height-logoWidth)/2} width={logoWidth} height={logoWidth}/>}

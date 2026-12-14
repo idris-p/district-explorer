@@ -7,6 +7,9 @@ import App from './App';
 import {execute} from './queryExecute';
 import type {Entry} from './query';
 import type {RoadHit} from './roads';
+vi.mock('./roadLocalities',()=>({
+ loadLocalities:async()=>()=>({place:'Ruislip',source:'Nearest settlement',method:'inferred',confidence:'low'})
+}));
 const state=vi.hoisted(()=>({selected:[] as string[],focus:null as unknown,onRoad:(_hit:RoadHit)=>{},onStop:(_id:string)=>{}}));
 vi.mock('./MapView',()=>({default:(props:typeof state)=>{state.selected=props.selected;state.focus=props.focus;state.onRoad=props.onRoad;state.onStop=props.onStop;return null;}}));
 afterEach(()=>vi.unstubAllGlobals());
@@ -82,6 +85,7 @@ it('builds, edits and closes a query while applying only successful selections',
   const selectionBeforeRoad=[...state.selected];
   await act(()=>state.onStop('bus-stop:490003425E'));
   const stopPanel=host.querySelector('.object-details')!;
+  expect(stopPanel.querySelector('em.illustration-note')?.textContent).toBe('Illustrative representation only. Real-world signage may differ');
   expect(stopPanel.querySelector('dd')?.textContent).toBe('Ashcroft Court');
   expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(true);
   await act(()=>stopPanel.querySelector<HTMLButtonElement>('button[aria-label^="Close"]')!.click());
@@ -89,6 +93,10 @@ it('builds, edits and closes a query while applying only successful selections',
   expect(state.selected).toEqual(selectionBeforeRoad);
   await act(()=>state.onRoad({location:[0,52],road:{type:'Feature',properties:{id:1,name:'Station Road'},geometry:{type:'MultiLineString',coordinates:[[[0,52],[0.001,52]]]}}}));
   expect(host.querySelector('[aria-label="Road details"] dd')?.textContent).toBe('Station Road');
+  const details=host.querySelector('[aria-label="Road details"] dl')!;
+  expect(Array.from(details.querySelectorAll('dt'),dt=>dt.textContent).slice(0,3)).toEqual(['Name','Town / Locality','Borough']);
+  const locality=Array.from(details.querySelectorAll('dt')).find(dt=>dt.textContent==='Town / Locality');
+  expect(locality?.nextElementSibling?.textContent).toBe('Ruislip');
   expect(host.querySelector('.query-active')).toBeTruthy();
   await act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Close road details"]')!.click());
   expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(false);

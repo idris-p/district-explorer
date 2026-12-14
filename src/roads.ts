@@ -97,7 +97,7 @@ function ringPosition([x,y]:[number,number],ring:number[][]){
  }
  return interior?1:-1;
 }
-function covers(point:[number,number],geometry:Polygon|MultiPolygon){
+export function covers(point:[number,number],geometry:Polygon|MultiPolygon){
  const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates;
  return polygons.some(([outer,...holes])=>{
   const position=ringPosition(point,outer);

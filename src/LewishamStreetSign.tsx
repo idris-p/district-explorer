@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {streetSignLayout} from './streetSignLayout';
 
-const font='"Lewisham Frutiger", Arial, sans-serif';
+const font='"Sign Frutiger", Arial, sans-serif';
 const borough='London Borough of Lewisham';
 const blue='#004dff';
 
@@ -9,7 +9,7 @@ export default function LewishamStreetSign({name,postcode}:{name:string;postcode
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{
   let active=true;
-  document.fonts.load('bold 36px "Lewisham Frutiger"').then(()=>{if(active)setLoaded(true);}).catch(()=>{});
+  document.fonts.load('bold 36px '+font).then(()=>{if(active)setLoaded(true);}).catch(()=>{});
   return ()=>{active=false;};
  },[]);
  const {lines,size,codes,width,height,baseline}=useMemo(()=>{

@@ -85,7 +85,8 @@ aside .panel[hidden]{display:none}
 @font-face{font-family:"Greenwich Helvetica";src:url("/fonts/boroughs/helveticab.ttf") format("truetype");font-weight:bold;font-display:swap}
 @font-face{font-family:"Greenwich Georgia";src:url("/fonts/boroughs/georgiai.ttf") format("truetype");font-style:italic;font-display:swap}
 .street-sign,.greenwich-sign{display:block;width:100%;height:auto;flex:none;margin:0 auto 12px}
-@font-face{font-family:"Lewisham Frutiger";src:url("/fonts/boroughs/frutigerb.ttf") format("truetype");font-weight:bold;font-display:swap}
+@font-face{font-family:"Sign Frutiger";src:url("/fonts/boroughs/frutigerb.ttf") format("truetype");font-weight:bold;font-display:swap}
+@font-face{font-family:"Sign DIN Medium";src:url("/fonts/boroughs/DIN-Medium.ttf") format("truetype");font-weight:500;font-display:swap}
 @font-face{font-family:"Bexley Kindersley";src:url("/fonts/boroughs/kindersleyga.TTF") format("truetype");font-display:swap}
 @font-face{font-family:"Harrow Kindersley";src:url("/fonts/boroughs/kindersleyb.ttf") format("truetype");font-weight:bold;font-display:swap}
 @font-face{font-family:"Bexley Optima";src:url("/fonts/boroughs/optima.TTF") format("truetype");font-display:swap}
@@ -107,7 +108,10 @@ aside .panel[hidden]{display:none}
 .road-signs{grid-column:1 / -1;grid-row:2;min-width:0}
 .road-signs + button{grid-row:1}
 .road-signs:empty{display:none}
-.road-signs > :last-child{margin-bottom:0}
+.road-signs > svg{margin-bottom:0}
+.illustration-note{display:block;margin-top:8px;text-align:center;font-size:11px;font-style:italic;line-height:1.4;color:#526358}
+.road-signs .illustration-note:not(:last-child){margin-bottom:16px}
+.details-sign-row > .illustration-note{grid-column:1 / -1;grid-row:2}
 .details-sign-row .bus-stop-flag{grid-column:2;justify-self:center}
 .details-sign-row > button{grid-column:3;font-size:24px;width:44px;height:44px}
 .object-details dl{flex:none;margin:16px 0 0;overflow:visible}

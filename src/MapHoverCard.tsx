@@ -7,21 +7,38 @@ import {emptyRoads,loadRoads,nearestRoad,selectableRoad,tileKey,type Road,type R
 const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline',
  'rail-high-lines','rail-high-casing','bus-lines','bus-endpoints','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
 
+const routeOrder=new Intl.Collator('en',{numeric:true});
 export function hoverObjects(features:{layer:{id:string};properties:Record<string,unknown>}[],catalogue:Map<string,SearchObject>){
  const stations=new Set<string>();
  const interchanges=new Set<string>();
  const lines=new Set<string>();
  const polygons=new Set<string>();
+ const endpoints=new Map<string,{id:string;name:string;colour:string;type:string;route:string;rank:number}>();
  for(const {layer,properties} of features){
   const id=properties.id;
   const object=typeof id==='string'&&catalogue.get(id);
   if(!object)continue;
+  if(layer.id==='bus-endpoints'&&typeof properties.destination==='string'&&properties.destination){
+   const role=properties.role;
+   const type=role==='both'?'Bus route start and end':role==='start'||role==='end'?'Bus route '+role:object.type;
+   const origin=properties.departureOnly&&properties.departureArea?' from '+properties.departureArea:'';
+   const key=object.id+'|'+origin+'|'+properties.destination+'|'+type;
+   const rank=role==='end'?0:role==='both'?1:2;
+   endpoints.set(key,{...object,id:key,type,route:object.name,rank,name:object.name+origin+' to '+properties.destination});
+   continue;
+  }
   if(layer.id==='station-points'&&object.interchange)interchanges.add(object.interchange);
   const group=(layer.id==='bus-stop-points'||layer.id==='station-points')?stations:object.type==='County'||object.type==='Borough'||object.type==='Postcode district'?polygons:lines;
   group.add(object.id);
  }
+ // MapLibre returns the topmost feature first. Keep the list stable across
+ // draw orders and show each route's arrivals before its departures.
+ const endpointRows=[...endpoints.values()].sort((a,b)=>
+  routeOrder.compare(a.route,b.route) || a.rank-b.rank || routeOrder.compare(a.name,b.name));
+ if(endpoints.size&&!stations.size)return endpointRows;
  const hits=stations.size?stations:lines.size?lines:polygons;
- return hits.size?Array.from(catalogue.values()).filter(object=>hits.has(object.id)||(object.interchange&&interchanges.has(object.interchange))):[];
+ const rows=hits.size?Array.from(catalogue.values()).filter(object=>hits.has(object.id)||(object.interchange&&interchanges.has(object.interchange))):[];
+ return endpoints.size?[...endpointRows,...rows]:rows;
 }
 
 export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onStop:(id:string)=>void;onRoad:(hit:RoadHit)=>void;map:LondonMap;objects:SearchObject[];selected:string[]}){

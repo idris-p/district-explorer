@@ -58,3 +58,39 @@ it('keeps the ten Silvertown crossings on the correct directional bore',()=>{
  }
  expect(count).toBe(10);
 });
+
+it('labels every unique endpoint using the full destination for each run',()=>{
+ const endpoints=load('bus-endpoints.geojson') as GeoJSON.FeatureCollection<GeoJSON.Point,{id:string;destination:string;departureOnly?:boolean;departureArea?:string;role:string}>;
+ const lines=load('bus-routes.geojson') as GeoJSON.FeatureCollection<GeoJSON.LineString,{id:string;contract:string;direction:string;run:string}>;
+ const blinds=JSON.parse(readFileSync('data-sources/bus-blinds.json','utf8'));
+ const location=(id:string,p:number[])=>id+'|'+p.join(',');
+ const points=new Map(endpoints.features.map(f=>[location(f.properties.id,f.geometry.coordinates)+'|'+f.properties.destination,f.properties]));
+ expect(new Set(endpoints.features.map(f=>location(f.properties.id,f.geometry.coordinates))).size).toBe(2459);
+ expect(endpoints.features.length).toBe(points.size);
+ const starts=new Set<string>(),ends=new Set<string>();
+ for(const {geometry,properties:{id,contract,direction,run}} of lines.features){
+  const [from,to,departureArea]=blinds[[contract,direction,run].join('/')];
+  const startKey=location(id,geometry.coordinates[0])+'|'+to;
+  const endKey=location(id,geometry.coordinates.at(-1)!)+'|'+to;
+  starts.add(startKey);
+  ends.add(endKey);
+  const start=points.get(startKey);
+  const end=points.get(endKey);
+  expect(start?.destination).toBe(to);
+  if(contract==='89')expect(to).toBe(direction==='1'?'Slade Green':'Lewisham Station');
+  if(contract==='229'&&run==='3')expect(start?.destination).toBe('Thamesmead');
+  expect(!!start?.departureOnly).toBe(!from);
+  expect(start?.departureArea).toBe(departureArea);
+  expect(end?.departureArea).toBeUndefined();
+  expect(end?.destination).toBe(to);
+  expect(to).toBeTruthy();
+ }
+ expect(points.size).toBe(new Set([...starts,...ends]).size);
+ for(const [key,point] of points){
+  expect(point.role,key).toBe(starts.has(key)?ends.has(key)?'both':'start':'end');
+  if(point.departureOnly)expect(point.role).toBe('start');
+ }
+ const names=new Set([...points.values()].filter(p=>p.id==='bus:129').map(p=>p.destination));
+ expect(names).toEqual(new Set(['Lewisham, Shopping Centre','Gallions Reach, Great Eastern Quay']));
+ expect([...points.values()].every(p=>!p.destination.includes('NO BLIND'))).toBe(true);
+});

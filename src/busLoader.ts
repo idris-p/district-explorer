@@ -1,6 +1,6 @@
 ﻿import type {Feature, FeatureCollection, LineString, Point} from 'geojson';
 
-type Shape = Feature<LineString | Point, {id:string}>;
+type Shape = Feature<LineString | Point, {id:string; destination?:string; departureOnly?:boolean; departureArea?:string; role?:'start'|'end'|'both'}>;
 type Result = {lines:FeatureCollection<LineString>, endpoints:FeatureCollection<Point>, loading:boolean, failed:boolean};
 
 async function download(path:string, signal:AbortSignal):Promise<Shape[]> {

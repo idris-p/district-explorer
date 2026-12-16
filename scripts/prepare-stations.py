@@ -20,15 +20,15 @@ lines = {
     "overground": "liberty lioness mildmay suffragette weaver windrush",
     "tfl": "elizabeth dlr tram",
 }
-operators = dict(pair.split(":") for pair in (
-    "CH:chiltern CC:c2c EM:emr GX:gatwick-express GN:great-northern GW:gwr LE:greater-anglia SX:greater-anglia "
-    "HX:heathrow-express LN:london-northwestern SW:swr IL:swr SE:southeastern SN:southern TL:thameslink"
-).split())
+catalogue = json.loads(Path("data-sources/national-rail-operators.json").read_bytes())
+operators = {route: op["id"] for op in catalogue for route in op["routes"]}
+if len(operators) != sum(len(op["routes"]) for op in catalogue):
+    raise ValueError("Rail route assigned to multiple operators")
 stations, hubs, inputs = {}, {}, {}
 def record(mode, code, name, point, service):
     key = "station:"+mode+":"+code
     row = stations.setdefault(key, dict(id=key,mode=mode,code=code,name=name,point=point,services=[]))
-    if service not in row["services"]:
+    if service and service not in row["services"]:
         row["services"].append(service)
 
 def source(filename,url):
@@ -60,10 +60,16 @@ with zipfile.ZipFile(source("rail.zip",rail_url)) as archive:
         line = route["route_short_name"].lower()
         if route["route_type"] != "2":
             continue
-        if rid in operators:
+        if rid == "XR":
+            services[rid] = ("elizabeth", "tfl:elizabeth")
+        elif rid in operators:
             services[rid] = ("rail", "national-rail:"+operators[rid])
         elif route["agency_id"] == "=LO" and line in lines["overground"].split():
             services[rid] = ("overground", "overground:"+line)
+        else:
+            raise ValueError("Unmapped National Rail route "+rid)
+    if operators.keys() - services.keys():
+        raise ValueError("Missing train routes: "+str(operators.keys()-services.keys()))
     trips = {r["trip_id"]:services[r["route_id"]] for r in rows("trips") if r["route_id"] in services}
     hub_points = defaultdict(list)
     for station in stations.values():
@@ -71,18 +77,33 @@ with zipfile.ZipFile(source("rail.zip",rail_url)) as archive:
             hub_points[hubs[station["code"]]].append(station["point"])
     stops = {r["stop_id"]:r for r in rows("stops")}
     calls = defaultdict(set)
+    scheduled = set()
     for r in rows("stop_times"):
         op = trips.get(r["trip_id"])
         if op and (r["pickup_type"]!="1" or r["drop_off_type"]!="1"):
-            calls[r["stop_id"]].add(op)
+            stop = stops[r["stop_id"]]
+            scheduled.add(stop["parent_station"] or stop["stop_id"])
+            if op[0] != "elizabeth": # Already populated from TfL stop points.
+                calls[r["stop_id"]].add(op)
+    # Only use the directory fallback for stations with no scheduled train calls.
+    # TfL-only calls must not create a second marker under National Rail.
+    # Exclude hoverports, the heritage railway and the separate Eurostar terminal.
+    excluded = {"910GRYDEHOV","910GSSEACLE","910GKDRMSVR","910GSTPANCI"}
+    for code,r in stops.items():
+        if (r["location_type"]=="1" and code not in scheduled and code not in excluded and
+                r["stop_url"].startswith("https://www.nationalrail.co.uk/stations/")):
+            calls[code].add(("rail",None))
     for stop, ops in sorted(calls.items()):
         r = stops[stop]
         while r["parent_station"]:
             r = stops[r["parent_station"]]
         code = r["stop_id"]
+        if code in {"910GCATZQGD","910GCATZQGO"}: # GWR test origin and destination
+            continue
         lon, lat = float(r["stop_lon"]), float(r["stop_lat"])
-        for mode, service in sorted(ops):
-            record(mode,code,r["stop_name"],[lon,lat],service)
+        for mode, service in ops:
+            name = r["stop_name"]
+            record(mode,code,name.title() if name.isupper() else name,[lon,lat],service)
         # CRS and TfL hub suffixes can coincide across the country. Require a local match.
         candidate = "HUB"+r["stop_code"]
         if any(dist((0,0), ((x-lon)*cos(radians(lat)), y-lat))*111320 <= 800

@@ -9,7 +9,9 @@ def features(name):
     with open(f"public/data/{name}.geojson", encoding="utf8") as f:
         return json.load(f)["features"]
 
-districts = features("boroughs") + [f for f in features("counties") if f["properties"]["name"] == "City of London"]
+districts = [f for f in features("boroughs") if f["properties"]["id"].startswith("E09")]
+if len(districts) != 33:
+    raise ValueError("Expected the 32 London boroughs and City of London")
 tree = STRtree([shape(d["geometry"]) for d in districts])
 places = ("town", "suburb", "neighbourhood", "village")
 factory = osmium.geom.WKBFactory()

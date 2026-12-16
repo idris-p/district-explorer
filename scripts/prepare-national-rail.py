@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+from rail_gaps import complete_routes
 import subprocess
 from pathlib import Path
 import osmium
@@ -10,7 +11,12 @@ import osmium
 parser = argparse.ArgumentParser()
 parser.add_argument("pbf", type=Path)
 parser.add_argument("--output", type=Path, default=Path("public/data"))
+parser.add_argument("--feed",type=Path,default=Path(".data-temp/station-inputs/rail.zip"))
 args = parser.parse_args()
+timestamp = osmium.io.Reader(str(args.pbf),osmium.osm.NOTHING).header().get("osmosis_replication_timestamp")
+if not timestamp:
+    raise ValueError("Expected a dated Geofabrik Great Britain extract")
+snapshot = timestamp[2:10].replace("-","")
 operators = json.loads(Path("data-sources/national-rail-operators.json").read_bytes())
 aliases = {name.casefold(): op["id"] for op in operators for name in [op["name"], *op.get("aliases", [])]}
 def identify(tags):
@@ -35,8 +41,16 @@ for r in entities(osmium.osm.RELATION):
     if members:
         relations.append((op,r.id,r.tags.get("name",""),members))
 wanted = set().union(*(r[3] for r in relations))
-tracks = {w.id:[n.ref for n in w.nodes] for w in entities(osmium.osm.WAY,wanted)
-          if w.tags.get("railway") in ("rail","light_rail","subway","funicular","monorail","narrow_gauge")}
+tracks = {}
+for w in entities(osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("railway")):
+    kind = w.tags["railway"]
+    if w.id in wanted:
+        if kind not in ("rail","light_rail","subway","funicular","monorail","narrow_gauge"):
+            continue
+    elif (kind!="rail" or w.tags.get("service") in ("yard","siding","spur") or
+          w.tags.get("usage") in ("industrial","military","tourism","test")):
+        continue
+    tracks[w.id] = [n.ref for n in w.nodes]
 node_ids = {n for nodes in tracks.values() for n in nodes}
 coords = {n.id:(round(n.lon,6),round(n.lat,6)) for n in entities(osmium.osm.NODE,node_ids)}
 by_operator = defaultdict(set)
@@ -46,12 +60,14 @@ for op,rid,name,members in relations:
     if ways:
         by_operator[op].update(ways)
         audit[op].append({"id":rid,"name":name})
+extra, inferred = complete_routes(args.feed,operators,tracks,coords,by_operator)
 features, index = [], []
 for op in operators:
     ways = by_operator[op["id"]]
-    if not ways:
+    if not ways and not extra[op["id"]]:
         raise ValueError("Missing passenger track geometry for "+op["name"])
     lines = [[coords[n] for n in tracks[w]] for w in sorted(ways)]
+    lines.extend(extra[op["id"]])
     props = {"id":"national-rail:"+op["id"], "name":op["name"], "colour":op["colour"]}
     xs,ys = zip(*(p for line in lines for p in line))
     index.append({**props,"bounds":[min(xs),min(ys),max(xs),max(ys)]})
@@ -64,6 +80,7 @@ write("national-rail.geojson",{"type":"FeatureCollection","features":features})
 write("national-rail-index.json",index)
 with args.pbf.open("rb") as f:
     digest = hashlib.file_digest(f,"sha256").hexdigest()
-write("national-rail-sources.json",{"scope":"full","sourceUrl":"https://download.geofabrik.de/europe/great-britain-261130.osm.pbf","sha256":digest,"input":args.pbf.name,"relations":audit})
+write("national-rail-sources.json",{"scope":"full","sourceUrl":f"https://download.geofabrik.de/europe/great-britain/great-britain-{snapshot}.osm.pbf","sha256":digest,"input":args.pbf.name,"relations":audit,
+      "feedSha256":hashlib.sha256(args.feed.read_bytes()).hexdigest(),"inferredStationPairs":inferred})
 if args.output.resolve() == Path("public/data").resolve():
     subprocess.run(["node", "scripts/prepare-rail-corridors.mjs"], check=True)

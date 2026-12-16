@@ -50,12 +50,18 @@ for(const file of ['underground','overground','tfl-modes','national-rail']){
    }
    candidates.push({file,id,path,peers});
    byEndpoints.set(ends,candidates);
-   paths.push([file+'/'+f+'/'+p,segments,peers]);
+   paths.push([file+'/'+f,p,segments,peers]);
   }
  }
 }
-const output={};
-for(const [path,segments,peers] of paths){
+// The same sets of operators share thousands of sections across Great Britain.
+const groups=new Map(),output={};
+function groupIndex(ids){
+ const key=[...ids].sort().join('|');
+ if(!groups.has(key))groups.set(key,groups.size);
+ return groups.get(key);
+}
+for(const [feature,path,segments,peers] of paths){
  const runs=[];
  for(const [i,s] of segments.entries()){
   const shared=new Set([...exact.get(s.key),...peers]),offset=new Set(shared);
@@ -71,11 +77,11 @@ for(const [path,segments,peers] of paths){
    if(rule[4])offset.add(t.id);else offset.delete(t.id);
   }
   if(shared.size<2)continue;
-  const group=[...shared].sort().join('|'),lanes=[...offset].sort().join('|');
+  const group=groupIndex(shared),lanes=groupIndex(offset);
   const prev=runs.at(-1);
   if(prev&&prev[1]===i&&prev[2]===group&&prev[3]===lanes)prev[1]++;
   else runs.push([i,i+1,group,lanes]);
  }
- if(runs.length)output[path]=runs;
+ if(runs.length)(output[feature]??=[])[path]=runs;
 }
-writeFileSync('src/railCorridors.json',JSON.stringify(output)+'\n');
+writeFileSync('src/railCorridors.json',JSON.stringify({groups:[...groups.keys()].map(key=>key.split('|')),paths:output})+'\n');

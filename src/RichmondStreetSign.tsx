@@ -14,7 +14,8 @@ export default function RichmondStreetSign({name,locality=''}:{name:string;local
    .then(()=>{if(active)setLoaded(true);}).catch(()=>{});
   return ()=>{active=false;};
  },[]);
- const place=locality;
+ const place=locality.replace(/^(Richmond|Kingston) upon Thames$/i,(_,town:string)=>
+  town.toLowerCase()==='kingston'?'Kingston':'Richmond');
  const {lines,size,baselines,width,height,placeSize}=useMemo(()=>{
   const ctx=document.createElement('canvas').getContext('2d')!;
   const measure=(text:string)=>ctx.measureText(text).width;
@@ -37,7 +38,7 @@ export default function RichmondStreetSign({name,locality=''}:{name:string;local
   return {...street,baselines,width,height,placeSize};
  },[name,place,loaded]);
  return <svg className="street-sign" viewBox={`0 0 ${width} ${height}`} style={{width:100*width/380+'%'}}
-  role="img" aria-label={[name,locality].filter(Boolean).join(', ')}>
+  role="img" aria-label={[name,place].filter(Boolean).join(', ')}>
   <rect x="0.75" y="0.75" width={width-1.5} height={height-1.5} rx="8" fill="#fff" stroke="#000" strokeWidth="1.5"/>
   {lines.map((line,i)=><text key={i} x={width/2} y={baselines[i]} textAnchor="middle"
    fontFamily={streetFont} fontSize={size} fill="#000">{line}</text>)}

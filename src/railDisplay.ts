@@ -4,12 +4,14 @@ import type {ModeData} from './tflModes';
 import runs from './railCorridors.json?raw';
 import type {NationalRailData} from './nationalRail';
 
-const corridors=JSON.parse(runs) as Record<string,[number,number,string,string][]>;
+type SharedRun=[start:number,end:number,group:number,lanes:number];
+const corridors=JSON.parse(runs) as {groups:string[][];paths:Record<string,(SharedRun[]|null)[]>};
 export function railDisplay(underground:UndergroundData|undefined,overground:ModeData|undefined,modes:ModeData|undefined,selected:string[],nationalRail?:NationalRailData){
  const enabled=new Set(selected),colours=new Map<string,string>();
  const output:FeatureCollection<LineString>={type:'FeatureCollection',features:[]};
  const datasets=[['underground',underground],['overground',overground],['tfl-modes',modes],['national-rail',nationalRail]] as const;
  for(const [,data] of datasets)for(const f of data?.features??[])colours.set(f.properties.id,f.properties.colour);
+ const visibleGroups=corridors.groups.map(group=>group.filter(line=>enabled.has(line)&&colours.has(line)));
  for(const [file,data] of datasets)for(const [i,f] of (data?.features??[]).entries()){
   const {id,colour}=f.properties;
   if(!enabled.has(id))continue;
@@ -23,11 +25,11 @@ export function railDisplay(underground:UndergroundData|undefined,overground:Mod
     output.features.push({type:'Feature',geometry:{type:'LineString',coordinates},properties:{id,colour,blend:'rgb('+rgb.join(',')+')',offset,primary:id===group[0]}});
    }
    let cursor=0;
-   for(const [start,end,group,lanes] of corridors[file+'/'+i+'/'+p]??[]){
-    const visible=group.split('|').filter(line=>enabled.has(line)&&colours.has(line));
+   for(const [start,end,group,lanes] of corridors.paths[file+'/'+i]?.[p]??[]){
+    const visible=visibleGroups[group];
     if(visible.length<2)continue;
     if(start>cursor)emit(path.slice(cursor,start+1));
-    emit(path.slice(start,end+1),visible,lanes.split('|').filter(line=>visible.includes(line)));
+    emit(path.slice(start,end+1),visible,visibleGroups[lanes]);
     cursor=end;
    }
    if(cursor<path.length-1)emit(path.slice(cursor));

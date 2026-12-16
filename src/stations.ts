@@ -16,7 +16,7 @@ export function validateStations(data:Stations){
  if(data.type!=='FeatureCollection'||!data.features.length)throw Error('Empty station catalogue');
  const ids=new Set<string>();
  for(const {geometry,properties:p} of data.features){
-  if(!p.name||!stationModes[p.mode]||!p.interchange||!p.services.length||ids.has(p.id)||geometry.type!=='Point'||
+  if(!p.name||!stationModes[p.mode]||!p.interchange||!Array.isArray(p.services)||(!p.services.length&&p.mode!=='rail')||ids.has(p.id)||geometry.type!=='Point'||
    geometry.coordinates.length!==2||!geometry.coordinates.every(Number.isFinite))throw Error('Invalid station');
   ids.add(p.id);
  }

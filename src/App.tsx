@@ -3,7 +3,7 @@ import {Builder,Results} from './CustomQuery';
 import {sharedStopMarkers,referenceGroups,catalogue,extent,type Box,type Entry,type Result} from './query';
 import BusStopFlag from './BusStopFlag';
 import {streetSignPostcode} from './streetSignPostcode';
-import {loadLocalities} from './roadLocalities';
+import {loadLocalities,signsWithLocality} from './roadLocalities';
 import RedbridgeStreetSign from './RedbridgeStreetSign';
 import HaveringStreetSign from './HaveringStreetSign';
 import EnfieldStreetSign from './EnfieldStreetSign';
@@ -66,7 +66,7 @@ function RoadSigns({children}:{children:ReactNode}){
 
 export default function App(){
  const counties=useDataset<CountyData>('/data/counties.geojson',validateCounties);
- const countyObjects:SearchObject[]=(counties.data?.features??[]).map(({properties:{id,name}})=>({id,name,type:'County' as const,colour:countyColour})).sort((a,b)=>a.name.localeCompare(b.name));
+ const countyObjects:SearchObject[]=(counties.data?.features??[]).map(({properties:{id,name,country}})=>({id,name,area:country,type:'County' as const,colour:countyColour})).sort((a,b)=>a.name.localeCompare(b.name));
  const boroughs=useDataset<BoroughData>('/data/boroughs.geojson',validate),tube=useDataset<UndergroundData>('/data/underground.geojson',validateUnderground),postcodes=useDataset<PostcodeData>('/data/postcodes.geojson',validatePostcodes);
  const modes=useDataset<ModeData>('/data/tfl-modes.geojson',validateModes);
  const overground=useDataset<ModeData>('/data/overground.geojson',validateOverground);
@@ -80,20 +80,12 @@ export default function App(){
  const modeObjects:SearchObject[]=(modes.data?.features??[]).map(({properties:{id,name,colour}})=>({id,name,colour,type:'TfL mode'}));
  const [selected,setSelected]=useState<string[]>([]),[open,setOpen]=useState(false),[focus,setFocus]=useState<{id:string|null;serial:number;box?:Box}>({id:null,serial:0});
  const [road,setRoad]=useState<RoadHit|null>(null);
- const [lookup,setLookup]=useState<Awaited<ReturnType<typeof loadLocalities>>|null>();
- useEffect(()=>{
-  if(!road||lookup)return;
-  let active=true;
-  setLookup(undefined);
-  loadLocalities().then(index=>{if(active)setLookup(()=>index);},()=>{if(active)setLookup(null);});
-  return ()=>{active=false;};
- },[road,!!lookup]);
  const [detailsOpen,setDetailsOpen]=useState(true);
  const [stop,setStop]=useState<BusStop|null>(null);
  const chooseStop=(id:string)=>{const hit=stops.data?.find(s=>s.id===id);if(hit){setStop(hit);setRoad(null);setDetailsOpen(true);}};
  const chooseRoad=(hit:RoadHit)=>{setStop(null);setRoad(hit);setDetailsOpen(true);};
  const paneOpen=road||stop?detailsOpen:open;
- const boroughObjects:SearchObject[]=(boroughs.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.name,type:'Borough' as const,colour:boroughColour})).sort((a,b)=>a.name.localeCompare(b.name));
+ const boroughObjects:SearchObject[]=(boroughs.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.name,area:f.properties.county,type:'Borough' as const,colour:boroughColour})).sort((a,b)=>a.name.localeCompare(b.name));
  const tubeObjects:SearchObject[]=Array.from(new Map((tube.data?.features??[]).map(f=>[f.properties.id,{id:f.properties.id,name:f.properties.name,type:'Underground line' as const,colour:f.properties.colour}])).values()).sort((a,b)=>a.name.localeCompare(b.name));
  const postcodeObjects:SearchObject[]=(postcodes.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.code,area:f.properties.area,type:'Postcode district' as const,colour:postcodeColour})).sort((a,b)=>postcodeOrder.compare(a.name,b.name));
  const stations=useDataset<Stations>('/data/stations.geojson',validateStations);
@@ -139,14 +131,22 @@ export default function App(){
  const postcode=road?areaNames(road.location,postcodes.data):'Unavailable';
  const signPostcode=streetSignPostcode(postcode);
  const signBoroughs=(county==='City of London'?county:borough).split(', ');
- const signLocality=road&&lookup?lookup(road,signBoroughs):null;
+ const outsideLondon=road?.road.properties.outsideLondon;
+ const signRoad=road&&!outsideLondon&&signBoroughs.some(name=>signsWithLocality.has(name))?road:null;
+ const [lookup,setLookup]=useState<Awaited<ReturnType<typeof loadLocalities>>>();
+ useEffect(()=>{
+  if(!signRoad||lookup)return;
+  let active=true;
+  loadLocalities().then(index=>{if(active)setLookup(()=>index);},()=>{/* Render the sign without a place name. */});
+  return ()=>{active=false;};
+ },[signRoad,lookup]);
+ const signLocality=signRoad&&lookup?lookup(signRoad,signBoroughs):null;
  const details=[
-  ['Town / Locality',signLocality?.place??(lookup===undefined?'Loading…':'Unavailable')],
   ['Borough',borough],
   ['County',county],
   ['Postcode district',postcode],
  ];
- return <><header className="app-header"><h1>District Explorer</h1></header><main><aside className={paneOpen?'open':''}><button className="mobile-toggle" aria-expanded={paneOpen} onClick={()=>road||stop?setDetailsOpen(!detailsOpen):setOpen(!open)}>{road?'Road details':stop?stop.type+' details':'Map objects'} {paneOpen?'−':'+'}</button>{stop&&<section className="panel object-details" aria-label={stop.type+' details'}>
+ return <><header className="app-header"><img src="/icons/logo.svg" width="40" height="40" alt=""/><h1>District Explorer</h1></header><main><aside className={paneOpen?'open':''}><button className="mobile-toggle" aria-expanded={paneOpen} onClick={()=>road||stop?setDetailsOpen(!detailsOpen):setOpen(!open)}>{road?'Road details':stop?stop.type+' details':'Map objects'} {paneOpen?'−':'+'}</button>{stop&&<section className="panel object-details" aria-label={stop.type+' details'}>
   <div className="details-sign-row">
    <BusStopFlag stop={stop} names={names} stations={stations.data} onRoutes={showBusRoutes}/>
    <button aria-label={'Close '+stop.type.toLowerCase()+' details'} onClick={()=>setStop(null)}>&times;</button>
@@ -160,7 +160,7 @@ export default function App(){
   </dl>
  </section>}{road&&<section className="panel object-details" aria-label="Road details">
   <div className="details-sign-row">
-   <RoadSigns>
+   {!outsideLondon&&<RoadSigns>
     {signBoroughs.includes('Hammersmith and Fulham')&&<HammersmithFulhamStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Kensington and Chelsea')&&<KensingtonChelseaStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Islington')&&<IslingtonStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
@@ -194,7 +194,7 @@ export default function App(){
     {signBoroughs.includes('Southwark')&&<SouthwarkStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {signBoroughs.includes('Lambeth')&&<LambethStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
     {county.split(', ').includes('City of London')&&<CityStreetSign name={road.road.properties.name} postcode={signPostcode}/>}
-   </RoadSigns>
+   </RoadSigns>}
    <button aria-label="Close road details" onClick={()=>setRoad(null)}>&times;</button>
   </div>
   <dl>

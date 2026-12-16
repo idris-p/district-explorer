@@ -1,6 +1,8 @@
 import type {RoadHit} from './roads';
 import {boroughName,nearestSettlement,settlementIndex,specific,type Settlements} from './settlements.ts';
 
+export const signsWithLocality=new Set(['Kingston upon Thames','Richmond upon Thames','Hounslow','Hillingdon']);
+
 export type LocalityRow=[name:string,lng:number,lat:number,place:string,placeType:string,borough:string,section:0|1];
 export type RoadLocality={
  place:string;placeType:string;borough:string;method:'direct'|'inferred';

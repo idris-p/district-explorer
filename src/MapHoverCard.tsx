@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Map as LondonMap, MapMouseEvent, MapTouchEvent, GeoJSONSource} from 'maplibre-gl';
 import type {SearchObject} from './ObjectSearch';
 
-import {emptyRoads,loadRoads,nearestRoad,tileKey,type Road,type RoadHit} from './roads';
+import {emptyRoads,loadRoads,nearestRoad,selectableRoad,tileKey,type Road,type RoadHit} from './roads';
 
 const hoverLayers=['bus-stop-points','station-points','county-fill','county-outline','borough-fill','borough-outline','postcode-fill','postcode-outline',
  'rail-high-lines','rail-high-casing','bus-lines','bus-endpoints','national-rail-lines','national-rail-casing','tube-lines','tube-casing','overground-lines','overground-casing','mode-lines','mode-casing'];
@@ -47,19 +47,30 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
    const stop=rows.find(row=>row.type==='Bus stop'||row.type==='Bus stand');
    if(click&&stop){onStop(stop.id);return;}
    const top=rows[0];
-   if(map.getZoom()>=16&&(!top||['County','Borough','Postcode district'].includes(top.type))){
+   const wide=import.meta.env.DEV&&map.getZoom()<16;
+   if(map.getZoom()>=(import.meta.env.DEV?12:16)&&(!top||['County','Borough','Postcode district'].includes(top.type))){
     const {lng,lat}=map.unproject([point.x,point.y]);
     let roads:Road[]=[];
-    try{roads=await loadRoads(tileKey(lng,lat));}catch{/* Retain area hover when a tile request fails. */}
+    try{
+     if(wide){
+      // Tiles are padded for zoom 16. At lower zooms the pick radius can cross a seam.
+      const keys=new Set<string>();
+      for(const dx of [-6,6])for(const dy of [-6,6]){
+       const p=map.unproject([point.x+dx,point.y+dy]);
+       keys.add(tileKey(p.lng,p.lat));
+      }
+      roads=(await loadRoads([...keys])).filter(selectableRoad);
+     }else roads=await loadRoads([tileKey(lng,lat)]);
+    }catch{/* Retain area hover when a tile request fails. */}
     if(version!==(click?clickVersion:hoverVersion))return;
     const hit=nearestRoad(map,roads,point);
     if(hit){
-     const clickable=hit.road.properties.name.trim().toLowerCase()!=='unnamed road';
+     const clickable=selectableRoad(hit.road);
      if(click){
       if(clickable)onRoad(hit);
      }else{
       canvas.classList.toggle('is-clickable',clickable);
-      highlight(clickable ? hit.road : undefined);
+      highlight(clickable?hit.road:undefined);
       setHover({...point,rows:[{id:String(hit.road.properties.id),name:hit.road.properties.name,colour:'#2779ce',type:'Road'}]});
      }
      return;

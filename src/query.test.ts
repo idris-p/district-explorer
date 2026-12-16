@@ -124,6 +124,7 @@ it('finds London station, borough and postcode relationships in bundled geometri
  const run=async(category:string,relation:string,reference:string)=>(await execute({category,relation,reference},map)).ids;
  expect(await run('Stations','within',named('Newham'))).toContain(named('Plaistow'));
  expect(await run('Boroughs','border',named('Lewisham'))).toContain(named('Greenwich'));
+ expect(await run('Boroughs','border',named('Manchester'))).toContain(named('Salford'));
  expect(await run('Boroughs','traversed','tfl:elizabeth')).toContain(named('Newham'));
  expect(await run('Postcodes','overlap',named('Greenwich'))).toContain('postcode:SE10');
  expect(await run('Postcodes','border','postcode:E20')).toEqual(['postcode:E15']);

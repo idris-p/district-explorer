@@ -7,12 +7,14 @@ import App from './App';
 import {execute} from './queryExecute';
 import type {Entry} from './query';
 import type {RoadHit} from './roads';
-vi.mock('./roadLocalities',()=>({
- loadLocalities:async()=>()=>({place:'Ruislip',source:'Nearest settlement',method:'inferred',confidence:'low'})
-}));
+const signs=vi.hoisted(()=>{
+ const lookup=vi.fn((_hit:RoadHit,boroughs:string[])=>({place:boroughs[0]==='Hillingdon'?'Ruislip':boroughs[0]}));
+ return {lookup,load:vi.fn(async()=>lookup)};
+});
+vi.mock('./roadLocalities',async importOriginal=>({...await importOriginal<typeof import('./roadLocalities')>(),loadLocalities:signs.load}));
 const state=vi.hoisted(()=>({selected:[] as string[],focus:null as unknown,onRoad:(_hit:RoadHit)=>{},onStop:(_id:string)=>{}}));
 vi.mock('./MapView',()=>({default:(props:typeof state)=>{state.selected=props.selected;state.focus=props.focus;state.onRoad=props.onRoad;state.onStop=props.onStop;return null;}}));
-afterEach(()=>vi.unstubAllGlobals());
+afterEach(()=>{vi.unstubAllGlobals();vi.clearAllMocks();});
 it('adds every school route serving Ashcroft Court to the existing map selection',async()=>{
  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
  vi.stubGlobal('fetch',async(url:string)=>({ok:true,json:async()=>JSON.parse(readFileSync('public'+url,'utf8'))}));
@@ -94,9 +96,15 @@ it('builds, edits and closes a query while applying only successful selections',
   await act(()=>state.onRoad({location:[0,52],road:{type:'Feature',properties:{id:1,name:'Station Road'},geometry:{type:'MultiLineString',coordinates:[[[0,52],[0.001,52]]]}}}));
   expect(host.querySelector('[aria-label="Road details"] dd')?.textContent).toBe('Station Road');
   const details=host.querySelector('[aria-label="Road details"] dl')!;
-  expect(Array.from(details.querySelectorAll('dt'),dt=>dt.textContent).slice(0,3)).toEqual(['Name','Town / Locality','Borough']);
-  const locality=Array.from(details.querySelectorAll('dt')).find(dt=>dt.textContent==='Town / Locality');
-  expect(locality?.nextElementSibling?.textContent).toBe('Ruislip');
+  const fields=['Name','Borough','County','Postcode district'];
+  expect(Array.from(details.querySelectorAll('dt'),dt=>dt.textContent)).toEqual(fields);
+  await act(()=>state.onRoad({location:[-2.242,53.48],road:{type:'Feature',properties:{id:2,name:'Deansgate',outsideLondon:true},geometry:{type:'MultiLineString',coordinates:[[[-2.242,53.48],[-2.241,53.48]]]}}}));
+  const panel=host.querySelector('[aria-label="Road details"]')!;
+  expect(panel.querySelector('.road-signs')).toBeNull();
+  expect(panel.querySelector('.illustration-note')).toBeNull();
+  expect(Array.from(panel.querySelectorAll('dt'),dt=>dt.textContent)).toEqual(fields);
+  expect(panel.textContent).toContain('Greater Manchester');
+  expect(signs.load).not.toHaveBeenCalled();
   expect(host.querySelector('.query-active')).toBeTruthy();
   await act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Close road details"]')!.click());
   expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(false);
@@ -145,4 +153,36 @@ it('builds, edits and closes a query while applying only successful selections',
   await click('Close');
   expect(host.querySelector('[aria-label="Search map objects"]')).toBeTruthy();
  }finally{await act(()=>root.unmount());host.remove();Reflect.deleteProperty(document,'fonts');}
+},30000);
+
+it('loads place names only for the four London signs and keeps them out of road details',async()=>{
+ vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+ vi.stubGlobal('fetch',async(url:string)=>({ok:true,json:async()=>JSON.parse(readFileSync('public'+url,'utf8'))}));
+ Object.defineProperty(document,'fonts',{configurable:true,value:{load:async()=>[]}});
+ const canvas=vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue({
+  measureText:(text:string)=>({width:text.length*10,actualBoundingBoxAscent:12,actualBoundingBoxDescent:3})
+ } as unknown as CanvasRenderingContext2D);
+ const host=document.createElement('div'),root=createRoot(host);
+ const select=async(x:number,y:number,outsideLondon=false)=>{
+  await act(()=>state.onRoad({location:[x,y],road:{type:'Feature',properties:{id:1,name:'High Street',outsideLondon},
+   geometry:{type:'MultiLineString',coordinates:[[[x,y],[x+.001,y]]]}}}));
+  const panel=host.querySelector('[aria-label="Road details"]')!;
+  expect(Array.from(panel.querySelectorAll('dt'),dt=>dt.textContent)).toEqual(['Name','Borough','County','Postcode district']);
+  return panel;
+ };
+ try{
+  await act(()=>root.render(<App/>));
+  await select(-.14,51.51);
+  expect(signs.load).not.toHaveBeenCalled();
+  for(const [x,y,place] of [[-.48,51.55,'RUISLIP'],[-.30,51.41,'KINGSTON'],[-.30,51.46,'RICHMOND'],[-.36,51.47,'HOUNSLOW']] as const){
+   const panel=await select(x,y);
+   expect(panel.querySelector('.street-sign')?.textContent?.toUpperCase()).toContain(place);
+   expect(panel.querySelector('dl')?.textContent).not.toContain('Ruislip');
+  }
+  expect(signs.load).toHaveBeenCalledTimes(1);
+  signs.lookup.mockClear();
+  await select(-.14,51.51);
+  await select(-2.242,53.48,true);
+  expect(signs.lookup).not.toHaveBeenCalled();
+ }finally{await act(()=>root.unmount());canvas.mockRestore();Reflect.deleteProperty(document,'fonts');}
 },30000);

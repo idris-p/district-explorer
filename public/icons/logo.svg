@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>District Explorer</title>
+  <defs>
+    <!-- Greater London exterior, simplified from the ONS December 2024 boundaries.
+         Contains OS data © Crown copyright and database right 2024. -->
+    <path id="london" d="M30,28 29,27 21,31 17,30 15,32 11,29 11,35 13,40 12,43 13,47 10,53 15,55 15,58 21,60 22,62 25,62 28,65 29,67 27,71 27,75 32,69 35,67 38,72 37,73 38,74 40,72 43,74 44,78 45,79 47,81 55,73 58,74 60,80 61,78 62,80 66,80 66,76 69,74 69,72 71,72 73,68 73,59 77,55 79,51 78,50 81,47 81,46 82,44 83,46 83,44 90,42 88,39 86,39 84,33 82,33 83,32 79,29 71,30 65,33 60,29 60,27 57,26 57,21 48,20 43,20 40,24 39,23 35,25 34,27Z"/>
+    <path id="central" d="M6 34 L22 50 H37 L42 45 H51 L56 50 L63 43 V28 L76 15
+                          M20 60 L30 50
+                          M63 28 H75 L80 33 V38 L75 43 H63"/>
+  </defs>
+  <use href="#london" stroke="white" stroke-width="6.5"/>
+  <use href="#london" fill="#238447" fill-opacity=".22" stroke="#238447" stroke-width="2.5"/>
+  <use href="#central" stroke="white" stroke-width="5.5"/>
+  <use href="#central" stroke="#DC241F" stroke-width="3"/>
+</svg>

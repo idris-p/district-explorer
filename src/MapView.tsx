@@ -9,7 +9,7 @@ import MapHoverCard from './MapHoverCard';
 import type {SearchObject} from './ObjectSearch';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {bounds,type CountyData,type BoroughData} from './geography';
+import {bounds,londonBoroughs,type CountyData,type BoroughData} from './geography';
 import type {ModeData} from './tflModes';
 import type {UndergroundData} from './underground';
 import {countyColour,boroughColour,postcodeColour} from './boroughColours';
@@ -19,7 +19,8 @@ import type {NationalRailData,RailOperator} from './nationalRail';
 import {busColour,type BusRoute} from './buses';
 maplibregl.setWorkerUrl(workerUrl);
 const overlayOrder = [
- 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'borough-outline', 'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
+ 'county-fill', 'county-outline', 'postcode-fill', 'borough-fill', 'postcode-outline', 'borough-outline',
+ 'road-hover', 'road-selected', 'bus-lines', 'bus-endpoints',
  'national-rail-casing', 'national-rail-lines', 'tube-casing', 'tube-lines', 'overground-casing', 'overground-lines', 'mode-casing', 'mode-lines',
  'rail-low-casing','rail-high-casing','rail-low-lines','rail-high-lines','bus-stop-points', 'station-points',
 ];
@@ -48,7 +49,7 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
    if(point)m.easeTo({center:[point[0],point[1]],zoom:16,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:450});
    return;
   }
-  const features=id?(id.startsWith('county:')?counties?.features:id.startsWith('overground:')?overground?.features:id.startsWith('tfl:')?modes?.features:id.startsWith('tube:')?underground?.features:id.startsWith('postcode:')?postcodes?.features:data?.features)?.filter(f=>f.properties.id===id):data?.features;
+  const features=id?(id.startsWith('county:')?counties?.features:id.startsWith('overground:')?overground?.features:id.startsWith('tfl:')?modes?.features:id.startsWith('tube:')?underground?.features:id.startsWith('postcode:')?postcodes?.features:data?.features)?.filter(f=>f.properties.id===id):data?londonBoroughs(data):undefined;
   const indexedBounds=id?.startsWith('national-rail:')?rail?.find(o=>o.id===id)?.bounds:id?.startsWith('bus:')?buses?.find(route=>route.id===id)?.bounds:undefined;
   m.fitBounds(indexedBounds??(features?.length?bounds({features}):[-.51,51.28,.34,51.7]),{padding:40,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:500});
  };
@@ -71,7 +72,7 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   m.addSource(id,{type:'geojson',data:emptyRoads,tolerance:0,attribution:'Roads &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
   addOverlay({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{
    'line-color':'#2779ce',
-   'line-width':['interpolate',['exponential',1.25],['zoom'],0,(id==='road-hover'?4:5)/1.25**16,22,(id==='road-hover'?4:5)*1.25**6],
+   'line-width':['interpolate',['exponential',1.25],['zoom'],0,import.meta.env.DEV?3:(id==='road-hover'?4:5)/1.25**16,22,(id==='road-hover'?4:5)*1.25**6],
    'line-layer-opacity':id==='road-hover'?.3:.8,
 
   }});

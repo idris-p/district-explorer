@@ -29,8 +29,40 @@ it('links passenger calls to operators across Britain and omits cable car and DA
  const find=(name:string)=>data.features.find(f=>f.properties.mode==='rail'&&f.properties.name===name)!.properties.services;
  expect(find('Luton Airport Parkway')).toEqual(['national-rail:emr','national-rail:thameslink']);
  expect(find('Penzance')).toContain('national-rail:gwr');
+ expect(find('Wick')).toEqual(['national-rail:scotrail']);
+ expect(find('Holyhead')).toEqual(['national-rail:avanti','national-rail:tfw']);
+ expect(find('Manchester Piccadilly')).toEqual(expect.arrayContaining(['national-rail:northern','national-rail:tpe','national-rail:crosscountry']));
+ expect(find('Stirling')).toContain('national-rail:lumo');
+ expect(find('Dunrobin Castle')).toEqual([]);
  expect(data.features.flatMap(f=>f.properties.services)).not.toContain('national-rail:luton-dart');
  expect(data.features.flatMap(f=>f.properties.services)).not.toContain('tfl:london-cable-car');
+});
+it('covers every scheduled operator and keeps unserved directory stations selectable',()=>{
+ const rail=data.features.filter(f=>f.properties.mode==='rail');
+ const operators=JSON.parse(readFileSync('data-sources/national-rail-operators.json','utf8')) as {id:string;routes:string[]}[];
+ expect(rail).toHaveLength(2513);
+ expect(rail.filter(f=>!f.properties.services.length)).toHaveLength(10);
+ expect(rail.some(f=>f.properties.name.includes('GWR TEST'))).toBe(false);
+ expect(new Set(rail.flatMap(f=>f.properties.services))).toEqual(
+  new Set(operators.filter(o=>o.routes.length).map(o=>'national-rail:'+o.id)));
+ const id=(name:string)=>rail.find(f=>f.properties.name===name)!.properties.id;
+ const selection=stationSelection(data,['national-rail:scotrail',id('Dunrobin Castle')],new Map());
+ expect(selection.forced.has(id('Wick'))).toBe(true);
+ expect(selection.forced.has(id('Dunrobin Castle'))).toBe(false);
+ expect(selection.visible).toContain(id('Dunrobin Castle'));
+});
+it('keeps Elizabeth line and London Overground services under TfL only',()=>{
+ for(const [name,mode] of [['Acton Main Line','elizabeth'],['Acton Central','overground']]){
+  const modes=data.features.filter(f=>f.properties.name===name).map(f=>f.properties.mode);
+  expect(modes).toContain(mode);
+  expect(modes).not.toContain('rail');
+ }
+ expect(data.features.some(f=>f.properties.services.includes('national-rail:london-overground'))).toBe(false);
+ const overground=data.features.filter(f=>f.properties.mode==='overground');
+ expect(new Set(overground.flatMap(f=>f.properties.services)).size).toBe(6);
+ expect(data.features.some(f=>f.properties.services.includes('national-rail:elizabeth'))).toBe(false);
+ expect(data.features.some(f=>f.properties.mode==='elizabeth'&&f.properties.services.includes('tfl:elizabeth'))).toBe(true);
+ expect(data.features.find(f=>f.properties.mode==='rail'&&f.properties.name==='Reading')!.properties.services).toContain('national-rail:gwr');
 });
 it('shows the station card above a rail line',()=>{
  const station:SearchObject={id:tube.id,name:tube.name,type:'Underground station',colour:'#E32017'};

@@ -2,8 +2,12 @@ import type {Feature, FeatureCollection, MultiLineString, Polygon, MultiPolygon}
 import type {Map as LondonMap} from 'maplibre-gl';
 
 
-export type Road = Feature<MultiLineString,{id:number;name:string}>;
+export type Road = Feature<MultiLineString,{id:number;name:string;outsideLondon?:boolean}>;
 export type RoadHit = {road:Road;location:[number,number]};
+export function selectableRoad(road:Road){
+ const name=road.properties.name.trim();
+ return name!==''&&name.toLowerCase()!=='unnamed road';
+}
 export const emptyRoads:FeatureCollection={type:'FeatureCollection',features:[]};
 
 export function tileKey(lng:number,lat:number){
@@ -12,28 +16,88 @@ export function tileKey(lng:number,lat:number){
  return x+'-'+y;
 }
 
-let index:Promise<Set<string>>|undefined;
-const tiles=new Map<string,Promise<Road[]>>();
-async function response(path:string){
- const result=await fetch('/data/roads/'+path);
- if(!result.ok)throw Error('Road tile unavailable');
+function gbTileKey(londonKey:string){
+ return londonKey.split('-').map(n=>Math.floor(Number(n)/8)).join('-');
+}
+
+// The national tiles store each line as signed longitude/latitude deltas.
+function decodeLine(encoded:string){
+ let i=0,x=0,y=0;
+ const points:number[][]=[];
+ function delta(){
+  let value=0,shift=0,part;
+  do{
+   part=encoded.charCodeAt(i++)-63;
+   value|=(part&31)<<shift;
+   shift+=5;
+  }while(part>=32);
+  return (value>>>1)^-(value&1);
+ }
+ while(i<encoded.length){
+  x+=delta();
+  y+=delta();
+  points.push([x/1e6,y/1e6]);
+ }
+ return points;
+}
+function decodeGBRoads(rows:[number,string|null,string[]][]):Road[]{
+ return rows.map(([id,name,lines])=>({
+  type:'Feature',properties:{id,name:name||'Unnamed road',outsideLondon:true},
+  geometry:{type:'MultiLineString',coordinates:lines.map(decodeLine)}
+ }));
+}
+
+function tileLoader<T>(directory:string,decode:(data:T)=>Road[],capacity:number){
+ let index:Promise<Set<string>>|undefined;
+ const tiles=new Map<string,Promise<Road[]>>();
+ async function response(path:string){
+  const result=await fetch('/data/'+directory+'/'+path);
+  if(!result.ok)throw Error('Road tile unavailable');
+  return result;
+ }
+ return function load(key:string){
+  const existing=tiles.get(key);
+  if(existing)return existing;
+  index??=response('index.json').then(r=>r.json()).then(keys=>new Set<string>(keys)).catch(error=>{index=undefined;throw error;});
+  const promise=index.then(async keys=>{
+   if(!keys.has(key))return [];
+   const data=await response(key+'.json.gz');
+   const bytes=new Uint8Array(await data.arrayBuffer());
+   const blob=new Blob([bytes]);
+   const stream=bytes[0]===0x1f&&bytes[1]===0x8b?blob.stream().pipeThrough(new DecompressionStream('gzip')):blob.stream();
+   return decode(await new Response(stream).json());
+  }).catch(error=>{tiles.delete(key);throw error;});
+  if(tiles.size>=capacity)tiles.delete(tiles.keys().next().value!);
+  tiles.set(key,promise);
+  return promise;
+ }
+}
+const loadLondon=tileLoader('roads',(data:{features:Road[]})=>data.features,16);
+const loadGB=tileLoader('roads-gb',decodeGBRoads,4);
+// Cache only the local candidates for pointer movement within a large GB tile.
+const candidates=new WeakMap<Road[],Map<string,Road[]>>();
+function localRoads(roads:Road[],key:string){
+ if(!roads.length)return roads;
+ let cache=candidates.get(roads);
+ if(!cache)candidates.set(roads,cache=new Map());
+ const existing=cache.get(key);
+ if(existing)return existing;
+ const [x,y]=key.split('-').map(Number);
+ const longitude=(x:number)=>x/16384*360-180;
+ const latitude=(y:number)=>Math.atan(Math.sinh(Math.PI*(1-y/8192)))*180/Math.PI;
+ const west=longitude(x-.004),east=longitude(x+1.004);
+ const north=latitude(y-.004),south=latitude(y+1.004);
+ const result=roads.filter(road=>road.geometry.coordinates.some(line=>{
+  const [w,s,e,n]=boundsOf(line);
+  return e>=west&&w<=east&&n>=south&&s<=north;
+ }));
+ cache.set(key,result);
  return result;
 }
-export function loadRoads(key:string){
- const existing=tiles.get(key);
- if(existing)return existing;
- index??=response('index.json').then(r=>r.json()).then(keys=>new Set<string>(keys)).catch(error=>{index=undefined;throw error;});
- const promise=index.then(async keys=>{
-  if(!keys.has(key))return [];
-  const data=await response(key+'.json.gz');
-  const bytes=new Uint8Array(await data.arrayBuffer());
-  const blob=new Blob([bytes]);
-  const stream=bytes[0]===0x1f&&bytes[1]===0x8b?blob.stream().pipeThrough(new DecompressionStream('gzip')):blob.stream();
-  return (await new Response(stream).json()).features as Road[];
- }).catch(error=>{tiles.delete(key);throw error;});
- if(tiles.size>=16)tiles.delete(tiles.keys().next().value!);
- tiles.set(key,promise);
- return promise;
+export async function loadRoads(keys:string[]){
+ const national=keys.map(async key=>localRoads(await loadGB(gbTileKey(key)),key));
+ const tiles=await Promise.allSettled([...keys.map(loadLondon),...national]);
+ return tiles.flatMap(tile=>tile.status==='fulfilled'?tile.value:[]);
 }
 
 type Bounds=[number,number,number,number];
@@ -53,7 +117,7 @@ function boundsOf(line:number[][]){
 }
 
 export function nearestRoad(map:Pick<LondonMap,'project'|'unproject'>,roads:Road[],point:{x:number;y:number}):RoadHit|null{
- // The London map is north-up, with rotation and pitch disabled.
+ // The map is north-up, with rotation and pitch disabled.
  const nw=map.unproject([point.x-6,point.y-6]);
  const se=map.unproject([point.x+6,point.y+6]);
  let best=36, hit:RoadHit|null=null;

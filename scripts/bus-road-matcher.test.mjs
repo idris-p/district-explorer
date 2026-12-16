@@ -46,3 +46,11 @@ test('enforces a prohibited turn at the shared junction',()=>{
  const a=graph.nodes.get(1).out[0],b=graph.nodes.get(2).out[0];
  assert.equal(graph.connect({e:a,t:0},{e:b,t:1,q:b.b.p},100,[1]),undefined);
 });
+
+test('bridges a noisy observation along a continuous curved road',()=>{
+ const graph=new RoadGraph();
+ graph.way(1,true,false,[node(1,0,0),node(2,80,0),node(3,120,8),node(4,160,0),node(5,240,0)]);
+ const result=matchRun(graph,[[0,0],[70,0],[120,42],[170,0],[240,0]].map(([x,y])=>point(x,y)));
+ assert.equal(result.unmatched,0);
+ assert.ok(result.coordinates.some(p=>Math.abs(p[1]-point(120,8)[1])<1e-7));
+});

@@ -69,18 +69,18 @@ export class RoadGraph {
     return true;
   }
 
-  candidates(p,dx,dy) {
+  candidates(p,dx,dy,way) {
     const x=Math.floor(p[0]*mx/cell),y=Math.floor(p[1]*my/cell), found=new Set(), result=[];
     for(let i=x-1;i<=x+1;i++) for(let j=y-1;j<=y+1;j++) {
       for(const e of this.grid.get(gridKey(i,j))??[]) {
-        if(found.has(e)) continue;
+        if(found.has(e) || (way && e.id!==way)) continue;
         found.add(e);
         const vx=(e.b.p[0]-e.a.p[0])*mx,vy=(e.b.p[1]-e.a.p[1])*my;
         const t=Math.max(0,Math.min(1,(((p[0]-e.a.p[0])*mx*vx)+((p[1]-e.a.p[1])*my*vy))/(e.len**2)));
         const q=[e.a.p[0]+vx*t/mx,e.a.p[1]+vy*t/my],d=distance(p,q);
-        if(d>30) continue;
+        if(d>(way?48:30)) continue;
         const heading=(vx*dx+vy*dy)/(e.len*(Math.hypot(dx,dy)||1));
-        result.push({e,t,q,score:d+5*(1-heading)});
+        result.push({e,t,q,score:(way?d/3:d)+5*(1-heading)});
       }
     }
     return result.sort((a,b)=>a.score-b.score).slice(0,6);
@@ -93,7 +93,9 @@ export class RoadGraph {
     while(queue.length) {
       const s=queue.pop();
       if(s.length>limit) continue;
-      const key=s.e.a.ref+'/'+s.e.b.ref+'/'+s.history.join(',');
+      // Earlier ways only affect the search if they start a turn restriction.
+      const active=s.history.findIndex(id=>this.restrictions.has(id));
+      const key=s.e.a.ref+'/'+s.e.b.ref+'/'+s.e.id+'/'+(active<0?'':s.history.slice(active).join(','));
       if(visited.has(key)) continue;
       visited.add(key);
       for(const next of s.e.b.out) {
@@ -124,12 +126,70 @@ export async function loadNetwork(path) {
   return graph;
 }
 
+// TfL uses nearly identical observations in both directions under the Thames.
+// Only constrain runs crossing the middle of Silvertown, never surface traffic.
+function silvertown(coords) {
+  const i=coords.findIndex(([x,y])=>x>.013 && x<.0155 && y>51.503 && y<51.506);
+  if(i<=0 || i===coords.length-1) return;
+  const north=coords[i+1][1]>coords[i-1][1];
+  const inside=([x,y])=>x>.00345 && x<.016 && y>51.49725 && y<51.50655;
+  let start=i,end=i;
+  while(start && inside(coords[start-1])) start--;
+  while(end+1<coords.length && inside(coords[end+1])) end++;
+  if(Math.abs(coords[start][1]-coords[end][1])>.005)
+    return {start,end,way:north?1096402452:1096402450};
+}
+
+const lengthOf=points=>points.reduce((sum,p,i)=>i?sum+distance(points[i-1],p):0,0);
+function nearLine(p,line,radius) {
+  return line.some((b,i)=>{
+    if(!i) return false;
+    const a=line[i-1],x=(b[0]-a[0])*mx,y=(b[1]-a[1])*my;
+    const u=(p[0]-a[0])*mx,v=(p[1]-a[1])*my;
+    const t=Math.min(1,Math.max(0,(u*x+v*y)/(x*x+y*y||1)));
+    return Math.hypot(u-t*x,v-t*y)<=radius;
+  });
+}
+
+// Reconnect noisy observations between matched anchors. Check the entire
+// corridor in both directions so a shortcut cannot silently erase a loop.
+function bridge(graph,chain,coords,start) {
+  for(let pad=0;pad<=4;pad++) {
+    const a=start-pad;
+    if(a<1 || !chain[a].path) continue;
+    for(let b=start+1;b<Math.min(chain.length-1,start+15);b++) {
+      if(!chain[b+1].path) continue;
+      const trace=coords.slice(a,b+1),span=lengthOf(trace);
+      if(span>1100) break;
+      const left=chain[a],right=chain[b];
+      if(distance(left.c.q,right.c.q)>span*1.22+12) continue;
+      const route=graph.connect(left.c,right.c,span,left.history);
+      if(!route || Math.abs(route.length-span)>span*.22+12) continue;
+      if(route.history.join()!==right.history.join() && graph.historyDepth>1 &&
+        route.history.some(id=>graph.restrictions.has(id))) continue;
+      const line=[left.c.q,...route.points,right.c.q];
+      if(trace.every(p=>nearLine(p,line,42)) && line.every(p=>nearLine(p,trace,42)))
+        return {a,b,line};
+    }
+  }
+}
+
 // Each observation retains competing directed road positions until later evidence resolves them.
-export function matchRun(graph,coords) {
+// Anchors immediately outside the inaccurate portal observations in TfL
+// 20261127. Keep the roundabout exits separate for each service variant.
+const portals={
+  '108/4':[[117,123]], '108/3':[[136,148]],
+  '129/1':[[165,173],[181,188]], '129/2':[[129,139]],
+  'scs/1':[[35,58]], 'scs/2':[[19,44],[57,68]],
+  'sl4/1':[[127,138],[150,158]], 'sl4/2':[[157,171]]
+};
+export function matchRun(graph,coords,properties) {
+  const tunnel=silvertown(coords);
   let states=[];
   for(let i=0;i<coords.length;i++) {
     const p=coords[i],before=coords[Math.max(0,i-1)],after=coords[Math.min(coords.length-1,i+1)];
-    const options=graph.candidates(p,(after[0]-before[0])*mx,(after[1]-before[1])*my);
+    const way=tunnel && i>=tunnel.start && i<=tunnel.end ? tunnel.way : undefined;
+    const options=graph.candidates(p,(after[0]-before[0])*mx,(after[1]-before[1])*my,way);
     options.push(null);
     if(!i) {
       states=options.map(c=>({c,cost:c?.score??36,history:c?[c.e.id]:[]}));
@@ -152,9 +212,39 @@ export function matchRun(graph,coords) {
   let state=states.reduce((a,b)=>a.cost<b.cost?a:b);
   while(state){chain.push(state);state=state.prev;}
   chain.reverse();
-  const points=[],fallback=[];
+  const points=[],fallback=[],repairs=new Map();
+  if(tunnel && properties) {
+    for(const [a,b] of portals[properties.id.slice(4)+'/'+properties.run]??[]) {
+      const trace=coords.slice(a,b+1),span=lengthOf(trace);
+      const left=chain[a],right=chain[b];
+      const route=left?.c && right?.c && graph.connect(left.c,right.c,span,left.history);
+      if(!route || Math.abs(route.length-span)>span*.2) throw Error('Check Silvertown anchors '+properties.contract);
+      const line=[left.c.q,...route.points,right.c.q];
+      if(!line.every(p=>nearLine(p,trace,85)) || !trace.every(p=>nearLine(p,line,85)))
+        throw Error('Unexpected Silvertown diversion '+properties.contract);
+      repairs.set(a,{a,b,line});
+    }
+  }
+  let lastEnd=0;
+  for(let i=1;i<chain.length;i++) {
+    const portal=repairs.get(i-1);
+    if(portal) {lastEnd=i=portal.b;continue;}
+    if(chain[i].path) continue;
+    const repair=bridge(graph,chain,coords,i-1);
+    if(repair && repair.a>=lastEnd && ![...repairs.keys()].some(a=>a>=repair.a && a<repair.b)) {
+      repairs.set(repair.a,repair);
+      lastEnd=i=repair.b;
+    }
+  }
   let total=0,unmatched=0;
   for(let i=1;i<chain.length;i++) {
+    const repair=repairs.get(i-1);
+    if(repair) {
+      points.push(...repair.line);
+      total+=lengthOf(coords.slice(i-1,repair.b+1));
+      i=repair.b;
+      continue;
+    }
     const span=distance(coords[i-1],coords[i]);
     total+=span;
     if(chain[i].path) points.push(chain[i-1].c.q,...chain[i].path.points,chain[i].c.q);

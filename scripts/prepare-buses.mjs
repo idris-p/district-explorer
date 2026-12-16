@@ -59,9 +59,10 @@ if(!network.sources)throw Error('Incomplete road network');
 const byId=new Map(index.map(route=>[route.id,route]));
 const gaps=[];
 let total=0,unmatched=0;
-for(const feature of features){
+for(const [position,feature] of features.entries()){
+ if(position%100===0) console.log('Matching bus runs',position,'of',features.length);
  const {id,contract,direction,run}=feature.properties;
- const result=matchRun(network,feature.geometry.coordinates);
+ const result=matchRun(network,feature.geometry.coordinates,feature.properties);
  feature.geometry.coordinates=result.coordinates;
  const route=byId.get(id), b=route.bounds;
  for(const [x,y] of result.coordinates){

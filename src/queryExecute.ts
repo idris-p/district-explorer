@@ -23,7 +23,16 @@ export async function execute(query:Query,entries:Map<string,Entry>,index=member
   return ref;
  });
  const service=relations.find(rule=>rule[0]===query.relation)?.[4]==='membership';
- if(!service){
+ // Endpoint files are much smaller than the full networks. Keep their points
+ // separate so later queries still see the original track or road geometry.
+ let terminals:Map<string,Geometry[]>|undefined;
+ if(query.relation==='endpoints'){
+  const file=targets[0].type==='Bus route'?'bus-endpoints':'rail-endpoints';
+  terminals=await routeParts(file);
+  for(const t of targets){
+   if(!terminals.get(t.id)?.length)throw Error('Missing endpoints for '+t.name);
+  }
+ }else if(!service){
   for(const o of [...references,...targets])if(!o.parts.length){
    const file=o.type==='Bus route'?'bus-routes':o.type==='National Rail operator'?'national-rail':'';
    if(!file)throw Error('Missing geometry for '+o.name);
@@ -32,7 +41,7 @@ export async function execute(query:Query,entries:Map<string,Entry>,index=member
   }
  }
  const matches=new Map(references.map(ref=>[ref.id,new Set(targets.filter(t=>t.id!==ref.id&&
-  (service?serviceMatch(t,ref,query.relation,index):spatialMatch(t,ref,query.relation))).map(t=>t.id))]));
+  (service?serviceMatch(t,ref,query.relation,index):spatialMatch(t,ref,query.relation,terminals?.get(t.id)))).map(t=>t.id))]));
  const ids=targets.filter(t=>groups.some(group=>group.every(id=>matches.get(id)!.has(t.id)))).map(t=>t.id);
  return {query,reference:query.reference,ids,status:'success',duration:performance.now()-start};
 }

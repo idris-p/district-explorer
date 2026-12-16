@@ -9,10 +9,10 @@ import sys
 from urllib.request import urlretrieve
 from datetime import date
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
-root = Path(sys.argv[1]) if len(sys.argv)>1 else Path(".data-temp/station-inputs")
+root = Path(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!="--endpoints-only" else Path(".data-temp/station-inputs")
 root.mkdir(parents=True,exist_ok=True)
 rail_url = "https://github.com/planarnetwork/gb-transit/releases/download/feed-2026-12-02/gtfs-national-rail-only.zip"
 lines = {
@@ -77,11 +77,19 @@ with zipfile.ZipFile(source("rail.zip",rail_url)) as archive:
             hub_points[hubs[station["code"]]].append(station["point"])
     stops = {r["stop_id"]:r for r in rows("stops")}
     calls = defaultdict(set)
+    # First and last passenger calls of each train, independent of CSV row order.
+    termini = {}
     scheduled = set()
     for r in rows("stop_times"):
         op = trips.get(r["trip_id"])
         if op and (r["pickup_type"]!="1" or r["drop_off_type"]!="1"):
             stop = stops[r["stop_id"]]
+            seq = int(r["stop_sequence"])
+            ends = termini.setdefault(r["trip_id"], [None, None])
+            if r["pickup_type"] != "1" and (ends[0] is None or seq < ends[0][0]):
+                ends[0] = (seq, r["stop_id"])
+            if r["drop_off_type"] != "1" and (ends[1] is None or seq > ends[1][0]):
+                ends[1] = (seq, r["stop_id"])
             scheduled.add(stop["parent_station"] or stop["stop_id"])
             if op[0] != "elizabeth": # Already populated from TfL stop points.
                 calls[r["stop_id"]].add(op)
@@ -125,6 +133,51 @@ for (mode,hub), members in grouped.items():
 features.sort(key=lambda f:(f["properties"]["name"].casefold(),f["properties"]["id"]))
 def write(name,obj):
     Path("public/data/"+name).write_text(json.dumps(obj,ensure_ascii=False,separators=(",",":")),encoding="utf8")
+
+# Use actual passenger termini, never the arbitrary cuts between track segments.
+endpoints = defaultdict(set)
+for trip, (first,last) in termini.items():
+    if not first or not last or first[0] >= last[0]:
+        continue
+    for _, code in (first,last):
+        stop = stops[code]
+        while stop["parent_station"]:
+            stop = stops[stop["parent_station"]]
+        if stop["stop_id"] not in {"910GCATZQGD","910GCATZQGO"}:
+            endpoints[trips[trip][1]].add((float(stop["stop_lon"]),float(stop["stop_lat"])))
+
+def geometry(file):
+    return json.loads(Path("public/data/"+file+".geojson").read_bytes())["features"]
+
+# Named terminals of the mapped TfL service patterns without GB rail trips.
+names = {
+    "tfl:dlr": {"Bank","Beckton","Canary Wharf","Lewisham","Stratford","Stratford International","Tower Gateway","Woolwich Arsenal"},
+    "tfl:tram": {"Beckenham Junction","Elmers End","New Addington","Wimbledon","West Croydon"},
+}
+for feature in geometry("underground"):
+    props = feature["properties"]
+    for direction in props["directions"]:
+        names.setdefault(props["id"],set()).update([direction["from"], direction["to"]])
+for service, destinations in names.items():
+    for name in destinations:
+        label = "Edgware Road (Circle Line)" if name=="Edgware Road" else name
+        matches = [f for f in features if service in f["properties"]["services"] and f["properties"]["name"]==label]
+        if len(matches)!=1:
+            raise ValueError((service,name,len(matches)))
+        endpoints[service].add(tuple(matches[0]["geometry"]["coordinates"]))
+# These two unbranched shuttles have no scheduled passenger calls in the feed.
+for file, service in [("tfl-modes","tfl:london-cable-car"),("national-rail","national-rail:luton-dart")]:
+    degree=Counter(tuple(point) for f in geometry(file) if f["properties"]["id"]==service
+                   for line in f["geometry"]["coordinates"] for point in (line[0],line[-1]))
+    if list(degree.values()).count(1)!=2 or max(degree.values())>2:
+        raise ValueError("Check shuttle geometry for "+service)
+    endpoints[service].update(p for p,n in degree.items() if n==1)
+write("rail-endpoints.geojson",dict(type="FeatureCollection",features=[
+    dict(type="Feature",properties=dict(id=service),geometry=dict(type="Point",coordinates=point))
+    for service in sorted(endpoints) for point in sorted(endpoints[service])
+]))
+if "--endpoints-only" in sys.argv:
+    sys.exit()
 write("stations.geojson",dict(type="FeatureCollection",features=features))
 write("station-sources.json",dict(preparedOn=date.today().isoformat(),railRelease="feed-2026-12-02",inputs=inputs))
 print(len(features),"station points")

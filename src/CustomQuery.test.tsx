@@ -73,7 +73,9 @@ it('builds, edits and closes a query while applying only successful selections',
   expect(host.querySelector('.query-category-options')?.textContent).toContain('Postcode districts');
   await act(()=>host.querySelector<HTMLButtonElement>('.query-category-options button')!.click());
   await openCategory();
-  await select(0,'TfL modes');await select(1,'serve');
+  await select(0,'TfL modes');
+  expect(host.querySelector('option[value="endpoints"]')?.textContent).toBe('start/end in');
+  await select(1,'serve');
   await act(()=>(host.querySelector('[role=combobox]') as HTMLInputElement).focus());
   expect(host.querySelector('[role=option]')?.getAttribute('data-id')).toMatch(/^station:tfl:/);
   const input=host.querySelector('[role=combobox]') as HTMLInputElement;

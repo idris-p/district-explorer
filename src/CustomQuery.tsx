@@ -64,6 +64,7 @@ export function Builder({entries,session,datasetError,initial,onClose,onDone}:{e
  <div className="query-add-conditions">{(['AND','OR'] as const).map(operator=><button type="button" key={operator} disabled={!relation} onClick={()=>setFields([...fields,{key:nextKey.current++,operator,reference:'',filter:''}])}>+ {operator}</button>)}</div>
  {category&&targets[0]?.kind!=='polygon'&&!refs.some(r=>r.rule[4]==='membership')&&<small>Verified service membership is unavailable for this category.</small>}
  {relation==='route'&&<small>Based on mapped alignment. Shared railway track is unverified.</small>}
+ {relation==='endpoints'&&<small>Matches if any journey starts or ends in the selected region, including branch services.</small>}
  <button disabled={!valid} onClick={run}>{busy?'Running...':'Run query'}</button></fieldset>{error&&<p role="alert">{error}</p>}</section>;
 }
 

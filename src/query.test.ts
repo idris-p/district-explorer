@@ -1,4 +1,4 @@
-import {describe,it,expect} from 'vitest';
+import {describe,it,expect,vi} from 'vitest';
 import {sharedStopMarkers,catalogue,memberships,referenceFilter,targetCategories,type Entry} from './query';
 import {spatialMatch} from './querySpatial';
 import {execute} from './queryExecute';
@@ -12,6 +12,46 @@ const poly=(x:number,y:number)=>entry('area',{type:'Polygon',coordinates:[ring(x
 const point=(x:number,y:number)=>entry('point',{type:'Point',coordinates:[x,y]});
 const line=(...coords:Position[])=>entry('line',{type:'LineString',coordinates:coords});
 const area=poly(0,0);
+it('counts endpoints on a region boundary and excludes holes and through journeys',()=>{
+ const route=line([-1,.5],[.5,.5],[2,.5]);
+ const region=entry('region',{type:'Polygon',coordinates:[ring(0,0),ring(.4,.4,.2)]});
+ const match=(...coords:Position[])=>spatialMatch(route,region,'endpoints',coords.map(coordinates=>({type:'Point',coordinates})));
+ expect(match([-1,.5],[2,.5])).toBe(false);
+ expect(match([.5,.5])).toBe(false);
+ expect(match([0,.5])).toBe(true);
+ expect(match([2,2],[.8,.8])).toBe(true);
+});
+
+it('uses only endpoint datasets and accepts different termini for AND regions',async()=>{
+ const load=(file:string)=>JSON.parse(readFileSync('public/data/'+file+'.geojson','utf8'));
+ const boroughs=load('boroughs');
+ const groups=[
+  {title:'Boroughs',objects:boroughs.features.map((f:any)=>({...f.properties,type:'Borough'}))},
+  {title:'Bus routes',objects:[{id:'bus:89',name:'89',type:'Bus route' as const,colour:'red'}]},
+  {title:'Underground lines',objects:[{id:'tube:victoria',name:'Victoria',type:'Underground line' as const,colour:'blue'}]},
+ ];
+ const entries=catalogue(groups,[boroughs],[],[]);
+ const fetchFile=vi.fn(async(url:string)=>({ok:true,json:async()=>JSON.parse(readFileSync('public'+url,'utf8'))}));
+ vi.stubGlobal('fetch',fetchFile);
+ try{
+  const run=async(category:string,reference:string,second?:string)=>(await execute({category,reference,relation:'endpoints',
+   conditions:second?[{operator:'AND',reference:second}]:[]},entries)).ids;
+  expect(await run('Bus routes','E09000023','E09000004')).toEqual(['bus:89']);
+  expect(await run('Bus routes','E09000011')).toEqual([]);
+  expect(await run('Underground lines','E09000022','E09000031')).toEqual(['tube:victoria']);
+  expect(await run('TfL modes','E09000033')).toEqual([]);
+  expect(entries.get('bus:89')!.parts).toEqual([]);
+  expect(fetchFile.mock.calls.flat()).toEqual(['/data/bus-endpoints.geojson','/data/rail-endpoints.geojson']);
+ }finally{vi.unstubAllGlobals();}
+});
+
+it('covers every rail service including branches without using track section joins',()=>{
+ const ids=(file:string):string[]=>JSON.parse(readFileSync('public/data/'+file+'.geojson','utf8')).features.map((f:any)=>f.properties.id);
+ const ends=ids('rail-endpoints');
+ expect(new Set(ends)).toEqual(new Set(['underground','overground','tfl-modes','national-rail'].flatMap(ids)));
+ expect(ends.filter(id=>id==='national-rail:luton-dart')).toHaveLength(2);
+ expect(ends.filter(id=>id==='tube:district').length).toBeGreaterThan(2);
+});
 it('intersects verified service memberships before combining OR branches',async()=>{
  const routes=['a','b','c'].map(id=>({...line([0,0],[1,1]),id}));
  const stations=[['a'],['b'],['b','c'],['a','b','c'],['c']].map((services,i)=>({

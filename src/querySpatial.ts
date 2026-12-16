@@ -12,7 +12,16 @@ const metres=(c:unknown[]):unknown[]=>typeof c[0]==='number'?[(c[0] as number)*6
 const cache=new WeakMap<Geometry,ReturnType<typeof reader.read>>();
 function shape(g:Geometry){if(!cache.has(g)&&'coordinates' in g)cache.set(g,reader.read({...g,coordinates:metres(g.coordinates)}));return cache.get(g);}
 export const thresholds={containmentMetres:2,borderMetres:1,overlapSquareMetres:1};
-export function spatialMatch(t:Entry,r:Entry,rel:string){
+export function spatialMatch(t:Entry,r:Entry,rel:string,endpoints?:Geometry[]){
+ if(rel==='endpoints'){
+  if(!endpoints?.length||!r.parts.length)throw Error('Endpoint geometry unavailable for this query.');
+  const [w,s,e,n]=r.box;
+  return endpoints.some(point=>{
+   if(point.type!=='Point')throw Error('Invalid route endpoint.');
+   const [x,y]=point.coordinates;
+   return x>=w&&x<=e&&y>=s&&y<=n&&r.parts.some(area=>covered(shape(point),shape(area),false));
+  });
+ }
  const [a,b,c,d]=t.box,[w,s,e,n]=r.box;
  const districtBorder=rel==='border'&&(t.type==='Postcode district'||r.type==='Postcode district');
  const pad=rel==='route'||districtBorder?routeTolerance.offsetMetres/69000:0;

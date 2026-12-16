@@ -70,7 +70,8 @@ type Memberships=ReturnType<typeof memberships>;
 export const relations=[
  ['served','are served by','point','line','membership'],['serve','serve','line','point','membership'],['stops','share stops with','line','line','membership'],
  ['intersects','intersect','line','line','spatial'],['route','share road/track with','line','line','spatial'],
- ['within','are within','point polygon','polygon','spatial'],['passes','pass through','line','polygon','spatial'],['traversed','are traversed by','polygon','line','spatial'],
+ ['within','are within','point polygon','polygon','spatial'],['passes','pass through','line','polygon','spatial'],
+ ['endpoints','start/end in','line','polygon','spatial'],['traversed','are traversed by','polygon','line','spatial'],
  ['overlap','overlap','polygon','polygon','spatial'],['border','border','polygon','polygon','spatial'],['contains','contain','polygon','point polygon','spatial'],
 ] as const;
 export function referenceFilter(targets:Entry[],relation:string,index:Memberships,category:string){

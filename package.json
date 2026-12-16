@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/split-buses.mjs",
+    "prebuild": "node scripts/split-buses.mjs",
     "dev": "vite --configLoader native",
     "build": "tsc --noEmit && vite build --configLoader native",
     "preview": "vite preview --configLoader native",

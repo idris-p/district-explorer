@@ -2,6 +2,7 @@ node_modules/
 dist/
 .npm-cache/
 public/data/source.zip
+public/data/bus-routes/
 .data-*/
 .tube-source.json
 .tube-raw.json

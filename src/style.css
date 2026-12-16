@@ -166,3 +166,4 @@ aside .panel[hidden]{display:none}
 .query-results>.object-group{overflow:visible;flex:none}
 .query-reference-name{padding:0;font:inherit;font-weight:700}
 .query-reference-name:hover{text-decoration:underline}
+.bus-status{position:absolute;bottom:44px;left:78px;background:white;padding:8px 12px;font-size:13px;box-shadow:0 1px 5px #0002}.bus-status button{text-decoration:underline;color:#00884b}

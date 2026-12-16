@@ -78,6 +78,7 @@ console.log(alignment, 'Longest fallbacks:',gaps.slice(0,5));
 const write=(name,obj)=>writeFileSync('public/data/'+name,JSON.stringify(obj));
 write('bus-endpoints.geojson',busEndpoints(features));
 write('bus-routes.geojson',{type:'FeatureCollection',features});
+await import('./split-buses.mjs');
 write('bus-index.json',index.map(({id,name,bounds})=>({id,name,bounds})));
 write('bus-road-fallbacks.json',gaps);
 write('bus-sources.json',{version,urls,alignment,excluded,routes:index.map(({id,runs})=>({id,runs}))});

@@ -65,7 +65,10 @@ it('labels every unique endpoint using the full destination for each run',()=>{
  const blinds=JSON.parse(readFileSync('data-sources/bus-blinds.json','utf8'));
  const location=(id:string,p:number[])=>id+'|'+p.join(',');
  const points=new Map(endpoints.features.map(f=>[location(f.properties.id,f.geometry.coordinates)+'|'+f.properties.destination,f.properties]));
- expect(new Set(endpoints.features.map(f=>location(f.properties.id,f.geometry.coordinates))).size).toBe(2459);
+ // The two directions of the 357 now share a road position at Whipps Cross.
+ expect(new Set(endpoints.features.map(f=>location(f.properties.id,f.geometry.coordinates))).size).toBe(2458);
+ expect(points.get('bus:357|0.0014718,51.5815562|Whipps Cross')?.role).toBe('end');
+ expect(points.get('bus:357|0.0014718,51.5815562|Chingford Hatch')?.role).toBe('start');
  expect(endpoints.features.length).toBe(points.size);
  const starts=new Set<string>(),ends=new Set<string>();
  for(const {geometry,properties:{id,contract,direction,run}} of lines.features){
@@ -93,4 +96,22 @@ it('labels every unique endpoint using the full destination for each run',()=>{
  const names=new Set([...points.values()].filter(p=>p.id==='bus:129').map(p=>p.destination));
  expect(names).toEqual(new Set(['Lewisham, Shopping Centre','Gallions Reach, Great Eastern Quay']));
  expect([...points.values()].every(p=>!p.destination.includes('NO BLIND'))).toBe(true);
+});
+
+it('follows the road bends through Woolwich and Rennell Street in travel order',()=>{
+ const routes=load('bus-routes.geojson') as GeoJSON.FeatureCollection<GeoJSON.LineString,{contract:string;run:string}>;
+ function through(contract:string,run:string,anchors:number[][]){
+  const coords=routes.features.find(f=>f.properties.contract===contract&&f.properties.run===run)!.geometry.coordinates;
+  let last=-1;
+  for(const [x,y] of anchors){
+   const index=coords.findIndex(([u,v],i)=>i>last&&u===x&&v===y);
+   expect(index,contract+' at '+x+','+y).toBeGreaterThan(last);
+   last=index;
+  }
+ }
+ through('SL11','1',[[.0606527,51.4937747],[.0611061,51.4939614],[.0617129,51.4937333]]);
+ through('386','2',[[.0616339,51.4824232],[.0620527,51.4824963],[.0617682,51.4820971]]);
+ for(const contract of ['75','89','178','181','185','208','261','284','484','621','P4']){
+  through(contract,contract==='178'?'2':'1',[[-.0124386,51.4636682],[-.0121742,51.4635355],[-.0117335,51.4636209],[-.0108581,51.4637976]]);
+ }
 });

@@ -174,7 +174,51 @@ function bridge(graph,chain,coords,start) {
   }
 }
 
-// Each observation retains competing directed road positions until later evidence resolves them.
+// Only restrictions whose via ways are still being followed can affect
+// travel beyond a rejoin. Node restrictions depend on the current edge.
+function activeTurns(graph,history) {
+  return history.filter((id,i)=>graph.restrictions.get(id)?.some(rule=>
+    rule.via.length && history.slice(i+1).every((way,j)=>way===rule.via[j])
+  )).join(',');
+}
+
+// Re-check unresolved gaps using the first/last observation when it lies on
+// a road. Keep its matched position and avoid previously repaired stretches.
+function reconnect(graph,chain,coords,start,repairs) {
+  const last=coords.length-1;
+  for(let a=start;a>=Math.max(0,start-5);a--){
+    const left=chain[a];
+    if(!left.c || (a>0 && !left.path) || distance(left.c.q,coords[a])>10)continue;
+    for(let b=start+1;b<=Math.min(last,start+14);b++){
+      const right=chain[b];
+      if(!right.c || (b<last && !chain[b+1].path) || distance(right.c.q,coords[b])>10)continue;
+      if([...repairs.values()].some(r=>r.a<b && r.b>a))break;
+      const trace=coords.slice(a,b+1),span=lengthOf(trace);
+      if(span>600)break;
+      const route=graph.connect(left.c,right.c,span,left.history);
+      if(!route || Math.abs(route.length-span)>span*.22+12)continue;
+      if(activeTurns(graph,route.history)!==activeTurns(graph,right.history))continue;
+      const line=[left.c.q,...route.points,right.c.q];
+      if(trace.every(p=>nearLine(p,line,35)) && line.every(p=>nearLine(p,trace,35)))
+        return {a,b,line};
+    }
+  }
+}
+
+// TfL 20261127 observation ranges with a known intermediate OSM way.
+// These spans cut across junctions or miss bends by more than the normal
+// corridor permits. Keep the wider tolerance local to each reviewed run.
+const junctions={
+  'SL11/1':[97,105,858215163,65], // Woolwich Ferry
+  '386/2':[215,220,550182652,65], // Ha-Ha Road
+  'EL3/3':[291,295,958057996,60], // Barking Riverside
+  'EL3/4':[1,5,958057996,60],
+  'SL7/2':[77,81,980519225,80], // Apex Corner
+  'SL7/1':[20,28,626293897,70], // Croydon
+  '465/1':[166,169,699769365,50], // Leatherhead
+  '31/1':[199,205,933669147,60] // Shepherd's Bush
+};
+
 // Anchors immediately outside the inaccurate portal observations in TfL
 // 20261127. Keep the roundabout exits separate for each service variant.
 const portals={
@@ -213,6 +257,19 @@ export function matchRun(graph,coords,properties) {
   while(state){chain.push(state);state=state.prev;}
   chain.reverse();
   const points=[],fallback=[],repairs=new Map();
+  const junction=properties && junctions[properties.contract+'/'+properties.run];
+  if(junction){
+    const [a,b,via,radius]=junction;
+    const trace=coords.slice(a,b+1),span=lengthOf(trace);
+    const left=chain[a],right=chain[b];
+    const route=graph.connect(left.c,right.c,span,left.history);
+    if(!route?.history.includes(via) || Math.abs(route.length-span)>span*.25)
+      throw Error('Check junction anchors '+properties.contract);
+    const line=[left.c.q,...route.points,right.c.q];
+    if(!line.every(p=>nearLine(p,trace,radius)) || !trace.every(p=>nearLine(p,line,radius)))
+      throw Error('Unexpected junction diversion '+properties.contract);
+    repairs.set(a,{a,b,line});
+  }
   if(tunnel && properties) {
     for(const [a,b] of portals[properties.id.slice(4)+'/'+properties.run]??[]) {
       const trace=coords.slice(a,b+1),span=lengthOf(trace);
@@ -234,6 +291,16 @@ export function matchRun(graph,coords,properties) {
     if(repair && repair.a>=lastEnd && ![...repairs.keys()].some(a=>a>=repair.a && a<repair.b)) {
       repairs.set(repair.a,repair);
       lastEnd=i=repair.b;
+    }
+  }
+  for(let i=1;i<chain.length;i++){
+    const existing=repairs.get(i-1);
+    if(existing){i=existing.b;continue;}
+    if(chain[i].path)continue;
+    const repair=reconnect(graph,chain,coords,i-1,repairs);
+    if(repair){
+      repairs.set(repair.a,repair);
+      i=repair.b;
     }
   }
   let total=0,unmatched=0;

@@ -54,3 +54,16 @@ test('bridges a noisy observation along a continuous curved road',()=>{
  assert.equal(result.unmatched,0);
  assert.ok(result.coordinates.some(p=>Math.abs(p[1]-point(120,8)[1])<1e-7));
 });
+
+test('recovers a noisy bend right at either terminus without moving the endpoints',()=>{
+ const graph=new RoadGraph();
+ graph.way(1,true,true,[node(1,0,0),node(2,80,8),node(3,160,0)]);
+ const trace=[point(0,0),point(80,41),point(160,0)];
+ for(const coords of [trace,trace.slice().reverse()]){
+  const r=matchRun(graph,coords);
+  assert.equal(r.unmatched,0);
+  close(r.coordinates[0],coords[0]);
+  close(r.coordinates.at(-1),coords.at(-1));
+  close(r.coordinates[1],point(80,8));
+ }
+});

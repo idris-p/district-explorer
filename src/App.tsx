@@ -87,7 +87,7 @@ export default function App(){
  const paneOpen=road||stop?detailsOpen:open;
  const boroughObjects:SearchObject[]=(boroughs.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.name,area:f.properties.county,type:'Borough' as const,colour:boroughColour})).sort((a,b)=>a.name.localeCompare(b.name));
  const tubeObjects:SearchObject[]=Array.from(new Map((tube.data?.features??[]).map(f=>[f.properties.id,{id:f.properties.id,name:f.properties.name,type:'Underground line' as const,colour:f.properties.colour}])).values()).sort((a,b)=>a.name.localeCompare(b.name));
- const postcodeObjects:SearchObject[]=(postcodes.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.code,area:f.properties.area,type:'Postcode district' as const,colour:postcodeColour})).sort((a,b)=>postcodeOrder.compare(a.name,b.name));
+ const postcodeObjects=useMemo<SearchObject[]>(()=>(postcodes.data?.features??[]).map(f=>({id:f.properties.id,name:f.properties.code,area:f.properties.area,type:'Postcode district' as const,colour:postcodeColour})).sort((a,b)=>postcodeOrder.compare(a.name,b.name)),[postcodes.data]);
  const stations=useDataset<Stations>('/data/stations.geojson',validateStations);
  const stationModeGroups:Partial<Record<keyof typeof stationModes,string>>={dlr:'DLR',elizabeth:'Elizabeth line',tram:'Trams'};
  const stationObjects:SearchObject[]=(stations.data?.features??[]).map(({properties:p})=>({id:p.id,name:p.name,area:stationModeGroups[p.mode],interchange:p.interchange,...stationModes[p.mode]}));
@@ -128,7 +128,7 @@ export default function App(){
  const objects=groups.flatMap(group=>group.subgroups.length?group.subgroups.flatMap(([,members])=>members):group.objects);
  const borough=road?areaNames(road.location,boroughs.data):'Unavailable';
  const county=road?areaNames(road.location,counties.data):'Unavailable';
- const postcode=road?areaNames(road.location,postcodes.data):'Unavailable';
+ const postcode=useMemo(()=>road?areaNames(road.location,postcodes.data):'Unavailable',[road,postcodes.data]);
  const signPostcode=streetSignPostcode(postcode);
  const signBoroughs=(county==='City of London'?county:borough).split(', ');
  const outsideLondon=road?.road.properties.outsideLondon;

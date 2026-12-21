@@ -7,6 +7,7 @@ import App from './App';
 import {execute} from './queryExecute';
 import type {Entry} from './query';
 import type {RoadHit} from './roads';
+import {postcodeRenderData,validatePostcodes,type PostcodeData} from './postcodes';
 const signs=vi.hoisted(()=>{
  const lookup=vi.fn((_hit:RoadHit,boroughs:string[])=>({place:boroughs[0]==='Hillingdon'?'Ruislip':boroughs[0]}));
  return {lookup,load:vi.fn(async()=>lookup)};
@@ -15,6 +16,34 @@ vi.mock('./roadLocalities',async importOriginal=>({...await importOriginal<typeo
 const state=vi.hoisted(()=>({selected:[] as string[],focus:null as unknown,onRoad:(_hit:RoadHit)=>{},onStop:(_id:string)=>{}}));
 vi.mock('./MapView',()=>({default:(props:typeof state)=>{state.selected=props.selected;state.focus=props.focus;state.onRoad=props.onRoad;state.onStop=props.onStop;return null;}}));
 afterEach(()=>{vi.unstubAllGlobals();vi.clearAllMocks();});
+it('groups, selects, searches and focuses districts across Great Britain',async()=>{
+ vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+ const data:PostcodeData={type:'FeatureCollection',features:['ZE3','CF10','M1','ZE1'].map(code=>({
+  type:'Feature',properties:{id:'postcode:'+code,code,area:code.match(/^[A-Z]+/)![0],category:'postcode'},
+  geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[0,1],[0,0]]]}
+ }))};
+ vi.stubGlobal('fetch',async(url:string)=>({ok:url==='/data/postcodes.geojson',json:async()=>data}));
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ const click=async(selector:string)=>{await act(()=>host.querySelector<HTMLElement>(selector)!.click());};
+ try{
+  await act(async()=>root.render(<App/>));
+  await click('[data-menu="Boundaries"]');
+  await click('[data-menu="Postcodes"]');
+  expect(Array.from(host.querySelectorAll('.group-toggle'),b=>b.firstChild?.textContent)).toEqual(['CF','M','ZE']);
+  await click('.postcode-region:last-child .group-toggle');
+  await click('[aria-label="Select all ZE postcode districts"]');
+  expect(state.selected).toEqual(['postcode:ZE1','postcode:ZE3']);
+  expect(postcodeRenderData(validatePostcodes(data),new Set(state.selected)).features.map(f=>f.properties.code)).toEqual(['ZE3','ZE1']);
+  const input=host.querySelector<HTMLInputElement>('[aria-label="Search map objects"]')!;
+  await act(()=>input.focus());
+  await act(()=>{
+   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'cf10');
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await click('.search-result [aria-label="Zoom to CF10"]');
+  expect(state.focus).toMatchObject({id:'postcode:CF10'});
+ }finally{await act(()=>root.unmount());host.remove();}
+});
 it('adds every school route serving Ashcroft Court to the existing map selection',async()=>{
  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
  vi.stubGlobal('fetch',async(url:string)=>({ok:true,json:async()=>JSON.parse(readFileSync('public'+url,'utf8'))}));

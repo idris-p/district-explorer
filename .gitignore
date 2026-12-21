@@ -7,3 +7,6 @@ public/data/bus-routes/
 .tube-source.json
 .tube-raw.json
 .tube-relations.json
+
+# Local import copy. Merged sources live in data-sources/postcodes/.
+/postcodes/

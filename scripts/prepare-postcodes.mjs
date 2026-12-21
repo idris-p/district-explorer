@@ -8,20 +8,29 @@ const sourceDir = 'data-sources/postcodes';
 const outputDir = 'public/data';
 const features = [];
 const excludedCodes = ['NW1W', 'SE1P'];
-const areas = (await readdir(sourceDir, { withFileTypes: true }))
-  .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-for (const area of areas) {
-  for (const file of await readdir(`${sourceDir}/${area}`)) {
-    if (!file.endsWith('.geojson')) continue;
-    const code = file.slice(0, -'.geojson'.length);
-    if (excludedCodes.includes(code)) continue;
-    const { geometry } = JSON.parse(await readFile(`${sourceDir}/${area}/${file}`, 'utf8'));
-    if (area !== code.match(/^[A-Z]+/)?.[0] || !['Polygon', 'MultiPolygon'].includes(geometry?.type)) {
-      throw new Error(`Invalid postcode boundary in ${area}/${file}`);
+async function readDistricts(directory, reserved = new Set()) {
+  const result = [];
+  const areas = (await readdir(directory, { withFileTypes: true }))
+    .filter(entry => entry.isDirectory() && entry.name !== 'gb' && entry.name !== 'BT').map(entry => entry.name).sort();
+  for (const area of areas) {
+    for (const file of await readdir(`${directory}/${area}`)) {
+      if (!file.endsWith('.geojson')) continue;
+      const code = file.slice(0, -'.geojson'.length);
+      if (excludedCodes.includes(code) || reserved.has(code)) continue;
+      const { geometry } = JSON.parse(await readFile(`${directory}/${area}/${file}`, 'utf8'));
+      if (!/^[A-Z]{1,2}\d{1,2}[A-Z]?$/.test(code) || area !== code.match(/^[A-Z]+/)?.[0] || !['Polygon', 'MultiPolygon'].includes(geometry?.type)) {
+        throw new Error(`Invalid postcode boundary in ${area}/${file}`);
+      }
+      const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+      if (!polygons.length || polygons.some(p => !p.length || p.some(r => r.length < 4 ||
+        r.some(([x,y]) => !Number.isFinite(x) || !Number.isFinite(y)) ||
+        r[0][0] !== r.at(-1)[0] || r[0][1] !== r.at(-1)[1]))) throw Error(`Invalid rings for ${code}`);
+      result.push({ type: 'Feature', properties: { id: `postcode:${code}`, code, area, category: 'postcode' }, geometry });
     }
-    features.push({ type: 'Feature', properties: { id: `postcode:${code}`, code, area, category: 'postcode' }, geometry });
   }
+  return result;
 }
+features.push(...await readDistricts(sourceDir));
 if (!features.length) throw new Error('No postcode boundaries found');
 const order = new Intl.Collator('en', { numeric: true });
 features.sort((a, b) => order.compare(a.properties.code, b.properties.code));
@@ -139,8 +148,28 @@ if (process.argv.includes('--base-stdout')) {
     });
     feature.geometry = JSON.parse(union['merged.json']).features[0].geometry;
   }
+  // Protect shared edges with the repaired London districts during simplification.
+  const reserved = new Set(features.map(f => f.properties.code));
+  const additions = await readDistricts(`${sourceDir}/gb`, reserved);
+  const display = await mapshaper.applyCommands(
+    "-i districts.json -proj init=wgs84 -simplify variable dp interval='original ? 0 : 10' keep-shapes -o display.json format=geojson geojson-type=FeatureCollection",
+    { 'districts.json': {type:'FeatureCollection', features: [...features, ...additions].map(f => ({
+      ...f, properties: {...f.properties, original: reserved.has(f.properties.code)}
+    }))} }
+  );
+  const simplified = JSON.parse(display['display.json']).features.filter(f => !f.properties.original);
+  if (simplified.length !== additions.length || simplified.some(f => !f.geometry)) throw Error('Lost postcode geometry');
+  for (const f of simplified) {
+    delete f.properties.original;
+    features.push(f);
+  }
+  features.sort((a,b) => order.compare(a.properties.code,b.properties.code));
   await writeFile(`${outputDir}/postcodes.geojson`, JSON.stringify({ type: 'FeatureCollection', features }));
   await mapshaper.runCommands("-i public/data/postcodes.geojson -lines where='!!(A && B && A.area != B.area)' each='first=A.id,second=B.id' -filter-fields first,second -o public/data/postcode-borders.geojson format=geojson force");
   const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, repairedSquareGaps: new Set(repairs.features.map(patch => patch.properties.gap)).size, e20Source: 'https://en.wikipedia.org/w/index.php?oldid=1327761907', inferredExtensions: ['E15'], inferredCodes: inferredCodes.sort(), excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
+  const published = new Set(features.map(f => f.properties.code));
+  const failed = await readFile(sourceDir + '/gb/failed_downloads.txt', 'utf8');
+  manifest.unavailableCodes = failed.trim().split(/\s+/).filter(code => !published.has(code));
+  manifest.addedDistricts = additions.length;
   await writeFile(`${outputDir}/postcodes-sources.json`, JSON.stringify(manifest, null, 2) + '\n');
 }

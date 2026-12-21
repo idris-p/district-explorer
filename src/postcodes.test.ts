@@ -4,6 +4,8 @@ import OverlayOp from 'jsts/org/locationtech/jts/operation/overlay/OverlayOp.js'
 import {describe,it,expect} from 'vitest';
 import {readFileSync,readdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {basename} from 'node:path';
 import {areaNames} from './roads';
 import {postcodeOrder,postcodeRenderData,validatePostcodes} from './postcodes';
 import {clearGroup,matches,selectGroup,toggle} from './geography';
@@ -21,12 +23,19 @@ describe('postcode districts',()=>{
  });
  it('has unique, valid, source-backed districts from the supplied postcode areas',()=>{
   const base=validatePostcodes(JSON.parse(execFileSync(process.execPath,['scripts/prepare-postcodes.mjs','--base-stdout'],{encoding:'utf8',maxBuffer:64*1024*1024})));
-  expect(base.features.map(f=>f.properties)).toEqual(data.features.map(f=>f.properties));
+  const originalCodes=new Set(base.features.map(f=>f.properties.code));
+  const original=data.features.filter(f=>originalCodes.has(f.properties.code));
+  expect(original.map(f=>f.properties)).toEqual(base.features.map(f=>f.properties));
+  // Freeze the 296 published districts including repairs and inferred boundaries.
+  expect(createHash('sha256').update(JSON.stringify(original)).digest('hex')).toBe('648422bebcfa835ab05b9013b38373ec6ab33b8b318db761bfa5db4188264fd1');
   const files=readdirSync('data-sources/postcodes',{recursive:true,encoding:'utf8'}).filter(path=>path.endsWith('.geojson'));
   expect(manifest.inferredCodes).toEqual(['WC1A','WC1R']);
-  expect(data.features).toHaveLength(files.length-2+manifest.inferredCodes.length);
+  const expected=new Set([...files.map(file=>basename(file,'.geojson')),...manifest.inferredCodes]);
+  for(const code of ['SE1P','NW1W'])expected.delete(code);
   const codes=data.features.map(f=>f.properties.code);
-  for(const code of ['SE1','NW1'])expect(codes).toContain(code);
+  expect(new Set(codes)).toEqual(expected);
+  expect(codes.some(code=>code.startsWith('BT'))).toBe(false);
+  for(const code of ['SE1','NW1','M1','AB10','CF10','ZE1'])expect(codes).toContain(code);
   for(const code of ['SE1P','NW1W'])expect(codes).not.toContain(code);
   let removed=0;
   for(const feature of base.features){

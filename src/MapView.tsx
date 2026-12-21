@@ -50,6 +50,10 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
  const stationPoints=useMemo(()=>stations&&stationMarkers(stations,stationIds.split('|')),[stations,stationIds]);
  const previousStops=useRef<typeof stopPoints>(undefined);
  const previousStations=useRef<typeof stationPoints>(undefined);
+ // Keep unselected district boundaries out of MapLibre's worker and tile index.
+ const postcodeIds=selected.filter(id=>id.startsWith('postcode:')).sort().join('|');
+ const districts=useMemo(()=>postcodes&&postcodeRenderData(postcodes,new Set(postcodeIds.split('|'))),[postcodes,postcodeIds]);
+ const previousDistricts=useRef<PostcodeData>(undefined);
  const railIds=selected.filter(id=>/^(tube|overground|tfl|national-rail):/.test(id)).sort().join("|");
  const display=useMemo(()=>railDisplay(underground,overground,modes,railIds.split("|"),nationalRail),[underground,overground,modes,railIds,nationalRail]);
  const lastDisplay=useRef<typeof display|null>(null);
@@ -108,10 +112,12 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   m.addSource('boroughs',{type:'geojson',data,tolerance:0,attribution:'Counties and boroughs: ONS / Ordnance Survey, 2024 (OGL v3)'});
   addDistrictLayers('borough','boroughs',boroughColour);
  }
- if(postcodes&&!m.getSource('postcodes')){
-  m.addSource('postcodes',{type:'geojson',data:postcodeRenderData(postcodes),tolerance:0,attribution:'Postcode boundaries: Google Maps; E20: <a href="https://en.wikipedia.org/w/index.php?oldid=1327761907">Wikipedia contributors</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)'});
+ const districtSource=m.getSource<maplibregl.GeoJSONSource>('postcodes');
+ if(districts&&!districtSource){
+  m.addSource('postcodes',{type:'geojson',data:districts,tolerance:0,attribution:'Postcode boundaries: Google Maps; E20: <a href="https://en.wikipedia.org/w/index.php?oldid=1327761907">Wikipedia contributors</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)'});
   addDistrictLayers('postcode','postcodes',postcodeColour);
- }
+ }else if(districts&&districts!==previousDistricts.current)districtSource?.setData(districts);
+ previousDistricts.current=districts;
  for(const [source,prefix,routes] of [['underground','tube',underground],['overground','overground',overground],['tfl-modes','mode',modes],['national-rail','national-rail',nationalRail]] as const){
   if(!routes||m.getSource(source))continue;
   m.addSource(source,{type:'geojson',data:routes,tolerance:0,attribution:source==='national-rail'?'Rail geometry &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL)':'Route geometry ? <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL); service data ? TfL'});
@@ -153,7 +159,7 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   if(current&&(current.minzoom??0)!==wanted)m.setLayerZoomRange(layer,wanted,24);
  }
  if(data&&!initialFit.current){fit(m,null);initialFit.current=true;}
- },[stops,stations,counties,data,underground,overground,modes,nationalRail,display,postcodes,selected,ready,queryActive]);
+ },[stops,stations,counties,data,underground,overground,modes,nationalRail,display,districts,selected,ready,queryActive]);
  useEffect(()=>{
   const m=map.current;
   if(!ready||!m?.getSource('bus-routes'))return;

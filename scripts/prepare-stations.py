@@ -131,6 +131,44 @@ for (mode,hub), members in grouped.items():
     point = [sum(r["point"][i] for r in members)/len(members) for i in range(2)]
     features.append(dict(type="Feature",geometry=dict(type="Point",coordinates=point),properties=props))
 features.sort(key=lambda f:(f["properties"]["name"].casefold(),f["properties"]["id"]))
+
+# Some TfL hubs use a different suffix from the rail code, or have no hub
+# code at all. Match after assigning IDs so selection remains mode-specific.
+by_name = defaultdict(list)
+hub_modes = defaultdict(set)
+for feature in features:
+    props = feature["properties"]
+    key = "".join(c for c in props["name"].casefold() if c.isalnum())
+    if key:
+        by_name[key].append(feature)
+    hub_modes[props["interchange"]].add(props["mode"])
+
+for matches in by_name.values():
+    # Prefer existing groups, then TfL hubs and standalone TfL points.
+    def priority(f):
+        p = f["properties"]
+        hub = p["interchange"]
+        return (len(hub_modes[hub]) == 1, p["mode"] == "rail", not hub.startswith("HUB"), p["id"])
+
+    anchors = []
+    for feature in sorted(matches, key=priority):
+        props = feature["properties"]
+        hub = props["interchange"]
+        lon, lat = feature["geometry"]["coordinates"]
+        candidates = set()
+        if len(hub_modes[hub]) == 1:
+            for target, (x, y) in anchors:
+                if props["mode"] in hub_modes[target]:
+                    continue
+                if dist((0,0), ((x-lon)*cos(radians(lat)), y-lat))*111320 <= 200:
+                    candidates.add(target)
+        if len(candidates) == 1:
+            target = candidates.pop()
+            props["interchange"] = target
+            hub_modes[target].add(props["mode"])
+        else:
+            anchors.append((hub, (lon, lat)))
+
 def write(name,obj):
     Path("public/data/"+name).write_text(json.dumps(obj,ensure_ascii=False,separators=(",",":")),encoding="utf8")
 

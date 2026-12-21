@@ -104,16 +104,21 @@ it('builds, edits and closes a query while applying only successful selections',
   await openCategory();
   await select(0,'TfL modes');
   expect(host.querySelector('option[value="endpoints"]')?.textContent).toBe('start/end in');
+  expect(host.querySelector('option[value="shareTrack"]')?.textContent).toBe('share track with');
+  expect(host.querySelector('option[value="shareRoad"]')).toBeNull();
+  await select(1,'shareTrack');
+  expect(host.textContent).toContain('Shared railway track is unverified.');
   await select(1,'serve');
+  expect(host.textContent).not.toContain('Shared railway track is unverified.');
   await act(()=>(host.querySelector('[role=combobox]') as HTMLInputElement).focus());
-  expect(host.querySelector('[role=option]')?.getAttribute('data-id')).toMatch(/^station:tfl:/);
   const input=host.querySelector('[role=combobox]') as HTMLInputElement;
   await act(()=>{
    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,'HUBSRA');
    input.dispatchEvent(new Event('input',{bubbles:true}));
   });
-  expect(Array.from(host.querySelectorAll('[role=option]'),o=>o.getAttribute('data-id'))).toEqual(['station:tfl:HUBSRA']);
-  await pick('station:tfl:HUBSRA');await click('Run query');
+  expect(Array.from(host.querySelectorAll('[role=option]'),o=>o.getAttribute('data-id')).sort()).toEqual([
+   'station:dlr:HUBSRA','station:elizabeth:HUBSRA','station:overground:HUBSRA','station:tube:HUBSRA']);
+  await pick('station:dlr:HUBSRA');await click('Run query');
   expect(host.textContent).toContain('5 matching objects');
   const selectionBeforeRoad=[...state.selected];
   await act(()=>state.onStop('bus-stop:490003425E'));
@@ -140,8 +145,7 @@ it('builds, edits and closes a query while applying only successful selections',
   await act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Close road details"]')!.click());
   expect(host.querySelector('.query-results')?.hasAttribute('hidden')).toBe(false);
   expect(state.selected).toEqual(selectionBeforeRoad);
-  expect(state.selected).toEqual(expect.arrayContaining(['tube:central','tube:jubilee','overground:mildmay','tfl:dlr','tfl:elizabeth',
-   'station:tube:HUBSRA','station:overground:HUBSRA','station:dlr:HUBSRA','station:elizabeth:HUBSRA']));
+  expect([...state.selected].sort()).toEqual(['overground:mildmay','station:dlr:HUBSRA','tfl:dlr','tfl:elizabeth','tube:central','tube:jubilee']);
   expect(state.selected).not.toContain('station:rail:HUBSRA');
   await click('Close');await click('Custom Query');
   await select(0,'TfL modes');await select(1,'serve');

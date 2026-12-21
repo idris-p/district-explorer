@@ -1,12 +1,45 @@
 import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
-import {stationMarkers,stationSelection,validateStations} from './stations';
+import {stationMarkers,stationModes,stationSelection,validateStations} from './stations';
+import {catalogue,sharedStopMarkers,targetCategories} from './query';
+import {execute} from './queryExecute';
 import {hoverObjects} from './MapHoverCard';
 import type {SearchObject} from './ObjectSearch';
 
 const data=validateStations(JSON.parse(readFileSync('public/data/stations.geojson','utf8')));
 const stratford=data.features.filter(f=>f.properties.interchange==='HUBSRA');
 const tube=stratford.find(f=>f.properties.mode==='tube')!.properties;
+it('queries TfL stations as individual points and expands only TfL mode service references',async()=>{
+ const objects:SearchObject[]=data.features.map(({properties:p})=>({...p,...stationModes[p.mode]}));
+ objects.push({id:'bus',name:'Stratford',type:'Bus stop',colour:'red',interchange:'HUBSRA'});
+ const routes=['tube:central','tube:jubilee','overground:mildmay','tfl:dlr','tfl:elizabeth','tfl:tram'];
+ const groups=['Underground lines','Overground lines','TfL modes'].map((title,i)=>({
+  title,objects:routes.filter(id=>id.startsWith(['tube:','overground:','tfl:'][i])).map(id=>({
+   id,name:id,type:(['Underground line','Overground line','TfL mode'] as const)[i],colour:'red'
+  }))
+ }));
+ const entries=catalogue([{title:'Stations',objects},...groups],[data],[],[]);
+ expect(entries.size).toBe(objects.length+routes.length);
+ const eligible=[...entries.values()].filter(e=>targetCategories(e).includes('TfL stations'));
+ expect(eligible.map(e=>e.id)).toEqual(data.features.filter(f=>f.properties.mode!=='rail').map(f=>f.properties.id));
+ const query={category:'TfL modes',relation:'serve',reference:tube.id};
+ for(const mode of ['tube','overground','elizabeth','dlr']){
+  const reference='station:'+mode+':HUBSRA';
+  expect((await execute({...query,reference},entries)).ids).toEqual(routes.slice(0,5));
+ }
+ for(const reference of ['station:rail:HUBSRA','bus']){
+  await expect(execute({...query,reference},entries)).rejects.toThrow(/unavailable/);
+ }
+ const central=await execute({category:'TfL stations',relation:'served',reference:'tube:central'},entries);
+ expect(central.ids).toContain(tube.id);
+ expect(central.ids.every(id=>id.startsWith('station:tube:'))).toBe(true);
+ const dlr='station:dlr:HUBSRA';
+ await expect(execute({...query,category:'Underground lines',reference:dlr},entries)).rejects.toThrow(/unavailable/);
+ const tram=eligible.find(e=>e.type==='Tram stop'&&e.name==='New Addington')!;
+ expect((await execute({...query,reference:tram.id},entries)).ids).toEqual(['tfl:tram']);
+ const conditions=[{operator:'AND' as const,reference:dlr},{operator:'OR' as const,reference:tram.id}];
+ expect((await execute({...query,conditions},entries)).ids).toEqual(routes);
+});
 it('keeps a station forced until its final selected service is removed and restores manual choices',()=>{
  const names=new Map([['tube:central','Central'],['tube:jubilee','Jubilee']]);
  for(const services of [['tube:central'],['tube:jubilee'],['tube:central','tube:jubilee']]){
@@ -24,6 +57,37 @@ it('shares a point and assigns separate symbols at Stratford',()=>{
  expect(markers).toHaveLength(5);
  expect(new Set(markers.map(f=>f.geometry.coordinates.join(','))).size).toBe(1);
  expect(new Set(markers.map(f=>f.properties.offset[0])).size).toBe(5);
+});
+it.each(['Moorgate','Stratford International','Beckenham Junction','Birkbeck','East Croydon','Elmers End','Mitcham Junction'])(
+ 'groups the two icons at %s without coupling selection',name=>{
+  const pair=data.features.filter(f=>f.properties.name===name);
+  expect(pair).toHaveLength(2);
+  const ids=pair.map(f=>f.properties.id);
+  const markers=stationMarkers(data,ids).features;
+  expect(markers).toHaveLength(2);
+  expect(markers[0].geometry.coordinates).toEqual(markers[1].geometry.coordinates);
+  expect(markers.map(m=>m.properties.offset)).toEqual([[-12,0],[12,0]]);
+  for(const id of ids){
+   const only=stationSelection(data,[id],new Map());
+   expect(only.visible).toEqual([id]);
+   const marker=stationMarkers(data,only.visible).features[0];
+   expect(marker.properties.offset).toEqual([0,0]);
+   expect(marker.geometry.coordinates).toEqual(markers[0].geometry.coordinates);
+  }
+ });
+it('keeps the two Bethnal Green locations separate',()=>{
+ const ids=data.features.filter(f=>f.properties.name==='Bethnal Green').map(f=>f.properties.id);
+ const markers=stationMarkers(data,ids).features;
+ expect(markers).toHaveLength(2);
+ expect(markers[0].geometry.coordinates).not.toEqual(markers[1].geometry.coordinates);
+});
+it('links Moorgate in hover and shared-stop queries while preserving both station IDs',()=>{
+ const objects=data.features.filter(f=>f.properties.name==='Moorgate').map(({properties:p})=>({...p,...stationModes[p.mode]}));
+ const ids=['station:rail:910GMRGT','station:tube:HUBZMG'];
+ const entries=catalogue([{title:'Stations',objects}],[data],[],[]);
+ expect(sharedStopMarkers(entries,'tube:northern',['national-rail:great-northern']).sort()).toEqual(ids);
+ const hit=[{layer:{id:'station-points'},properties:{id:ids[0]}}];
+ expect(hoverObjects(hit,new Map(objects.map(o=>[o.id,o]))).map(o=>o.id).sort()).toEqual(ids);
 });
 it('links passenger calls to operators across Britain and omits cable car and DART',()=>{
  const find=(name:string)=>data.features.find(f=>f.properties.mode==='rail'&&f.properties.name===name)!.properties.services;

@@ -64,20 +64,11 @@ export default function MapHoverCard({map,objects,selected,onStop,onRoad}:{onSto
    const stop=rows.find(row=>row.type==='Bus stop'||row.type==='Bus stand');
    if(click&&stop){onStop(stop.id);return;}
    const top=rows[0];
-   const wide=import.meta.env.DEV&&map.getZoom()<16;
-   if(map.getZoom()>=(import.meta.env.DEV?12:16)&&(!top||['County','Borough','Postcode district'].includes(top.type))){
+   if(map.getZoom()>=16&&(!top||['County','Borough','Postcode district'].includes(top.type))){
     const {lng,lat}=map.unproject([point.x,point.y]);
     let roads:Road[]=[];
     try{
-     if(wide){
-      // Tiles are padded for zoom 16. At lower zooms the pick radius can cross a seam.
-      const keys=new Set<string>();
-      for(const dx of [-6,6])for(const dy of [-6,6]){
-       const p=map.unproject([point.x+dx,point.y+dy]);
-       keys.add(tileKey(p.lng,p.lat));
-      }
-      roads=(await loadRoads([...keys])).filter(selectableRoad);
-     }else roads=await loadRoads([tileKey(lng,lat)]);
+     roads=await loadRoads([tileKey(lng,lat)]);
     }catch{/* Retain area hover when a tile request fails. */}
     if(version!==(click?clickVersion:hoverVersion))return;
     const hit=nearestRoad(map,roads,point);

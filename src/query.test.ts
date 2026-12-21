@@ -99,7 +99,10 @@ describe('spatial relationships',()=>{
  });
  it('distinguishes crossings, shared routes, boundaries and containment',()=>{
   const route=line([0,0],[1,1]);expect(spatialMatch(route,line([0,1],[1,0]),'intersects')).toBe(true);
-  expect(spatialMatch(route,line([0,1],[1,0]),'route')).toBe(false);expect(spatialMatch(route,route,'route')).toBe(true);
+  for(const relation of ['shareRoad','shareTrack']){
+   expect(spatialMatch(route,line([0,1],[1,0]),relation)).toBe(false);
+   expect(spatialMatch(route,route,relation)).toBe(true);
+  }
   expect(spatialMatch(area,poly(1,0),'border')).toBe(true);expect(spatialMatch(area,poly(1,1),'border')).toBe(false);
   expect(spatialMatch(area,poly(.5,.5),'overlap')).toBe(true);
   const small=entry('small',{type:'MultiPolygon',coordinates:[[ring(.1,.1,.1)],[ring(.4,.4,.1)]]});
@@ -151,7 +154,10 @@ it('matches distinct services at an interchange or individual bus stop',async()=
  expect(sharedStopMarkers(map,bus.id,[bus.id])).toEqual([]);
  await expect(run(bus.category,single.id)).rejects.toThrow(/unavailable/);
  expect(targetCategories(tube)).toContain('TfL modes');
- expect(targetCategories(station)).toEqual([station.category]);
+ expect(targetCategories(station)).toEqual([station.category,'TfL stations']);
+ for(const excluded of [railStation,stop,{...stop,type:'Bus stand' as const}]){
+  expect(targetCategories(excluded)).not.toContain('TfL stations');
+ }
 });
 it('finds London station, borough and postcode relationships in bundled geometries',async()=>{
  const load=(file:string)=>JSON.parse(readFileSync('public/data/'+file+'.geojson','utf8'));
@@ -163,6 +169,7 @@ it('finds London station, borough and postcode relationships in bundled geometri
  const named=(name:string)=>[...map.values()].find(e=>e.name===name)!.id;
  const run=async(category:string,relation:string,reference:string)=>(await execute({category,relation,reference},map)).ids;
  expect(await run('Stations','within',named('Newham'))).toContain(named('Plaistow'));
+ expect(await run('TfL stations','within',named('Newham'))).toEqual(await run('Stations','within',named('Newham')));
  expect(await run('Boroughs','border',named('Lewisham'))).toContain(named('Greenwich'));
  expect(await run('Boroughs','border',named('Manchester'))).toContain(named('Salford'));
  expect(await run('Boroughs','traversed','tfl:elizabeth')).toContain(named('Newham'));
@@ -171,6 +178,33 @@ it('finds London station, borough and postcode relationships in bundled geometri
  expect(await run('Postcodes','border','postcode:SE15')).toContain('postcode:SE22');
  expect(await run('Postcodes','border','postcode:WC2E')).toEqual(expect.arrayContaining(['postcode:WC2N','postcode:WC2R']));
 },30000);
+it('separates road and track references and targets even when all geometries coincide',async()=>{
+ const service=(id:string,type:Entry['type'],category:string):Entry=>({...line([0,0],[1,1]),id,type,category});
+ const bus=service('bus:36','Bus route','Bus routes');
+ const rail=service('national-rail:gwr','National Rail operator','National Rail operators');
+ const tube=service('tube:central','Underground line','Underground lines');
+ const overground=service('overground:mildmay','Overground line','Overground lines');
+ const modes=['dlr','tram','elizabeth'].map(mode=>service('tfl:'+mode,'TfL mode','TfL modes'));
+ const cable=service('tfl:london-cable-car','TfL mode','TfL modes');
+ const tracks=[rail,tube,overground,...modes];
+ const all=[bus,cable,...tracks];
+ const entries=new Map(all.map(o=>[o.id,o]));
+ const index=memberships(entries);
+ const options=(target:Entry,relation:string)=>all.filter(referenceFilter([target],relation,index,target.category));
+ expect(options(bus,'shareRoad')).toEqual([bus]);
+ expect(options(bus,'shareTrack')).toEqual([]);
+ expect(options(cable,'shareTrack')).toEqual([]);
+ for(const track of tracks){
+  expect(options(track,'shareTrack')).toEqual(tracks);
+  expect(options(track,'shareRoad')).toEqual([]);
+ }
+ const run=(category:string,relation:string,reference:string)=>execute({category,relation,reference},entries);
+ expect((await run('TfL modes','shareTrack',rail.id)).ids).toEqual(tracks.slice(1).map(o=>o.id));
+ expect((await run(rail.category,'shareTrack',overground.id)).ids).toEqual([rail.id]);
+ await expect(run(bus.category,'shareRoad',rail.id)).rejects.toThrow(/unavailable/);
+ await expect(run(rail.category,'shareTrack',bus.id)).rejects.toThrow(/unavailable/);
+ await expect(run(rail.category,'shareTrack',cable.id)).rejects.toThrow(/unavailable/);
+});
 it('uses the bundled route 108 and 36 alignments',async()=>{
  const data=(file:string)=>JSON.parse(readFileSync('public/data/'+file,'utf8'));
  const routes=data('bus-routes.geojson');
@@ -179,5 +213,5 @@ it('uses the bundled route 108 and 36 alignments',async()=>{
  const groups=[{title:'Routes',objects:ids.map(id=>({id,name:id,type:'Bus route' as const,colour:'red'}))},{title:'Boroughs',objects:boroughs.features.map((f:any)=>({...f.properties,type:'Borough'}))}];
  const entries=catalogue(groups,[{...routes,features:routes.features.filter((f:any)=>ids.includes(f.properties.id))},boroughs],[],[]);
  expect((await execute({category:'Boroughs',relation:'traversed',reference:'bus:108'},entries)).ids).toContain('E09000011');
- expect((await execute({category:'Routes',relation:'route',reference:'bus:36'},entries)).ids).toContain('bus:436');
+ expect((await execute({category:'Routes',relation:'shareRoad',reference:'bus:36'},entries)).ids).toContain('bus:436');
 },30000);

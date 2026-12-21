@@ -87,7 +87,7 @@ export default function MapView({queryActive,road,onStop,onRoad,stops,stations,r
   m.addSource(id,{type:'geojson',data:emptyRoads,tolerance:0,attribution:'Roads &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
   addOverlay({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{
    'line-color':'#2779ce',
-   'line-width':['interpolate',['exponential',1.25],['zoom'],0,import.meta.env.DEV?3:(id==='road-hover'?4:5)/1.25**16,22,(id==='road-hover'?4:5)*1.25**6],
+   'line-width':['interpolate',['exponential',1.25],['zoom'],0,(id==='road-hover'?4:5)/1.25**16,22,(id==='road-hover'?4:5)*1.25**6],
    'line-layer-opacity':id==='road-hover'?.3:.8,
 
   }});

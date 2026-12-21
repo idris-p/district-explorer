@@ -1,10 +1,12 @@
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {busRouteGroup} from './buses';
 import type {SearchObject} from './ObjectSearch';
+const alphabeticalStations=new Set<SearchObject['type']>(['National Rail station','Underground station','Overground station']);
 export function objectSubgroups(objects:SearchObject[]){
  const regions=new Map<string,SearchObject[]>();
  for(const object of objects){
-  const group=object.type==='Bus route'?busRouteGroup(object.name):object.area;
+  const group=alphabeticalStations.has(object.type)?object.name.trim().charAt(0).toUpperCase():
+   object.type==='Bus route'?busRouteGroup(object.name):object.area;
   if(!group)continue;
   const rows=regions.get(group);
   if(rows)rows.push(object);
@@ -18,7 +20,7 @@ export default function ObjectGroup({title,objects,subgroups,selected,forced,onT
  return <section className="object-group" aria-label={title}><div className="group-content">
  {error?<p role="alert">{error} <button onClick={onRetry}>Retry</button></p>:loading?<p role="status">Loading…</p>:<>{!single&&<SelectAll label={title} objects={objects} selected={selectedSet} onChange={onSelectGroup}/>}<div className="boroughs">{subgroups.length ? subgroups.map(([area,members])=>(
   <Region key={area} area={area}>{()=> <>
-   {title!=='Bus stops'&&(title!=='Bus routes'||/^[A-Z]+$/.test(area))&&
+   {!alphabeticalStations.has(members[0].type)&&title!=='Bus stops'&&(title!=='Bus routes'||/^[A-Z]+$/.test(area))&&
     <SelectAll label={area+' '+title.toLowerCase()} objects={members} selected={selectedSet} onChange={onSelectGroup}/>}
    {members.map(renderRow)}
   </>}</Region>

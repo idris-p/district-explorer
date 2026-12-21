@@ -24,11 +24,12 @@ export function spatialMatch(t:Entry,r:Entry,rel:string,endpoints?:Geometry[]){
  }
  const [a,b,c,d]=t.box,[w,s,e,n]=r.box;
  const districtBorder=rel==='border'&&(t.type==='Postcode district'||r.type==='Postcode district');
- const pad=rel==='route'||districtBorder?routeTolerance.offsetMetres/69000:0;
+ const sharedAlignment=rel==='shareRoad'||rel==='shareTrack';
+ const pad=sharedAlignment||districtBorder?routeTolerance.offsetMetres/69000:0;
  if(a>e+pad||b>n+pad||c<w-pad||d<s-pad)return false;
  if(!t.parts.length||!r.parts.length)throw Error('Geometry unavailable for this query.');
  return t.parts.some(g=>r.parts.some(h=>{
-  if(rel==='route')return sharesRoute(g,h);
+  if(sharedAlignment)return sharesRoute(g,h);
   if(districtBorder)return sharesDistrictBorder(g,h);
   const x=shape(g),y=shape(h);
   if(!x.getEnvelopeInternal().intersects(y.getEnvelopeInternal()))return false;

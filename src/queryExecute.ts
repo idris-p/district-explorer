@@ -1,5 +1,5 @@
 import type {Entry, Query, Result} from './query';
-import {relations,targetCategories,referenceFilter,referenceGroups,memberships,serviceMatch} from './query';
+import {relations,targetCategories,eligibleForRelation,referenceFilter,referenceGroups,memberships,serviceMatch} from './query';
 import {spatialMatch} from './querySpatial';
 import type {FeatureCollection,Geometry} from 'geojson';
 
@@ -14,7 +14,8 @@ async function routeParts(file:string){
  return routeFiles.get(file)!;
 }
 export async function execute(query:Query,entries:Map<string,Entry>,index=memberships(entries)):Promise<Result>{
- const start=performance.now(),targets=[...entries.values()].filter(t=>targetCategories(t).includes(query.category));
+ const start=performance.now(),targets=[...entries.values()].filter(t=>
+  targetCategories(t).includes(query.category)&&eligibleForRelation(t,query.relation));
  const groups=referenceGroups(query);
  const compatible=referenceFilter(targets,query.relation,index,query.category);
  const references=[...new Set(groups.flat())].map(id=>{
@@ -41,7 +42,7 @@ export async function execute(query:Query,entries:Map<string,Entry>,index=member
   }
  }
  const matches=new Map(references.map(ref=>[ref.id,new Set(targets.filter(t=>t.id!==ref.id&&
-  (service?serviceMatch(t,ref,query.relation,index):spatialMatch(t,ref,query.relation,terminals?.get(t.id)))).map(t=>t.id))]));
+  (service?serviceMatch(t,ref,query.relation,index,query.category):spatialMatch(t,ref,query.relation,terminals?.get(t.id)))).map(t=>t.id))]));
  const ids=targets.filter(t=>groups.some(group=>group.every(id=>matches.get(id)!.has(t.id)))).map(t=>t.id);
  return {query,reference:query.reference,ids,status:'success',duration:performance.now()-start};
 }

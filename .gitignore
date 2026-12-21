@@ -8,5 +8,4 @@ public/data/bus-routes/
 .tube-raw.json
 .tube-relations.json
 
-# Local import copy. Merged sources live in data-sources/postcodes/.
-/postcodes/
+__pycache__/

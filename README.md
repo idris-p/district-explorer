@@ -34,9 +34,9 @@ The latest pipeline includes both passenger directions, drops only exact whole-p
 
 ## Postcode districts
 
-The Postcode districts group contains 2,754 selectable districts across 120 postcode areas in England, Scotland and Wales. It starts collapsed with no selections. Districts have natural code order, search results, group-specific bulk actions and full-geometry relocate controls. The polygons are bundled and load independently of the borough and Underground datasets.
+The Postcode districts group contains 2,753 selectable districts across 120 postcode areas in England, Scotland and Wales. It starts collapsed with no selections. Districts have natural code order, search results, group-specific bulk actions and full-geometry relocate controls. The polygons are bundled and load independently of the borough and Underground datasets.
 
-`node scripts/prepare-postcodes.mjs` rebuilds the polygons, shared borders and source manifest from the supplied GeoJSON in `data-sources/postcodes/`. The original 296 published districts take precedence over the Great Britain additions in `gb/`. The [coverage manifest](public/data/postcodes-sources.json) lists the 116 unsuccessful downloads still missing after the merge. Northern Ireland is excluded.
+`node scripts/prepare-postcodes.mjs` rebuilds the polygons, shared borders and source manifest from the supplied GeoJSON in `data-sources/postcodes/`. Both former CR9 components are now part of CR0. The original 296 source districts take precedence over the Great Britain additions in `gb/`. The [coverage manifest](public/data/postcodes-sources.json) lists the 116 unsuccessful downloads still missing after the merge. Northern Ireland is excluded.
 
 
 ## National Rail

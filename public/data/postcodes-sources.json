@@ -12,14 +12,15 @@
   ],
   "excludedCodes": [
     "NW1W",
-    "SE1P"
+    "SE1P",
+    "CR9"
   ],
   "removedPieces": 120,
   "removedRectangles": [
     "KT9",
     "W1F"
   ],
-  "includedDistricts": 2754,
+  "includedDistricts": 2753,
   "includedAreas": [
     "AB",
     "AL",
@@ -260,5 +261,6 @@
     "WV98",
     "WV99"
   ],
-  "addedDistricts": 2458
+  "addedDistricts": 2458,
+  "cleanup": "postcode-cleanup.json"
 }

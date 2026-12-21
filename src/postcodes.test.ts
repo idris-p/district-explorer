@@ -25,18 +25,18 @@ describe('postcode districts',()=>{
   const base=validatePostcodes(JSON.parse(execFileSync(process.execPath,['scripts/prepare-postcodes.mjs','--base-stdout'],{encoding:'utf8',maxBuffer:64*1024*1024})));
   const originalCodes=new Set(base.features.map(f=>f.properties.code));
   const original=data.features.filter(f=>originalCodes.has(f.properties.code));
-  expect(original.map(f=>f.properties)).toEqual(base.features.map(f=>f.properties));
-  // Freeze the 296 published districts including repairs and inferred boundaries.
-  expect(createHash('sha256').update(JSON.stringify(original)).digest('hex')).toBe('648422bebcfa835ab05b9013b38373ec6ab33b8b318db761bfa5db4188264fd1');
+  expect(original.map(f=>f.properties)).toEqual(base.features.filter(f=>f.properties.code!=='CR9').map(f=>f.properties));
+  // Guard the London-region boundaries after the national topology cleanup.
+  expect(createHash('sha256').update(JSON.stringify(original)).digest('hex')).toBe('2afcce3e413c526d58ccef04c825a197940b790067f7a1b1a080f323064ef5b4');
   const files=readdirSync('data-sources/postcodes',{recursive:true,encoding:'utf8'}).filter(path=>path.endsWith('.geojson'));
   expect(manifest.inferredCodes).toEqual(['WC1A','WC1R']);
   const expected=new Set([...files.map(file=>basename(file,'.geojson')),...manifest.inferredCodes]);
-  for(const code of ['SE1P','NW1W'])expected.delete(code);
+  for(const code of manifest.excludedCodes)expected.delete(code);
   const codes=data.features.map(f=>f.properties.code);
   expect(new Set(codes)).toEqual(expected);
   expect(codes.some(code=>code.startsWith('BT'))).toBe(false);
   for(const code of ['SE1','NW1','M1','AB10','CF10','ZE1'])expect(codes).toContain(code);
-  for(const code of ['SE1P','NW1W'])expect(codes).not.toContain(code);
+  for(const code of ['SE1P','NW1W','CR9'])expect(codes).not.toContain(code);
   let removed=0;
   for(const feature of base.features){
    const {area,code}=feature.properties;
@@ -78,6 +78,20 @@ describe('postcode districts',()=>{
   });
   expect(pairs).toContain('SE/SW');
  },30000);
+ it('assigns both former CR9 components to CR0',()=>{
+  expect(areaNames([-.09393618,51.37338422],data)).toBe('CR0');
+  expect(areaNames([-.00158903,51.34301486],data)).toBe('CR0');
+ });
+ it('uses the enclosed Clitheroe gap for BB7 and publishes the cleanup audit',()=>{
+  const report=JSON.parse(readFileSync('public/data/'+manifest.cleanup,'utf8'));
+  expect(report.summary.invalid).toBe(0);
+  expect(Object.keys(report.modifications)).toHaveLength(report.summary.modified);
+  expect(report.summary.districts).toBe(data.features.length);
+  expect(report.modifications.BB7[0].operation).toBe('replace');
+  const bb7=data.features.filter(f=>f.properties.code==='BB7');
+  expect(areaNames([-2.393,53.872],{...data,features:bb7})).toBe('BB7');
+  expect(areaNames([-2.49,53.75],{...data,features:bb7})).toBe('Unavailable');
+ });
  it('partitions the formerly empty gap south of WC2E between three surrounding districts',()=>{
   expect(areaNames([-.12290049,51.51046080],data)).toBe('WC2E');
   expect(areaNames([-.12288678,51.51043628],data)).toBe('WC2N');

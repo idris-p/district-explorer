@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import mapshaper from 'mapshaper';
 import GeoJSONReader from 'jsts/org/locationtech/jts/io/GeoJSONReader.js';
 import RelateOp from 'jsts/org/locationtech/jts/operation/relate/RelateOp.js';
@@ -164,12 +165,24 @@ if (process.argv.includes('--base-stdout')) {
     features.push(f);
   }
   features.sort((a,b) => order.compare(a.properties.code,b.properties.code));
-  await writeFile(`${outputDir}/postcodes.geojson`, JSON.stringify({ type: 'FeatureCollection', features }));
+  await mkdir('.data-temp', {recursive:true});
+  const raw = '.data-temp/postcodes-before-cleanup.geojson';
+  await writeFile(raw, JSON.stringify({ type: 'FeatureCollection', features }));
+  const cleanup = 'postcode-cleanup.json';
+  const args = ['scripts/clean-postcodes.py', raw, `${outputDir}/postcodes.geojson`, `${outputDir}/${cleanup}`];
+  if (process.env.PYTHON) execFileSync(process.env.PYTHON, args, {stdio:'inherit'});
+  else execFileSync('uv', ['run', '--no-project', '--with', 'shapely==2.2.0', 'python', ...args], {stdio:'inherit'});
   await mapshaper.runCommands("-i public/data/postcodes.geojson -lines where='!!(A && B && A.area != B.area)' each='first=A.id,second=B.id' -filter-fields first,second -o public/data/postcode-borders.geojson format=geojson force");
   const manifest = { source: 'Supplied Google Maps postcode district boundaries', sourceDir, repairedSquareGaps: new Set(repairs.features.map(patch => patch.properties.gap)).size, e20Source: 'https://en.wikipedia.org/w/index.php?oldid=1327761907', inferredExtensions: ['E15'], inferredCodes: inferredCodes.sort(), excludedCodes, removedPieces, removedRectangles, includedDistricts: features.length, includedAreas: [...new Set(features.map(f => f.properties.area))] };
+  // The original input remains part of the hash-checked London repairs.
+  // Only the final cleanup retires CR9 and transfers its footprint to CR0.
   const published = new Set(features.map(f => f.properties.code));
+  published.delete('CR9');
+  manifest.excludedCodes = [...excludedCodes, 'CR9'];
+  manifest.includedDistricts = published.size;
   const failed = await readFile(sourceDir + '/gb/failed_downloads.txt', 'utf8');
   manifest.unavailableCodes = failed.trim().split(/\s+/).filter(code => !published.has(code));
   manifest.addedDistricts = additions.length;
+  manifest.cleanup = cleanup;
   await writeFile(`${outputDir}/postcodes-sources.json`, JSON.stringify(manifest, null, 2) + '\n');
 }

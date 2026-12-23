@@ -1,4 +1,4 @@
-import {loadNetwork,matchRun} from './bus-road-matcher.mjs';
+import {loadNetwork,matchRun} from './shared/bus-road-matcher.mjs';
 import Zip from 'adm-zip';
 import {busEndpoints} from './bus-endpoints.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';

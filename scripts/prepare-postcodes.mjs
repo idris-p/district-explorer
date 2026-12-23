@@ -138,7 +138,7 @@ if (process.argv.includes('--base-stdout')) {
 } else {
   const repairs = JSON.parse(await readFile('data-sources/postcode-gap-repairs.geojson','utf8'));
   if (repairs.baseHash !== createHash('sha256').update(base).digest('hex')) {
-    throw Error('District boundaries have changed. Regenerate the gap repairs as described in public/data/sources.md.');
+    throw Error('District boundaries have changed. Regenerate the gap repairs as described in data-sources/sources.md.');
   }
   const byCode = Map.groupBy(repairs.features, patch => patch.properties.code);
   for (const feature of features) {

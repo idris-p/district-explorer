@@ -1,5 +1,5 @@
-import {localityIndex,signsWithLocality} from '../src/roadLocalities.ts';
-import {areaNames} from '../src/roads.ts';
+import {localityIndex,signsWithLocality} from '../src/features/roads/roadLocalities.ts';
+import {areaNames} from '../src/features/roads/roads.ts';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 

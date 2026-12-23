@@ -1,6 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {gzipSync,gunzipSync} from 'node:zlib';
-import {smoothPath} from './route-geometry.mjs';
+import {smoothPath} from './shared/route-geometry.mjs';
 
 const archive='data-sources/overground-ways.json.gz';
 const indexUrl='https://raw.githubusercontent.com/ghcpuman902/tfl-components/f4b8f8db28bacac3386dcaed178a955175805a33/data/geography/overground-geometry.json';

@@ -1,5 +1,5 @@
 ﻿import fs from 'node:fs';
-import {loadNetwork} from '../scripts/bus-road-matcher.mjs';
+import {loadNetwork} from './shared/bus-road-matcher.mjs';
 const [network,baseline,output]=process.argv.slice(2);
 if(!output) throw Error('Supply the network, previous route GeoJSON and audit output path');
 const graph=await loadNetwork(network);

@@ -1,6 +1,6 @@
 ﻿# District Explorer
 
-A responsive London map built with React, TypeScript, Vite, Tailwind and MapLibre. Includes eight ceremonial counties and all 32 London boroughs, Underground lines and postcode districts, with search, independent selection, category bulk actions, focus controls and London reset. No deployment or backend.
+A responsive map built with React, TypeScript, Vite, Tailwind and MapLibre. Explore boundaries, postcode districts, roads and transport services, search or build custom queries, and display your current location. The application runs in the browser without an application server.
 
 ## Run
 
@@ -8,21 +8,21 @@ Use Node.js 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm test` for dat
 
 ## Data and architecture
 
-See public/data/sources.md for provenance and licence. County and borough polygons share boundaries from the ONS December 2024 full-extent local authority district dataset. Run `node scripts/prepare-boroughs.mjs` to regenerate both layers.
+See data-sources/sources.md for provenance and licence. County and borough polygons share boundaries from the ONS December 2024 full-extent local authority district dataset. Run `node scripts/prepare-boroughs.mjs` to regenerate both layers.
 
-App owns independent search and selection state. MapView owns one MapLibre instance and filters shared category layers. Camera movement is explicit. The mobile drawer changes available map height; ResizeObserver updates the map canvas. No selections are persisted across reloads.
+The application shell in `src/app` coordinates selection, the catalogue, details and queries. Feature code and its tests live together in `src/features`. The map owns one MapLibre instance. A resize observer keeps it aligned with the mobile drawer. Camera movement is explicit and selections reset on reload.
+
+The stylesheet entry point in `src/styles` controls cascade order. Rail preparation writes the generated corridor index to `src/data`. Run data preparation commands from the project root. Shared route helpers and their tests live in `scripts/shared`.
 
 ## Verification
 
-Six automated checks cover complete official IDs, searching, independent selection, geographic bounds and closed finite rings. Typecheck and production build pass; npm audit reports no vulnerabilities. The MapLibre production bundle triggers Vite's size advisory (approximately 371 kB gzipped including application code).
-
-Browser visual, accessibility, WebGL failure and cold/warm frame-rate verification have not been performed in this environment. Before release, exercise the acceptance table in district-explorer-mvp.md on desktop/mobile and profile one/all selected boroughs. Basemap delivery depends on OpenFreeMap and a network connection.
+Run `npm test` for application and route-processing tests, `npm run build` for typechecking and production output, and `python scripts/test_postcode_cleanup.py` with Shapely 2 installed for postcode geometry checks. See the [refactor audit](docs/refactor-audit.md) for measurements and coverage limits. Live basemap delivery depends on OpenFreeMap and a network connection.
 
 ## Underground objects
 
-All 11 Underground lines are available in their own collapsible group and in search. Bulk actions are scoped to their group; selections share stable IDs and remain synchronized between list/search/map. Route centrelines load independently of borough data. Lines render above borough overlays, with a white casing and standard line colours. Focus fits every branch, while reset retains Greater London bounds. No stations, live status, Overground, DLR or Elizabeth line are added.
+All 11 Underground lines are available in their own group and in search. Bulk actions are scoped to their group. Stable IDs keep the list, search and map in sync. Route centrelines load independently of borough data. Lines render above borough overlays, with a white casing and standard line colours. Focus fits every branch, while reset retains Greater London bounds.
 
-`npm test` includes route validity, all-line coverage, metadata consistency, mixed selection and key branch proximity checks. Source revision, ODbL terms and geometry limitations are documented in public/data/sources.md. Browser interaction/performance and independent full route auditing have not been completed.
+`npm test` includes route validity, all-line coverage, metadata consistency, mixed selection and key branch proximity checks. Source revision, ODbL terms and geometry limitations are documented in data-sources/sources.md. Browser interaction/performance and independent full route auditing have not been completed.
 
 ### Geometry repair
 
@@ -43,4 +43,4 @@ The Postcode districts group contains 2,753 selectable districts across 120 post
 
 The National Rail operators group selects passenger track by operator. Each of the 14 entries shows its full mapped passenger network, including services entirely outside London. The index supplies the operator colours and zoom bounds. Track geometry loads on first selection.
 
-See the [data preparation notes](public/data/sources.md#national-rail) for the source and rebuild command.
+See the [data preparation notes](data-sources/sources.md#national-rail) for the source and rebuild command.

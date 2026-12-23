@@ -1,6 +1,6 @@
 """Regenerate postcode repair patches with Shapely 2.1+ and pyosmium.
 Inputs: cleaned district bundle, dissolved coverage, regional OSM PBF files.
-Run before applying the patches (see sources.md).
+Run before applying the patches (see data-sources/sources.md).
 """
 import hashlib
 import json

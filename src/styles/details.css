@@ -1,0 +1,201 @@
+@font-face {
+  font-family: 'Greenwich Helvetica';
+  src: url('/fonts/boroughs/helveticab.ttf') format('truetype');
+  font-weight: bold;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Greenwich Georgia';
+  src: url('/fonts/boroughs/georgiai.ttf') format('truetype');
+  font-style: italic;
+  font-display: swap;
+}
+.street-sign,
+.greenwich-sign {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: none;
+  margin: 0 auto 12px;
+}
+@font-face {
+  font-family: 'Sign Frutiger';
+  src: url('/fonts/boroughs/frutigerb.ttf') format('truetype');
+  font-weight: bold;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign DIN Medium';
+  src: url('/fonts/boroughs/DIN-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bexley Kindersley';
+  src: url('/fonts/boroughs/kindersleyga.TTF') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Harrow Kindersley';
+  src: url('/fonts/boroughs/kindersleyb.ttf') format('truetype');
+  font-weight: bold;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bexley Optima';
+  src: url('/fonts/boroughs/optima.TTF') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Arial';
+  src: url('/fonts/boroughs/arialb.TTF') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Arial Narrow';
+  src: url('/fonts/boroughs/arialnb.TTF') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Albertus';
+  src: url('/fonts/boroughs/albertus.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Gill Sans';
+  src: url('/fonts/boroughs/Gill Sans Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Gill Sans';
+  src: url('/fonts/boroughs/gillsansm.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Oxford Street';
+  src: url('/fonts/boroughs/OxfordStreet.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Transport';
+  src: url('/fonts/boroughs/transport.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Transport Heavy';
+  src: url('/fonts/boroughs/transporth.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Goudy';
+  src: url('/fonts/boroughs/goudyosb.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Arial';
+  src: url('/fonts/boroughs/arial.TTF') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Railway;
+  src: url('/fonts/transport/Railway.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Johnston Bold';
+  src: url('/fonts/transport/johnstonb.ttf') format('truetype');
+  font-display: swap;
+}
+.object-details {
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
+.details-sign-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
+  flex: none;
+}
+.road-signs {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+.road-signs + button {
+  grid-row: 1;
+}
+.road-signs:empty {
+  display: none;
+}
+.road-signs > svg {
+  margin-bottom: 0;
+}
+.illustration-note {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.4;
+  color: #526358;
+}
+.road-signs .illustration-note:not(:last-child) {
+  margin-bottom: 16px;
+}
+.details-sign-row > .illustration-note {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.details-sign-row .bus-stop-flag {
+  grid-column: 2;
+  justify-self: center;
+}
+.details-sign-row > button {
+  grid-column: 3;
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+}
+.object-details dl {
+  flex: none;
+  margin: 16px 0 0;
+  overflow: visible;
+}
+.bus-stop-flag {
+  overflow: hidden;
+  display: block;
+  width: min(100%, 240px);
+  height: auto;
+  flex: none;
+  align-self: center;
+  font-family: Railway, Arial, sans-serif;
+}
+@font-face {
+  font-family: 'Sign Ministry';
+  src: url('/fonts/boroughs/Ministry-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Canterbury';
+  src: url('/fonts/boroughs/Canterbury.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Helvetica';
+  src: url('/fonts/boroughs/Helvetica.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sign Times New Roman';
+  src: url('/fonts/boroughs/Times New Roman Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}

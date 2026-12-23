@@ -1,6 +1,6 @@
 ﻿import {writeFileSync} from 'node:fs';
-import {memberArchive,relations as trackRelations,trackPath} from './track-members.mjs';
-import {exclusionReason} from './route-selection.mjs';
+import {memberArchive,relations as trackRelations,trackPath} from './shared/track-members.mjs';
+import {exclusionReason} from './shared/route-selection.mjs';
 const revision='f4b8f8db28bacac3386dcaed178a955175805a33';
 const base=`https://raw.githubusercontent.com/ghcpuman902/tfl-components/${revision}/data/geography/`;
 const read=async path=>{const r=await fetch(base+path);if(!r.ok)throw Error(`${path}: ${r.status}`);return r.json();};

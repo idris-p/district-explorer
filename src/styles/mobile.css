@@ -1,0 +1,168 @@
+@media (max-width: 700px) {
+  main {
+    --edge: 12px;
+    --gap: 8px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --toggle-height: 56px;
+    --bar-height: calc(var(--toggle-height) + var(--safe-bottom));
+    --map-height: calc(var(--content-height) - var(--bar-height));
+    position: relative;
+  }
+
+  /* Keep the canvas at its normal size even while the panel covers it. */
+  .map-area {
+    height: var(--map-height);
+    isolation: isolate;
+  }
+  aside {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: var(--bar-height);
+    padding-bottom: var(--safe-bottom);
+  }
+  aside.open {
+    height: 100%;
+  }
+  aside.open + .map-area {
+    visibility: hidden;
+  }
+  .mobile-toggle {
+    display: flex;
+    flex: 0 0 var(--toggle-height);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-weight: 700;
+    border-block: 1px solid #dce3da;
+  }
+  .mobile-toggle span {
+    font-size: 22px;
+  }
+  .panel {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .menu-grid button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .query-search,
+  .query-builder,
+  .query-active {
+    inset: var(--edge) var(--edge) auto;
+    width: auto;
+    z-index: 3;
+  }
+  .query-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+  .query-search .search {
+    width: calc(100% - var(--filter-width) - var(--gap));
+  }
+  .query-search .search-field,
+  .query-launch,
+  .query-active {
+    min-height: 44px;
+  }
+  .search-field input {
+    height: 44px;
+    font-size: 16px;
+  }
+  .search-results,
+  .search-type-filters {
+    top: calc(100% + var(--gap));
+    width: calc(100% + var(--filter-width) + var(--gap));
+    max-height: calc(var(--map-height) - 44px - 2 * var(--edge) - var(--gap));
+  }
+  .query-search:has(.search-results, .search-type-filters) .query-launch,
+  .map-area:has(.search-results, .search-type-filters, .query-builder)
+    :is(.maplibregl-ctrl-top-right, .live-focus, .bus-status, .map-status, .location-message) {
+    visibility: hidden;
+  }
+  .query-builder {
+    max-height: calc(100% - 2 * var(--edge));
+    overscroll-behavior: contain;
+  }
+  .query-builder :is(fieldset, input, select, .query-field, .query-category) {
+    min-width: 0;
+  }
+  .query-builder :is(input, select, button),
+  .search-type-filters label,
+  .search-field button,
+  .focus {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .query-builder :is(.query-add-conditions, .query-condition-controls) {
+    flex-wrap: wrap;
+  }
+  .query-builder .query-add-conditions button,
+  .query-builder .query-condition-controls :is(button, select) {
+    height: 44px;
+  }
+
+  .map .maplibregl-ctrl-top-right {
+    top: auto;
+    right: var(--edge);
+    bottom: var(--edge);
+  }
+  .map .maplibregl-ctrl-top-right .maplibregl-ctrl {
+    margin: 0;
+  }
+  .map .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
+  }
+  .live-focus {
+    left: var(--edge);
+    bottom: var(--edge);
+  }
+  .bus-status,
+  .map-status,
+  .location-message {
+    inset: auto 64px var(--edge);
+    max-width: none;
+    max-height: calc(100% - 128px);
+    overflow-y: auto;
+    padding: 8px;
+    background: white;
+  }
+  .map-area:has(.location-message) :is(.bus-status, .map-status) {
+    visibility: hidden;
+  }
+}
+
+/* The side-by-side panel leaves too little room for top-right zoom on wide phones. */
+@media (min-width: 701px) and (max-width: 922px) {
+  .map .maplibregl-ctrl-top-right {
+    top: auto;
+    bottom: 20px;
+  }
+  .location-message,
+  .bus-status {
+    right: 60px;
+  }
+  .map-area:has(.query-builder, .search-results, .search-type-filters)
+    :is(.maplibregl-ctrl-top-right, .live-focus, .bus-status, .map-status, .location-message) {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 340px) {
+  .map .maplibregl-ctrl-group {
+    display: flex;
+  }
+  .map .maplibregl-ctrl-group button + button {
+    border-top: 0;
+    border-left: 1px solid #ddd;
+  }
+  .bus-status,
+  .map-status,
+  .location-message {
+    right: 108px;
+  }
+}

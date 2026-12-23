@@ -84,4 +84,4 @@ for(const [feature,path,segments,peers] of paths){
  }
  if(runs.length)(output[feature]??=[])[path]=runs;
 }
-writeFileSync('src/railCorridors.json',JSON.stringify({groups:[...groups.keys()].map(key=>key.split('|')),paths:output})+'\n');
+writeFileSync('src/data/railCorridors.json',JSON.stringify({groups:[...groups.keys()].map(key=>key.split('|')),paths:output})+'\n');

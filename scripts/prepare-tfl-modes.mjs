@@ -1,5 +1,5 @@
 ﻿import {writeFile,readFile} from 'node:fs/promises';
-import {memberArchive,relations,trackPath} from './track-members.mjs';
+import {memberArchive,relations,trackPath} from './shared/track-members.mjs';
 
 const revision='f4b8f8db28bacac3386dcaed178a955175805a33';
 const base='https://raw.githubusercontent.com/ghcpuman902/tfl-components/'+revision+'/data/geography/';

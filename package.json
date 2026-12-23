@@ -12,6 +12,7 @@
     "test": "vitest run --configLoader native"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "jsts": "2.12.1",
     "maplibre-gl": "^6.19.0",
     "react": "^19.0.0",

@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import { ObjectDetails } from './ObjectDetails';
 import { useCatalogue } from './useCatalogue';
 import { stationSelection } from '../features/transport/stations';
@@ -322,6 +323,7 @@ export default function App() {
           {live.control}
         </div>
       </main>
+      <Analytics />
     </>
   );
 }
